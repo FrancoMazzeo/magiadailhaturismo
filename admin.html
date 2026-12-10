@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Administração — Magia da Ilha</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7f8;
+    color: #18343d;
+}
+
+header {
+    background: #075c68;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #0000000d;
+}
+
+#login {
+    max-width: 420px;
+    margin: 40px auto;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 18px 0 8px;
+}
+
+input, button {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccd5d8;
+}
+
+button {
+    background: #075c68;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 18px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.sair {
+    background: #52666d;
+    width: auto;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.indicador {
+    background: #f0f5f6;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.indicador span {
+    display: block;
+    font-size: 14px;
+}
+
+.indicador strong {
+    display: block;
+    font-size: 30px;
+    margin-top: 12px;
+}
+
+#mensaje {
+    line-height: 1.5;
+    color: #a33333;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 500px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Magia da Ilha Turismo</h1>
+    <p>Painel de administração</p>
+</header>
+
+<main>
+
+<section id="login">
+
+    <h2>Acesso administrativo</h2>
+
+    <form id="formLogin">
+
+        <label for="email">E-mail</label>
+        <input type="email" id="email"
+               autocomplete="username" required>
+
+        <label for="password">Senha</label>
+        <input type="password" id="password"
+               autocomplete="current-password"
+               required>
+
+        <button id="entrar" type="submit">
+            Entrar
+        </button>
+
+    </form>
+
+    <p id="mensaje" role="status"></p>
+
+</section>
+
+<div id="panel" hidden>
+
+    <section>
+
+        <h2>Painel administrativo</h2>
+        <p id="usuario"></p>
+
+        <button class="sair" id="sair">
+            Sair da conta
+        </button>
+
+    </section>
+
+    <section>
+
+        <h2>Resumo das reservas</h2>
+
+        <div class="grid">
+
+            <div class="indicador">
+                <span>Reservas pendentes ativas</span>
+                <strong id="pendientes">—</strong>
+            </div>
+
+            <div class="indicador">
+                <span>Reservas confirmadas</span>
+                <strong id="confirmadas">—</strong>
+            </div>
+
+            <div class="indicador">
+                <span>Passageiros pendentes</span>
+                <strong id="pasajerosPendientes">—</strong>
+            </div>
+
+            <div class="indicador">
+                <span>Passageiros confirmados</span>
+                <strong id="pasajerosConfirmados">—</strong>
+            </div>
+
+        </div>
+
+        <p id="estadoPanel" role="status"></p>
+
+        <button id="actualizar">
+            Atualizar informações
+        </button>
+
+    </section>
+
+</div>
+
+</main>
+
+<script>
+
+const db = window.supabase.createClient(
+    "https://sdojltyaccolilpmwktc.supabase.co",
+    "sb_publishable_nFVPJZvIdyXGQvOt70BK3Q_X-rUY-y_"
+);
+
+const el = id => document.getElementById(id);
+
+let autorizado = false;
+
+function ocultarPanel() {
+
+    autorizado = false;
+
+    el("panel").hidden = true;
+    el("login").hidden = false;
+    el("usuario").textContent = "";
+
+    for (const id of [
+        "pendientes",
+        "confirmadas",
+        "pasajerosPendientes",
+        "pasajerosConfirmados"
+    ]) {
+        el(id).textContent = "—";
+    }
+
+    el("estadoPanel").textContent = "";
+}
+
+async function cargarPanel() {
+
+    if (!autorizado) return;
+
+    el("estadoPanel").textContent =
+        "Carregando informações...";
+
+    const { data, error } = await db
+        .from("reservas")
+        .select("estado,pasajeros,vence_en");
+
+    if (!autorizado) return;
+
+    if (error) {
+        el("estadoPanel").textContent =
+            "Não foi possível consultar as reservas.";
+        return;
+    }
+
+    const ahora = Date.now();
+
+    const pendientes = data.filter(r =>
+        r.estado === "pendiente" &&
+        new Date(r.vence_en).getTime() > ahora
+    );
+
+    const confirmadas = data.filter(r =>
+        r.estado === "confirmada"
+    );
+
+    const sumar = reservas =>
+        reservas.reduce(
+            (total, r) =>
+                total + Number(r.pasajeros || 0),
+            0
+        );
+
+    el("pendientes").textContent =
+        pendientes.length;
+
+    el("confirmadas").textContent =
+        confirmadas.length;
+
+    el("pasajerosPendientes").textContent =
+        sumar(pendientes);
+
+    el("pasajerosConfirmados").textContent =
+        sumar(confirmadas);
+
+    el("estadoPanel").textContent =
+        "Informações atualizadas.";
+}
+
+async function verificarAcceso() {
+
+    ocultarPanel();
+
+    const { data, error } =
+        await db.auth.getUser();
+
+    if (error || !data.user) return;
+
+    const permiso = await db.rpc("es_admin");
+
+    if (permiso.error || permiso.data !== true) {
+
+        await db.auth.signOut();
+
+        el("mensaje").textContent =
+            "Acesso administrativo não autorizado.";
+
+        return;
+    }
+
+    autorizado = true;
+
+    el("login").hidden = true;
+    el("panel").hidden = false;
+
+    el("usuario").textContent =
+        "Conectado: " + data.user.email;
+
+    await cargarPanel();
+}
+
+el("formLogin").addEventListener(
+    "submit", async event => {
+
+        event.preventDefault();
+
+        el("entrar").disabled = true;
+
+        el("mensaje").textContent =
+            "Verificando acesso...";
+
+        try {
+
+            const { error } =
+                await db.auth.signInWithPassword({
+                    email: el("email").value.trim(),
+                    password: el("password").value
+                });
+
+            el("password").value = "";
+
+            if (error) {
+                el("mensaje").textContent =
+                    "E-mail ou senha inválidos.";
+                return;
+            }
+
+            el("mensaje").textContent = "";
+
+            await verificarAcceso();
+
+        } catch {
+
+            el("mensaje").textContent =
+                "Erro ao conectar com o sistema.";
+
+        } finally {
+
+            el("entrar").disabled = false;
+        }
+    }
+);
+
+el("sair").addEventListener(
+    "click", async () => {
+
+        ocultarPanel();
+
+        const { error } = await db.auth.signOut();
+
+        el("mensaje").textContent = error
+            ? "Não foi possível encerrar a sessão."
+            : "";
+    }
+);
+
+el("actualizar").addEventListener(
+    "click", cargarPanel
+);
+
+db.auth.onAuthStateChange((evento) => {
+
+    if (evento === "SIGNED_OUT") {
+        ocultarPanel();
+    }
+});
+
+verificarAcceso();
+
+</script>
+
+</body>
+</html>
