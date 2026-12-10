@@ -255,6 +255,29 @@ button:disabled {
         <p id="estadoPanel" role="status"></p>
     </section>
 
+        <section id="calendarioOcupacion">
+
+        <h2>Calendário de ocupação</h2>
+
+        <label for="calFecha">
+            Selecione a data
+        </label>
+
+        <input type="date" id="calFecha">
+
+        <button id="calHoy">
+            Hoje
+        </button>
+
+        <button id="calActualizar">
+            Atualizar ocupação
+        </button>
+
+        <p id="calMensaje" role="status"></p>
+
+        <div id="calLista"></div>
+
+    </section>
     <section>
         <h2>Nova reserva manual</h2>
 
@@ -730,6 +753,7 @@ async function cargarPanel() {
 
         prepararManual();
 
+        cargarCalendario();
         const seleccionado = el("fPaseo").value;
 
         el("fPaseo").replaceChildren(
@@ -1230,7 +1254,236 @@ el("manual").addEventListener(
 );
 
 verificarAcceso();
+// CALENDARIO DE OCUPACAO
 
+let calConsulta = 0;
+
+async function cargarCalendario() {
+
+    const turno = ++calConsulta;
+    const sesion = generacion;
+
+    if (!autorizado) return;
+
+    const fecha = el("calFecha").value;
+
+    el("calLista").replaceChildren();
+
+    if (!fecha) return;
+
+    el("calMensaje").textContent =
+        "Consultando ocupação...";
+
+    try {
+
+        const resultado = await db
+            .from("reservas")
+            .select(
+                "paseo_id,pasajeros,estado,vence_en"
+            )
+            .eq("fecha", fecha)
+            .in("estado", [
+                "pendiente",
+                "confirmada"
+            ]);
+
+        if (resultado.error)
+            throw resultado.error;
+
+        const cierres = await db
+            .from("fechas_cerradas")
+            .select("paseo_id")
+            .eq("fecha", fecha);
+
+        if (cierres.error)
+            throw cierres.error;
+
+        const tarjetas = [];
+
+        for (const p of paseos) {
+
+            const lista = resultado.data.filter(
+                r => String(r.paseo_id) === String(p.id)
+            );
+
+            const confirmados = lista
+                .filter(r => r.estado === "confirmada")
+                .reduce(
+                    (n,r) => n + Number(r.pasajeros), 0
+                );
+
+            const pendientes = lista
+                .filter(
+                    r => estadoReal(r) === "pendiente"
+                )
+                .reduce(
+                    (n,r) => n + Number(r.pasajeros), 0
+                );
+
+            const consulta = await db.rpc(
+                "disponibilidad", {
+                    p_paseo_id: p.id,
+                    p_fecha: fecha
+                }
+            );
+
+            if (consulta.error)
+                throw consulta.error;
+
+            const libres = Number(consulta.data);
+
+            const cerrado = cierres.data.some(
+                c => String(c.paseo_id) === String(p.id)
+            );
+
+            const tarjeta = crearElemento(
+                "article", undefined, "reserva"
+            );
+
+            tarjeta.append(
+                crearElemento("h3", p.nombre),
+                crearElemento(
+                    "p",
+                    p.hora_inicio.slice(0,5) +
+                    " - " +
+                    p.hora_fin.slice(0,5)
+                )
+            );
+
+            const titulo = crearElemento(
+                "h2", libres + " / 45 vagas disponíveis"
+            );
+
+            titulo.style.color =
+                libres > 0 ? "#21884b" : "#b43b3b";
+
+            tarjeta.appendChild(titulo);
+
+            const barra = crearElemento("div");
+
+            barra.style.cssText =
+                "display:flex;height:18px;" +
+                "background:#e4e9eb;" +
+                "border-radius:10px;overflow:hidden;";
+
+            const verde = crearElemento("div");
+
+            verde.style.background = "#21884b";
+
+            verde.style.width =
+                Math.min(100, confirmados / 45 * 100) + "%";
+
+            const amarillo = crearElemento("div");
+
+            amarillo.style.background = "#e5b84b";
+
+            amarillo.style.width =
+                Math.min(100, pendientes / 45 * 100) + "%";
+
+            barra.append(verde, amarillo);
+
+            tarjeta.appendChild(barra);
+
+            agregarLinea(
+                tarjeta,
+                "Passageiros confirmados",
+                confirmados
+            );
+
+            agregarLinea(
+                tarjeta,
+                "Passageiros pendentes",
+                pendientes
+            );
+
+            agregarLinea(
+                tarjeta,
+                "Vagas disponíveis",
+                libres
+            );
+
+            let estado = "Disponível";
+
+            if (!p.activo) {
+                estado = "Passeio desativado";
+            } else if (cerrado) {
+                estado = "Passeio fechado";
+            } else if (confirmados + pendientes >= 45) {
+                estado = "Passeio lotado";
+            } else if (libres === 0) {
+                estado = "Passeio indisponível";
+            }
+
+            tarjeta.appendChild(
+                crearElemento(
+                    "strong",
+                    estado
+                )
+            );
+
+            const ver = crearElemento(
+                "button", "Ver reservas deste passeio"
+            );
+
+            ver.addEventListener("click", () => {
+
+                el("fFecha").value = fecha;
+                el("fPaseo").value = String(p.id);
+                el("fEstado").value = "";
+                el("buscar").value = "";
+
+                mostrarReservas();
+
+                el("fFecha").scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            });
+
+            tarjeta.appendChild(ver);
+
+            tarjetas.push(tarjeta);
+        }
+
+        if (!autorizado ||
+            sesion !== generacion ||
+            turno !== calConsulta) return;
+
+        el("calLista").replaceChildren(...tarjetas);
+
+        el("calMensaje").textContent =
+            "Ocupação atualizada.";
+
+    } catch (error) {
+
+        if (!autorizado ||
+            sesion !== generacion ||
+            turno !== calConsulta) return;
+
+        el("calLista").replaceChildren();
+
+        el("calMensaje").textContent =
+            "Erro ao consultar ocupação: " +
+            (error.message || "Tente novamente.");
+    }
+}
+
+el("calFecha").value = mHoy();
+
+el("calFecha").addEventListener(
+    "change", cargarCalendario
+);
+
+el("calActualizar").addEventListener(
+    "click", cargarCalendario
+);
+
+el("calHoy").addEventListener("click", () => {
+
+    el("calFecha").value = mHoy();
+
+    cargarCalendario();
+});
 </script>
 </body>
 </html>
