@@ -2619,5 +2619,1302 @@ if (autorizado) {
 
 </script>
 
+
+<style>
+/* CALENDÁRIO — MAGIA DA ILHA TURISMO */
+
+.cal-navegacao {
+    display: grid;
+    grid-template-columns: 45px 1fr 45px;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.cal-navegacao button {
+    margin: 0;
+}
+
+.cal-navegacao h3 {
+    text-align: center;
+    margin: 0;
+    text-transform: capitalize;
+}
+
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.cal-semana {
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 8px 0;
+}
+
+.cal-dia {
+    min-width: 0;
+    min-height: 76px;
+    padding: 8px 2px;
+    margin: 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    color: #18343d;
+    background: #edf3f4;
+    font-weight: normal;
+}
+
+.cal-dia strong {
+    display: block;
+    font-size: 17px;
+}
+
+.cal-dia small {
+    display: block;
+    font-size: 11px;
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.cal-livre {
+    background: #d9f4e3;
+    color: #17683b;
+}
+
+.cal-poucas {
+    background: #fff0c2;
+    color: #805700;
+}
+
+.cal-lotado {
+    background: #f3dddd;
+    color: #a02d2d;
+}
+
+.cal-fechado {
+    background: #e2e5e7;
+    color: #60767c;
+}
+
+.cal-selecionado {
+    border-color: #075c68;
+    box-shadow: inset 0 0 0 1px #075c68;
+}
+
+.cal-hoje strong {
+    text-decoration: underline;
+}
+
+.cal-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+    font-size: 12px;
+}
+
+.cal-legenda span {
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.cal-passeio {
+    border: 1px solid #d6e0e2;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 15px;
+}
+
+.cal-passeio h3 {
+    margin: 0 0 8px;
+}
+
+.cal-horario {
+    color: #60767c;
+    font-size: 14px;
+}
+
+.cal-barra {
+    display: flex;
+    height: 12px;
+    background: #e5ebed;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.cal-confirmados {
+    background: #21884b;
+}
+
+.cal-pendentes {
+    background: #d4a044;
+}
+
+.cal-acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+@media (max-width: 600px) {
+
+    .tabs {
+        gap: 5px;
+    }
+
+    .tabs button {
+        font-size: 12px;
+        padding: 12px 3px;
+    }
+
+    .cal-grid {
+        gap: 3px;
+    }
+
+    .cal-dia {
+        min-height: 60px;
+        padding: 5px 1px;
+    }
+
+    .cal-dia strong {
+        font-size: 14px;
+    }
+
+    .cal-dia small {
+        font-size: 9px;
+    }
+
+    .cal-semana {
+        font-size: 11px;
+    }
+
+    .cal-acoes {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+
+// CALENDÁRIO — MAGIA DA ILHA TURISMO
+
+const tabCalendario = document.createElement("button");
+
+tabCalendario.id = "tabCalendario";
+
+tabCalendario.textContent = "Calendário";
+
+tabCalendario.setAttribute("aria-pressed", "false");
+
+document.querySelector(".tabs").append(tabCalendario);
+
+
+// CRIAR ÁREA DO CALENDÁRIO
+
+const areaCalendario = document.createElement("section");
+
+areaCalendario.id = "calendario";
+
+areaCalendario.hidden = true;
+
+areaCalendario.innerHTML = `
+
+    <h2>Calendário de reservas</h2>
+
+    <label for="calFiltro">Passeio</label>
+
+    <select id="calFiltro">
+        <option value="">Todos os passeios</option>
+    </select>
+
+    <div class="cal-navegacao">
+
+        <button id="calAnterior"
+                aria-label="Mês anterior">
+            &#10094;
+        </button>
+
+        <h3 id="calMes"></h3>
+
+        <button id="calProximo"
+                aria-label="Próximo mês">
+            &#10095;
+        </button>
+
+    </div>
+
+    <button id="calHoje">
+        Voltar para hoje
+    </button>
+
+    <p id="calStatus" role="status"></p>
+
+    <div id="calDias" class="cal-grid"></div>
+
+    <div class="cal-legenda">
+
+        <span class="cal-livre">
+            Disponível
+        </span>
+
+        <span class="cal-poucas">
+            Poucas vagas
+        </span>
+
+        <span class="cal-lotado">
+            Lotado
+        </span>
+
+        <span class="cal-fechado">
+            Fechado / encerrado
+        </span>
+
+    </div>
+
+    <hr style="opacity:.2;margin:25px 0">
+
+    <h2 id="calDataSelecionada"></h2>
+
+    <div class="grid">
+
+        <div class="indicador">
+
+            Passageiros confirmados
+
+            <strong id="calTotalConfirmados">—</strong>
+
+        </div>
+
+        <div class="indicador">
+
+            Passageiros pendentes
+
+            <strong id="calTotalPendentes">—</strong>
+
+        </div>
+
+        <div class="indicador">
+
+            Vagas disponíveis
+
+            <strong id="calTotalDisponiveis">—</strong>
+
+        </div>
+
+        <div class="indicador">
+
+            Capacidade programada
+
+            <strong id="calTotalCapacidade">—</strong>
+
+        </div>
+
+    </div>
+
+    <div id="calDetalhes"></div>
+
+    <button id="calAtualizar">
+        Atualizar calendário
+    </button>
+
+`;
+
+el("areaReservas").before(areaCalendario);
+
+
+// VARIÁVEIS DO CALENDÁRIO
+
+let calAno = Number(mHoy().slice(0, 4));
+
+let calMesAtual = Number(mHoy().slice(5, 7)) - 1;
+
+let calSelecionado = mHoy();
+
+let calDados = [];
+
+let calReady = false;
+
+let calSeq = 0;
+
+let calLoading = false;
+
+const calMeses = [
+
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro"
+
+];
+
+
+// FORMATO DE DATA
+
+function calData(ano, mes, dia) {
+
+    return String(ano).padStart(4, "0") + "-" +
+
+        String(mes + 1).padStart(2, "0") + "-" +
+
+        String(dia).padStart(2, "0");
+}
+
+
+function calUltimoDia() {
+
+    return new Date(
+        Date.UTC(calAno, calMesAtual + 1, 0)
+    ).getUTCDate();
+}
+
+
+function calSoma(lista, campo) {
+
+    return lista.reduce(
+
+        (total, item) =>
+
+            total + Number(item[campo] || 0),
+
+        0
+    );
+}
+
+
+function calFiltrados() {
+
+    const filtro = el("calFiltro").value;
+
+    return calDados.filter(item =>
+
+        !filtro ||
+
+        String(item.paseo_id) === filtro
+    );
+}
+
+
+function calAberto(item) {
+
+    return !item.cerrado && !item.finalizado;
+}
+
+
+// CONSULTAR SUPABASE
+
+async function carregarCalendario() {
+
+    if (!autorizado || el("calendario").hidden) {
+
+        return;
+    }
+
+    const seq = ++calSeq;
+
+    const sessao = generacion;
+
+    const desde = calData(
+
+        calAno,
+
+        calMesAtual,
+
+        1
+    );
+
+    const hasta = calData(
+
+        calAno,
+
+        calMesAtual,
+
+        calUltimoDia()
+    );
+
+    calLoading = true;
+
+    calReady = false;
+
+    calDados = [];
+
+    el("calStatus").textContent =
+        "Consultando disponibilidade...";
+
+    renderCalendario();
+
+    try {
+
+        const { data, error } = await db.rpc(
+
+            "calendario_paseos",
+
+            {
+
+                p_desde: desde,
+
+                p_hasta: hasta
+
+            }
+        );
+
+        if (
+
+            !autorizado ||
+
+            sessao !== generacion ||
+
+            seq !== calSeq
+
+        ) return;
+
+        if (error) throw error;
+
+        calDados = data || [];
+
+        calReady = true;
+
+        atualizarFiltroCalendario();
+
+        el("calStatus").textContent =
+
+            "Atualizado às " +
+
+            new Date().toLocaleTimeString(
+
+                "pt-BR",
+
+                {
+
+                    timeZone: "America/Sao_Paulo"
+
+                }
+            );
+
+    } catch (error) {
+
+        if (
+
+            seq !== calSeq ||
+
+            sessao !== generacion
+
+        ) return;
+
+        calDados = [];
+
+        calReady = false;
+
+        el("calStatus").textContent =
+
+            "Erro ao consultar calendário: " +
+
+            (error.message || "Tente novamente.");
+
+    } finally {
+
+        if (
+
+            seq === calSeq &&
+
+            sessao === generacion
+
+        ) {
+
+            calLoading = false;
+
+            renderCalendario();
+        }
+    }
+}
+
+
+// FILTRO DE PASSEIOS
+
+function atualizarFiltroCalendario() {
+
+    const filtro = el("calFiltro");
+
+    const anterior = filtro.value;
+
+    filtro.replaceChildren(
+
+        new Option("Todos os passeios", "")
+    );
+
+    const mapa = new Map();
+
+    for (const item of calDados) {
+
+        mapa.set(
+
+            String(item.paseo_id),
+
+            item.nombre
+        );
+    }
+
+    for (const [id, nome] of mapa) {
+
+        filtro.append(
+
+            new Option(nome, id)
+        );
+    }
+
+    filtro.value = anterior;
+
+    if (filtro.selectedIndex < 0) {
+
+        filtro.value = "";
+    }
+}
+
+
+// RENDERIZAR MÊS
+
+function renderCalendario() {
+
+    el("calMes").textContent =
+
+        calMeses[calMesAtual] + " " + calAno;
+
+    const grid = el("calDias");
+
+    grid.replaceChildren();
+
+    const semana = [
+
+        "Seg", "Ter", "Qua", "Qui",
+
+        "Sex", "Sáb", "Dom"
+
+    ];
+
+    for (const nome of semana) {
+
+        grid.append(
+
+            crearElemento(
+
+                "div",
+
+                nome,
+
+                "cal-semana"
+            )
+        );
+    }
+
+    const primeiroDia = new Date(
+
+        Date.UTC(calAno, calMesAtual, 1)
+
+    ).getUTCDay();
+
+    const espacos = (primeiroDia + 6) % 7;
+
+    for (let i = 0; i < espacos; i++) {
+
+        grid.append(document.createElement("div"));
+    }
+
+    const dados = calFiltrados();
+
+    for (let dia = 1; dia <= calUltimoDia(); dia++) {
+
+        const fecha = calData(
+
+            calAno,
+
+            calMesAtual,
+
+            dia
+        );
+
+        const itens = dados.filter(
+
+            item => item.fecha === fecha
+        );
+
+        const abertos = itens.filter(calAberto);
+
+        const disponiveis = calSoma(
+
+            abertos,
+
+            "disponibles"
+        );
+
+        const capacidade = calSoma(
+
+            abertos,
+
+            "capacidad"
+        );
+
+        let classe = "";
+
+        let legenda = "—";
+
+        if (calReady) {
+
+            if (!abertos.length) {
+
+                classe = "cal-fechado";
+
+                legenda = itens.length
+
+                    ? "Fechado"
+
+                    : "Sem passeio";
+
+            } else if (disponiveis <= 0) {
+
+                classe = "cal-lotado";
+
+                legenda = "Lotado";
+
+            } else if (
+
+                capacidade > 0 &&
+
+                disponiveis / capacidade <= 0.20
+
+            ) {
+
+                classe = "cal-poucas";
+
+                legenda = disponiveis + " livres";
+
+            } else {
+
+                classe = "cal-livre";
+
+                legenda = disponiveis + " livres";
+            }
+        }
+
+        const botao = crearElemento(
+
+            "button",
+
+            null,
+
+            "cal-dia " + classe
+        );
+
+        botao.type = "button";
+
+        if (fecha === calSelecionado) {
+
+            botao.classList.add("cal-selecionado");
+        }
+
+        if (fecha === mHoy()) {
+
+            botao.classList.add("cal-hoje");
+        }
+
+        botao.setAttribute(
+
+            "aria-pressed",
+
+            String(fecha === calSelecionado)
+        );
+
+        botao.setAttribute(
+
+            "aria-label",
+
+            fechaBR(fecha) + " — " + legenda
+        );
+
+        botao.append(
+
+            crearElemento("strong", dia),
+
+            crearElemento("small", legenda)
+        );
+
+        botao.onclick = () => {
+
+            calSelecionado = fecha;
+
+            renderCalendario();
+        };
+
+        grid.append(botao);
+    }
+
+    renderDetalhesCalendario();
+}
+
+
+// DETALHES DO DIA
+
+function renderDetalhesCalendario() {
+
+    el("calDataSelecionada").textContent =
+
+        "Passeios — " + fechaBR(calSelecionado);
+
+    const detalhes = el("calDetalhes");
+
+    detalhes.replaceChildren();
+
+    const ids = [
+
+        "calTotalConfirmados",
+
+        "calTotalPendentes",
+
+        "calTotalDisponiveis",
+
+        "calTotalCapacidade"
+
+    ];
+
+    if (!calReady) {
+
+        for (const id of ids) {
+
+            el(id).textContent = "—";
+        }
+
+        detalhes.textContent = calLoading
+
+            ? "Carregando passeios..."
+
+            : "Dados indisponíveis.";
+
+        return;
+    }
+
+    const itens = calFiltrados().filter(
+
+        item => item.fecha === calSelecionado
+    );
+
+    el("calTotalConfirmados").textContent =
+
+        calSoma(itens, "confirmados");
+
+    el("calTotalPendentes").textContent =
+
+        calSoma(itens, "pendientes");
+
+    el("calTotalDisponiveis").textContent =
+
+        calSoma(
+
+            itens.filter(calAberto),
+
+            "disponibles"
+        );
+
+    el("calTotalCapacidade").textContent =
+
+        calSoma(itens, "capacidad");
+
+    if (!itens.length) {
+
+        detalhes.textContent =
+
+            "Nenhum passeio encontrado nesta data.";
+
+        return;
+    }
+
+    for (const item of itens) {
+
+        criarCartaoCalendario(item, detalhes);
+    }
+}
+
+
+// CARTÃO DE CADA PASSEIO
+
+function criarCartaoCalendario(item, detalhes) {
+
+    const capacidade = Number(item.capacidad || 0);
+
+    const confirmados = Number(item.confirmados || 0);
+
+    const pendentes = Number(item.pendientes || 0);
+
+    const disponiveis = calAberto(item)
+
+        ? Number(item.disponibles || 0)
+
+        : 0;
+
+    const ocupados = confirmados + pendentes;
+
+    const cartao = crearElemento(
+
+        "article",
+
+        null,
+
+        "cal-passeio"
+    );
+
+    cartao.append(
+
+        crearElemento("h3", item.nombre),
+
+        crearElemento(
+
+            "p",
+
+            String(item.hora_inicio).slice(0, 5) +
+
+            " — " +
+
+            String(item.hora_fin).slice(0, 5),
+
+            "cal-horario"
+        )
+    );
+
+    let estado = "Disponível";
+
+    let classe = "confirmada";
+
+    if (item.cerrado) {
+
+        estado = "Fechado";
+
+        classe = "vencida";
+
+    } else if (item.finalizado) {
+
+        estado = "Reservas encerradas";
+
+        classe = "vencida";
+
+    } else if (disponiveis <= 0) {
+
+        estado = "Lotado";
+
+        classe = "cancelada";
+
+    } else if (
+
+        capacidade > 0 &&
+
+        disponiveis / capacidade <= 0.20
+
+    ) {
+
+        estado = "Poucas vagas";
+
+        classe = "pendiente";
+    }
+
+    cartao.append(
+
+        crearElemento(
+
+            "span",
+
+            estado,
+
+            "estado " + classe
+        )
+    );
+
+    agregarLinea(
+
+        cartao,
+
+        "Ocupação",
+
+        ocupados + " / " + capacidade
+    );
+
+    const barra = crearElemento(
+
+        "div",
+
+        null,
+
+        "cal-barra"
+    );
+
+    const parteConfirmada = crearElemento(
+
+        "div",
+
+        null,
+
+        "cal-confirmados"
+    );
+
+    const partePendente = crearElemento(
+
+        "div",
+
+        null,
+
+        "cal-pendentes"
+    );
+
+    const porcentagemConfirmada = capacidade > 0
+
+        ? Math.min(100, confirmados / capacidade * 100)
+
+        : 0;
+
+    const porcentagemPendente = capacidade > 0
+
+        ? Math.min(
+
+            100 - porcentagemConfirmada,
+
+            pendentes / capacidade * 100
+
+        )
+
+        : 0;
+
+    parteConfirmada.style.width =
+
+        porcentagemConfirmada + "%";
+
+    partePendente.style.width =
+
+        porcentagemPendente + "%";
+
+    barra.append(
+
+        parteConfirmada,
+
+        partePendente
+    );
+
+    cartao.append(barra);
+
+    agregarLinea(
+
+        cartao,
+
+        "Confirmados",
+
+        confirmados
+    );
+
+    agregarLinea(
+
+        cartao,
+
+        "Pendentes",
+
+        pendentes
+    );
+
+    agregarLinea(
+
+        cartao,
+
+        "Vagas disponíveis",
+
+        disponiveis
+    );
+
+    const acoes = crearElemento(
+
+        "div",
+
+        null,
+
+        "cal-acoes"
+    );
+
+    const nova = crearElemento(
+
+        "button",
+
+        "+ Nova reserva",
+
+        "confirmar"
+    );
+
+    nova.disabled =
+
+        disponiveis <= 0 ||
+
+        !calAberto(item) ||
+
+        ocupado ||
+
+        cargando;
+
+    nova.onclick = () => {
+
+        if (
+
+            !autorizado ||
+
+            ocupado ||
+
+            cargando
+
+        ) return;
+
+        abrirAba(false);
+
+        el("mPaseo").value =
+
+            String(item.paseo_id);
+
+        el("mFecha").value = item.fecha;
+
+        el("mCantidad").value = 1;
+
+        el("mMensaje").textContent = "";
+
+        consultarManual();
+
+        el("manual").scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "start"
+        });
+    };
+
+    const ver = crearElemento(
+
+        "button",
+
+        "Ver reservas"
+    );
+
+    ver.onclick = () => {
+
+        if (!autorizado) return;
+
+        abrirAba(false);
+
+        el("fFecha").value = item.fecha;
+
+        el("fPaseo").value =
+
+            String(item.paseo_id);
+
+        el("fEstado").value = "";
+
+        el("buscar").value = "";
+
+        mostrarReservas();
+
+        el("cantidad").scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "start"
+        });
+    };
+
+    acoes.append(nova, ver);
+
+    cartao.append(acoes);
+
+    detalhes.append(cartao);
+}
+
+
+// NAVEGAR ENTRE MESES
+
+function moverCalendario(direcao) {
+
+    const data = new Date(
+
+        Date.UTC(
+
+            calAno,
+
+            calMesAtual + direcao,
+
+            1
+        )
+    );
+
+    calAno = data.getUTCFullYear();
+
+    calMesAtual = data.getUTCMonth();
+
+    calSelecionado = calData(
+
+        calAno,
+
+        calMesAtual,
+
+        1
+    );
+
+    carregarCalendario();
+}
+
+
+el("calAnterior").onclick = () => {
+
+    moverCalendario(-1);
+};
+
+
+el("calProximo").onclick = () => {
+
+    moverCalendario(1);
+};
+
+
+el("calHoje").onclick = () => {
+
+    const hoje = mHoy();
+
+    calAno = Number(hoje.slice(0, 4));
+
+    calMesAtual = Number(hoje.slice(5, 7)) - 1;
+
+    calSelecionado = hoje;
+
+    carregarCalendario();
+};
+
+
+el("calFiltro").onchange = renderCalendario;
+
+
+el("calAtualizar").onclick = carregarCalendario;
+
+
+// INTEGRAR COM AS ABAS EXISTENTES
+
+const abrirAbaAntesCalendario = abrirAba;
+
+abrirAba = function(fin) {
+
+    el("calendario").hidden = true;
+
+    el("tabCalendario").setAttribute(
+
+        "aria-pressed",
+
+        "false"
+    );
+
+    abrirAbaAntesCalendario(fin);
+};
+
+
+el("tabCalendario").onclick = () => {
+
+    if (!autorizado) return;
+
+    el("areaReservas").hidden = true;
+
+    el("financeiro").hidden = true;
+
+    el("calendario").hidden = false;
+
+    el("tabReservas").setAttribute(
+
+        "aria-pressed",
+
+        "false"
+    );
+
+    el("tabFinanceiro").setAttribute(
+
+        "aria-pressed",
+
+        "false"
+    );
+
+    el("tabCalendario").setAttribute(
+
+        "aria-pressed",
+
+        "true"
+    );
+
+    carregarCalendario();
+};
+
+
+// ATUALIZAR AUTOMATICAMENTE
+
+setInterval(() => {
+
+    if (
+
+        autorizado &&
+
+        !el("calendario").hidden &&
+
+        !calLoading &&
+
+        !ocupado
+
+    ) {
+
+        carregarCalendario();
+    }
+
+}, 30000);
+
+
+// LIMPAR CALENDÁRIO AO SAIR
+
+const ocultarPanelAntesCalendario = ocultarPanel;
+
+ocultarPanel = function() {
+
+    calSeq++;
+
+    calDados = [];
+
+    calReady = false;
+
+    calLoading = false;
+
+    el("calFiltro").replaceChildren(
+
+        new Option("Todos os passeios", "")
+    );
+
+    el("calStatus").textContent = "";
+
+    const hoje = mHoy();
+
+    calAno = Number(hoje.slice(0, 4));
+
+    calMesAtual = Number(hoje.slice(5, 7)) - 1;
+
+    calSelecionado = hoje;
+
+    ocultarPanelAntesCalendario();
+
+    renderCalendario();
+};
+
+renderCalendario();
+
+</script>
+
 </body>
 </html>
+
