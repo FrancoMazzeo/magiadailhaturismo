@@ -1,1 +1,751 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cadastro de vendedores - Magia da Ilha</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0f5f5;
+    color: #183b40;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+}
+
+.container {
+    width: 100%;
+    max-width: 440px;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,.08);
+}
+
+.header {
+    background: #075c68;
+    color: white;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 30px;
+    letter-spacing: 1px;
+}
+
+.header p {
+    margin: 7px 0 0;
+    letter-spacing: 5px;
+    font-size: 12px;
+}
+
+.content {
+    padding: 28px;
+}
+
+h2 {
+    text-align: center;
+    margin: 0 0 10px;
+    font-size: 23px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #708387;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 26px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 16px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d6e0e2;
+    border-radius: 9px;
+    font-size: 16px;
+    outline: none;
+    background: white;
+}
+
+input:focus {
+    border-color: #075c68;
+    box-shadow: 0 0 0 3px rgba(7,92,104,.08);
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: 0;
+    border-radius: 10px;
+    background: #075c68;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 22px;
+}
+
+button:hover {
+    background: #064b55;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.notice {
+    background: #f0f6f6;
+    padding: 13px;
+    border-radius: 9px;
+    font-size: 12px;
+    color: #587075;
+    text-align: center;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+.message {
+    display: none;
+    margin-top: 18px;
+    padding: 15px;
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.success {
+    display: block;
+    background: #e6f5eb;
+    color: #21663b;
+}
+
+.error {
+    display: block;
+    background: #fce9e9;
+    color: #a12626;
+}
+
+.pending {
+    display: block;
+    background: #fff4d8;
+    color: #88610c;
+}
+
+.footer {
+    text-align: center;
+    border-top: 1px solid #e9eeee;
+    padding: 22px;
+    font-size: 13px;
+}
+
+a {
+    color: #075c68;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.secondary {
+    background: #e9f1f2;
+    color: #075c68;
+    margin-top: 12px;
+}
+
+.secondary:hover {
+    background: #dce9eb;
+}
+
+.hidden {
+    display: none !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Magia da Ilha</h1>
+        <p>TURISMO</p>
+    </div>
+
+    <div class="content">
+
+        <h2 id="titulo">Cadastro de vendedores</h2>
+
+        <p class="subtitle" id="subtitulo">
+            Faça parte da nossa equipe de vendas.
+        </p>
+
+        <form id="registro">
+
+            <label for="nombre">Nome completo</label>
+
+            <input
+                id="nombre"
+                type="text"
+                placeholder="Seu nome completo"
+                autocomplete="name"
+                minlength="3"
+                maxlength="120"
+                required
+            >
+
+            <label for="whatsapp">WhatsApp</label>
+
+            <input
+                id="whatsapp"
+                type="tel"
+                placeholder="(48) 99999-9999"
+                autocomplete="tel"
+                maxlength="25"
+                required
+            >
+
+            <label for="email">E-mail</label>
+
+            <input
+                id="email"
+                type="email"
+                placeholder="Seu e-mail"
+                autocomplete="email"
+                required
+            >
+
+            <label for="senha">Senha</label>
+
+            <input
+                id="senha"
+                type="password"
+                placeholder="Mínimo de 8 caracteres"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+
+            <label for="confirmar">
+                Confirmar senha
+            </label>
+
+            <input
+                id="confirmar"
+                type="password"
+                placeholder="Repita sua senha"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+
+            <button id="enviar" type="submit">
+                Solicitar cadastro
+            </button>
+
+            <div class="notice">
+                Seu acesso será liberado após a
+                confirmação do e-mail e a aprovação
+                da administração.
+            </div>
+
+        </form>
+
+        <div
+            id="mensagem"
+            class="message"
+            role="status"
+            aria-live="polite"
+        ></div>
+
+        <button
+            id="atualizar"
+            class="secondary hidden"
+            type="button"
+        >
+            Atualizar situação
+        </button>
+
+        <button
+            id="sair"
+            class="secondary hidden"
+            type="button"
+        >
+            Sair
+        </button>
+
+    </div>
+
+    <div class="footer">
+        Já tem uma conta?
+        <a href="vendedor.html">Entrar</a>
+    </div>
+
+</div>
+
+<script>
+
+const db = window.supabase.createClient(
+    "https://sdojltyaccolilpmwktc.supabase.co",
+    "sb_publishable_nFVPJZvIdyXGQvOt70BK3Q_X-rUY-y_"
+);
+
+const REDIRECT_URL =
+    "https://francomazzeo.github.io/magiadailhaturismo/registro.html";
+
+const el = id => document.getElementById(id);
+
+let processando = false;
+
+function mensagem(texto, tipo) {
+
+    el("mensagem").textContent = texto;
+
+    el("mensagem").className =
+        "message " + tipo;
+
+}
+
+function limparMensagem() {
+
+    el("mensagem").textContent = "";
+
+    el("mensagem").className = "message";
+
+}
+
+function erroAmigavel(error) {
+
+    const texto = String(
+        error?.message || error || ""
+    ).toLowerCase();
+
+    if (texto.includes("rate limit")) {
+
+        return "Muitas tentativas. Aguarde alguns minutos.";
+
+    }
+
+    if (texto.includes("already registered")) {
+
+        return "Este e-mail já possui um cadastro.";
+
+    }
+
+    if (texto.includes("password")) {
+
+        return "Verifique os requisitos da senha.";
+
+    }
+
+    return "Não foi possível concluir. Tente novamente ou entre em contato com a administração.";
+
+}
+
+async function verificarCadastro() {
+
+    if (processando) return;
+
+    processando = true;
+
+    el("atualizar").disabled = true;
+
+    try {
+
+        const {
+            data: { session },
+            error: erroSessao
+        } = await db.auth.getSession();
+
+        if (erroSessao) throw erroSessao;
+
+        if (!session) return;
+
+        const {
+            data: { user },
+            error: erroUsuario
+        } = await db.auth.getUser();
+
+        if (erroUsuario) throw erroUsuario;
+
+        if (!user) return;
+
+        el("registro").classList.add("hidden");
+
+        el("sair").classList.remove("hidden");
+
+        el("atualizar").classList.remove("hidden");
+
+        el("atualizar").textContent =
+            "Atualizar situação";
+
+        el("atualizar").onclick =
+            verificarCadastro;
+
+        const {
+            data: admin,
+            error: erroAdmin
+        } = await db.rpc("es_admin");
+
+        if (erroAdmin) throw erroAdmin;
+
+        if (admin === true) {
+
+            mensagem(
+                "Você está conectado como administrador.",
+                "success"
+            );
+
+            el("atualizar").classList.add("hidden");
+
+            return;
+
+        }
+
+        let {
+            data: perfil,
+            error: erroPerfil
+        } = await db
+            .from("vendedores")
+            .select("id,nombre,estado,activo")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (erroPerfil) throw erroPerfil;
+
+        if (!perfil) {
+
+            const dados = user.user_metadata || {};
+
+            if (
+                dados.tipo_cadastro !== "vendedor" ||
+                !dados.nombre ||
+                !dados.whatsapp
+            ) {
+
+                mensagem(
+                    "Esta conta não possui uma solicitação de vendedor. Saia e realize o cadastro.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            const {
+                error: erroRegistro
+            } = await db.rpc(
+                "registrar_vendedor",
+                {
+                    p_nombre: dados.nombre,
+                    p_whatsapp: dados.whatsapp
+                }
+            );
+
+            if (erroRegistro) throw erroRegistro;
+
+            const resultado = await db
+                .from("vendedores")
+                .select("id,nombre,estado,activo")
+                .eq("id", user.id)
+                .single();
+
+            if (resultado.error) {
+
+                throw resultado.error;
+
+            }
+
+            perfil = resultado.data;
+
+        }
+
+        el("titulo").textContent =
+            "Olá, " + perfil.nombre;
+
+        el("subtitulo").textContent =
+            "Situação do seu cadastro";
+
+        if (
+            perfil.estado === "ativo" &&
+            perfil.activo === true
+        ) {
+
+            mensagem(
+                "Seu cadastro foi aprovado! Você já pode acessar o painel de vendas.",
+                "success"
+            );
+
+            el("atualizar").textContent =
+                "Acessar painel de vendas";
+
+            el("atualizar").onclick = () => {
+
+                window.location.href =
+                    "vendedor.html";
+
+            };
+
+        } else if (
+            perfil.estado === "bloqueado"
+        ) {
+
+            mensagem(
+                "Seu acesso está bloqueado. Entre em contato com a administração.",
+                "error"
+            );
+
+        } else if (
+            perfil.estado === "recusado"
+        ) {
+
+            mensagem(
+                "Sua solicitação não foi aprovada. Entre em contato com a administração.",
+                "error"
+            );
+
+        } else {
+
+            mensagem(
+                "Cadastro realizado com sucesso! Aguarde a aprovação da administração.",
+                "pending"
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensagem(
+            "Não foi possível verificar seu cadastro. Tente atualizar a situação.",
+            "error"
+        );
+
+    } finally {
+
+        processando = false;
+
+        el("atualizar").disabled = false;
+
+    }
+
+}
+
+el("registro").addEventListener(
+    "submit",
+    async event => {
+
+        event.preventDefault();
+
+        limparMensagem();
+
+        const nombre =
+            el("nombre").value.trim();
+
+        const whatsapp =
+            el("whatsapp").value.replace(/\D/g, "");
+
+        const email =
+            el("email").value.trim().toLowerCase();
+
+        const senha =
+            el("senha").value;
+
+        const confirmar =
+            el("confirmar").value;
+
+        if (nombre.length < 3) {
+
+            mensagem(
+                "Informe seu nome completo.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (
+            whatsapp.length < 10 ||
+            whatsapp.length > 15
+        ) {
+
+            mensagem(
+                "Informe um WhatsApp válido.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (senha.length < 8) {
+
+            mensagem(
+                "A senha deve ter pelo menos 8 caracteres.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (senha !== confirmar) {
+
+            mensagem(
+                "As senhas não coincidem.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        el("enviar").disabled = true;
+
+        el("enviar").textContent =
+            "Cadastrando...";
+
+        try {
+
+            const {
+                data,
+                error
+            } = await db.auth.signUp({
+
+                email: email,
+
+                password: senha,
+
+                options: {
+
+                    emailRedirectTo: REDIRECT_URL,
+
+                    data: {
+
+                        nombre: nombre,
+
+                        whatsapp: whatsapp,
+
+                        tipo_cadastro: "vendedor"
+
+                    }
+
+                }
+
+            });
+
+            if (error) throw error;
+
+            el("senha").value = "";
+
+            el("confirmar").value = "";
+
+            if (data.session) {
+
+                await verificarCadastro();
+
+            } else {
+
+                el("registro").classList.add("hidden");
+
+                el("titulo").textContent =
+                    "Confirme seu e-mail";
+
+                el("subtitulo").textContent =
+                    "Falta apenas mais uma etapa.";
+
+                mensagem(
+                    "Verifique sua caixa de entrada e a pasta de spam. Abra o link de confirmação enviado ao seu e-mail para concluir o cadastro. Se já possui uma conta, utilize seu login.",
+                    "success"
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            mensagem(
+                erroAmigavel(error),
+                "error"
+            );
+
+        } finally {
+
+            el("enviar").disabled = false;
+
+            el("enviar").textContent =
+                "Solicitar cadastro";
+
+        }
+
+    }
+);
+
+el("atualizar").onclick =
+    verificarCadastro;
+
+el("sair").onclick = async () => {
+
+    const {
+        error
+    } = await db.auth.signOut();
+
+    if (error) {
+
+        mensagem(
+            "Não foi possível sair. Tente novamente.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    window.location.href = REDIRECT_URL;
+
+};
+
+db.auth.onAuthStateChange(
+    (event, session) => {
+
+        if (session) {
+
+            setTimeout(verificarCadastro, 0);
+
+        }
+
+    }
+);
+
+verificarCadastro();
+
+</script>
+
+</body>
+</html>
