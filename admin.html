@@ -1841,5 +1841,783 @@ verificarAcceso();
 
 </script>
 
+<script>
+
+// SISTEMA DE DESPESAS — MAGIA DA ILHA TURISMO
+
+const categoriasDespesas = [
+    "Publicidade",
+    "Transporte",
+    "Comissões de vendedores",
+    "Manutenção",
+    "Reembolsos",
+    "Taxas bancárias",
+    "Outros"
+];
+
+let despesas = [];
+let despesasReady = false;
+let despesasBusy = false;
+let despesasLoading = false;
+let despesaEditando = null;
+let despesasSeq = 0;
+
+const areaDespesas = document.createElement("div");
+
+areaDespesas.innerHTML = `
+
+    <hr style="margin:30px 0;opacity:0.2">
+
+    <h2>Despesas da empresa</h2>
+
+    <div class="grid">
+
+        <div class="indicador">
+
+            Despesas do período
+
+            <strong id="despesasTotal"
+                    style="color:#b43b3b">—</strong>
+
+        </div>
+
+        <div class="indicador">
+
+            Lucro líquido estimado
+
+            <strong id="lucroLiquido">—</strong>
+
+        </div>
+
+    </div>
+
+    <p class="fin-note">
+        Comissão de todos os passeios no período,
+        menos as despesas registradas.
+        O filtro de passeio não altera o lucro geral.
+    </p>
+
+    <form id="formDespesa">
+
+        <h3 id="tituloDespesa">Registrar despesa</h3>
+
+        <label for="despesaFecha">Data</label>
+
+        <input type="date"
+               id="despesaFecha" required>
+
+        <label for="despesaCategoria">Categoria</label>
+
+        <select id="despesaCategoria" required>
+        </select>
+
+        <label for="despesaValor">Valor (R$)</label>
+
+        <input type="number"
+               id="despesaValor"
+               min="0.01"
+               max="9999999999.99"
+               step="0.01"
+               placeholder="0,00"
+               required>
+
+        <label for="despesaDescripcion">
+            Descrição
+        </label>
+
+        <input type="text"
+               id="despesaDescripcion"
+               maxlength="500"
+               placeholder="Descrição da despesa">
+
+        <button type="submit"
+                id="salvarDespesa"
+                class="confirmar"
+                disabled>
+
+            Salvar despesa
+
+        </button>
+
+        <button type="button"
+                id="cancelarEdicionDespesa"
+                hidden>
+
+            Cancelar edição
+
+        </button>
+
+    </form>
+
+    <p id="mensajeDespesa" role="status"></p>
+
+    <hr style="margin:30px 0;opacity:0.2">
+
+    <h3>Histórico de despesas</h3>
+
+    <label for="filtroCategoriaDespesa">
+        Filtrar por categoria
+    </label>
+
+    <select id="filtroCategoriaDespesa">
+
+        <option value="">Todas as categorias</option>
+
+    </select>
+
+    <p id="estadoDespesas" role="status"></p>
+
+    <div id="listaDespesas"></div>
+
+`;
+
+el("financeiro").insertBefore(
+    areaDespesas,
+    el("finGrupos").previousElementSibling
+);
+
+for (const categoria of categoriasDespesas) {
+
+    el("despesaCategoria").append(
+        new Option(categoria, categoria)
+    );
+
+    el("filtroCategoriaDespesa").append(
+        new Option(categoria, categoria)
+    );
+}
+
+el("despesaFecha").value = mHoy();
+
+
+// ATUALIZAR RESUMO FINANCEIRO
+
+function renderDespesas() {
+
+    const lista = el("listaDespesas");
+
+    lista.replaceChildren();
+
+    el("despesasTotal").textContent = "—";
+    el("lucroLiquido").textContent = "—";
+
+    el("salvarDespesa").disabled =
+        !autorizado ||
+        !despesasReady ||
+        despesasBusy ||
+        despesasLoading;
+
+    el("cancelarEdicionDespesa").disabled =
+        despesasBusy;
+
+    if (!autorizado || !despesasReady) return;
+
+    const despesasPeriodo = despesas.filter(d =>
+
+        finPeriodo(d.fecha + "T12:00:00Z")
+    );
+
+    const centavos = valor =>
+        Math.round(Number(valor || 0) * 100);
+
+    const totalDespesas = despesasPeriodo.reduce(
+
+        (total, d) => total + centavos(d.valor),
+
+        0
+    );
+
+    el("despesasTotal").textContent =
+        moneda(totalDespesas / 100);
+
+    if (finReady) {
+
+        const comissaoBruta = reservas.filter(r =>
+
+            r.estado === "confirmada" &&
+
+            finPeriodo(r.confirmada_en)
+
+        ).reduce(
+
+            (total, r) => total + centavos(r.senia),
+
+            0
+        );
+
+        const lucro = comissaoBruta - totalDespesas;
+
+        el("lucroLiquido").textContent =
+            moneda(lucro / 100);
+
+        el("lucroLiquido").style.color =
+            lucro >= 0 ? "#21884b" : "#b43b3b";
+    }
+
+    const categoria =
+        el("filtroCategoriaDespesa").value;
+
+    const filtradas = despesasPeriodo.filter(d =>
+
+        !categoria || d.categoria === categoria
+    );
+
+    if (!filtradas.length) {
+
+        lista.textContent =
+            "Nenhuma despesa encontrada neste período.";
+
+        return;
+    }
+
+    for (const despesa of filtradas) {
+
+        const tarjeta = crearElemento(
+            "div", null, "valores"
+        );
+
+        agregarLinea(
+
+            tarjeta,
+
+            despesa.categoria,
+
+            moneda(despesa.valor)
+        );
+
+        agregarLinea(
+
+            tarjeta,
+
+            "Data",
+
+            fechaBR(despesa.fecha)
+        );
+
+        if (despesa.descripcion) {
+
+            tarjeta.appendChild(
+
+                crearElemento(
+                    "p",
+                    despesa.descripcion
+                )
+            );
+        }
+
+        const editar = crearElemento(
+
+            "button",
+
+            "Editar despesa",
+
+            "extender"
+        );
+
+        editar.disabled =
+            despesasBusy || despesasLoading;
+
+        editar.onclick = () =>
+            editarDespesa(despesa);
+
+        const excluir = crearElemento(
+
+            "button",
+
+            "Excluir despesa",
+
+            "cancelar"
+        );
+
+        excluir.disabled =
+            despesasBusy || despesasLoading;
+
+        excluir.onclick = () =>
+            excluirDespesa(despesa.id);
+
+        tarjeta.append(editar, excluir);
+
+        lista.appendChild(tarjeta);
+    }
+}
+
+
+// CARREGAR DESPESAS DO SUPABASE
+
+async function carregarDespesas() {
+
+    if (
+        !autorizado ||
+        despesasBusy ||
+        despesasLoading
+    ) return;
+
+    const sessao = generacion;
+    const seq = ++despesasSeq;
+
+    despesasLoading = true;
+
+    el("estadoDespesas").textContent =
+        "Carregando despesas...";
+
+    renderDespesas();
+
+    try {
+
+        const todas = [];
+
+        for (let inicio = 0; ; inicio += 500) {
+
+            const { data, error } = await db
+
+                .from("despesas")
+
+                .select(
+                    "id,fecha,categoria,valor,descripcion"
+                )
+
+                .order("fecha", {
+                    ascending: false
+                })
+
+                .order("id")
+
+                .range(inicio, inicio + 499);
+
+            if (error) throw error;
+
+            if (
+                sessao !== generacion ||
+                seq !== despesasSeq ||
+                !autorizado
+            ) return;
+
+            todas.push(...data);
+
+            if (data.length < 500) break;
+        }
+
+        despesas = todas;
+
+        despesasReady = true;
+
+        el("estadoDespesas").textContent =
+            "Despesas atualizadas.";
+
+    } catch (error) {
+
+        if (
+            sessao !== generacion ||
+            seq !== despesasSeq
+        ) return;
+
+        despesas = [];
+
+        despesasReady = false;
+
+        el("estadoDespesas").textContent =
+
+            "Erro ao consultar despesas: " +
+
+            error.message;
+
+    } finally {
+
+        if (
+            sessao === generacion &&
+            seq === despesasSeq
+        ) {
+
+            despesasLoading = false;
+
+            renderDespesas();
+        }
+    }
+}
+
+
+// LIMPAR FORMULÁRIO
+
+function limparDespesa() {
+
+    despesaEditando = null;
+
+    el("formDespesa").reset();
+
+    el("despesaFecha").value = mHoy();
+
+    el("tituloDespesa").textContent =
+        "Registrar despesa";
+
+    el("salvarDespesa").textContent =
+        "Salvar despesa";
+
+    el("cancelarEdicionDespesa").hidden = true;
+}
+
+
+// EDITAR DESPESA
+
+function editarDespesa(despesa) {
+
+    if (
+        !autorizado ||
+        despesasBusy ||
+        despesasLoading
+    ) return;
+
+    despesaEditando = despesa.id;
+
+    el("despesaFecha").value =
+        despesa.fecha;
+
+    el("despesaCategoria").value =
+        despesa.categoria;
+
+    el("despesaValor").value =
+        despesa.valor;
+
+    el("despesaDescripcion").value =
+        despesa.descripcion;
+
+    el("tituloDespesa").textContent =
+        "Editar despesa";
+
+    el("salvarDespesa").textContent =
+        "Salvar alterações";
+
+    el("cancelarEdicionDespesa").hidden = false;
+
+    el("formDespesa").scrollIntoView({
+
+        behavior: "smooth"
+    });
+}
+
+
+// SALVAR DESPESA
+
+el("formDespesa").addEventListener(
+
+    "submit",
+
+    async event => {
+
+        event.preventDefault();
+
+        if (
+            !autorizado ||
+            !despesasReady ||
+            despesasBusy ||
+            despesasLoading
+        ) return;
+
+        const valor =
+            Number(el("despesaValor").value);
+
+        const categoria =
+            el("despesaCategoria").value;
+
+        const fecha =
+            el("despesaFecha").value;
+
+        if (
+            !Number.isFinite(valor) ||
+            valor <= 0 ||
+            valor > 9999999999.99 ||
+            !fecha ||
+            !categoriasDespesas.includes(categoria)
+        ) {
+
+            el("mensajeDespesa").textContent =
+                "Confira os dados da despesa.";
+
+            return;
+        }
+
+        const sessao = generacion;
+
+        despesasBusy = true;
+
+        renderDespesas();
+
+        el("mensajeDespesa").textContent =
+            "Salvando despesa...";
+
+        const dados = {
+
+            fecha: fecha,
+
+            categoria: categoria,
+
+            valor: valor,
+
+            descripcion:
+                el("despesaDescripcion").value.trim()
+        };
+
+        try {
+
+            let consulta;
+
+            if (despesaEditando) {
+
+                consulta = db
+
+                    .from("despesas")
+
+                    .update(dados)
+
+                    .eq("id", despesaEditando);
+
+            } else {
+
+                consulta = db
+
+                    .from("despesas")
+
+                    .insert(dados);
+            }
+
+            const { data, error } = await consulta
+
+                .select("id")
+
+                .single();
+
+            if (
+                sessao !== generacion ||
+                !autorizado
+            ) return;
+
+            if (error || !data) {
+
+                throw error ||
+                    new Error("Operação não confirmada");
+            }
+
+            el("mensajeDespesa").textContent =
+
+                despesaEditando
+
+                ? "Despesa atualizada com sucesso!"
+
+                : "Despesa registrada com sucesso!";
+
+            limparDespesa();
+
+        } catch (error) {
+
+            if (sessao === generacion) {
+
+                el("mensajeDespesa").textContent =
+
+                    "Confira o histórico antes de repetir: " +
+
+                    error.message;
+            }
+
+        } finally {
+
+            if (sessao === generacion) {
+
+                despesasBusy = false;
+
+                await carregarDespesas();
+            }
+        }
+    }
+);
+
+
+// EXCLUIR DESPESA
+
+async function excluirDespesa(id) {
+
+    if (
+        !autorizado ||
+        !despesasReady ||
+        despesasBusy ||
+        despesasLoading
+    ) return;
+
+    if (!confirm(
+
+        "Deseja excluir esta despesa permanentemente?"
+
+    )) return;
+
+    const sessao = generacion;
+
+    despesasBusy = true;
+
+    renderDespesas();
+
+    try {
+
+        const { data, error } = await db
+
+            .from("despesas")
+
+            .delete()
+
+            .eq("id", id)
+
+            .select("id")
+
+            .single();
+
+        if (
+            sessao !== generacion ||
+            !autorizado
+        ) return;
+
+        if (error || !data) {
+
+            throw error ||
+                new Error("Exclusão não confirmada");
+        }
+
+        if (despesaEditando === id) {
+
+            limparDespesa();
+        }
+
+        el("mensajeDespesa").textContent =
+            "Despesa excluída com sucesso.";
+
+    } catch (error) {
+
+        if (sessao === generacion) {
+
+            el("mensajeDespesa").textContent =
+
+                "Erro ao excluir despesa: " +
+
+                error.message;
+        }
+
+    } finally {
+
+        if (sessao === generacion) {
+
+            despesasBusy = false;
+
+            await carregarDespesas();
+        }
+    }
+}
+
+
+// INTEGRAÇÃO COM O PAINEL EXISTENTE
+
+const renderFinanceiroOriginal =
+    renderFinanceiro;
+
+renderFinanceiro = function() {
+
+    renderFinanceiroOriginal();
+
+    renderDespesas();
+};
+
+const carregarPanelOriginal = cargarPanel;
+
+cargarPanel = async function() {
+
+    await carregarPanelOriginal();
+
+    if (autorizado) {
+
+        await carregarDespesas();
+    }
+};
+
+const ocultarPanelOriginal = ocultarPanel;
+
+ocultarPanel = function() {
+
+    despesasSeq++;
+
+    despesas = [];
+
+    despesasReady = false;
+
+    despesasBusy = false;
+
+    despesasLoading = false;
+
+    limparDespesa();
+
+    el("mensajeDespesa").textContent = "";
+
+    el("estadoDespesas").textContent = "";
+
+    el("filtroCategoriaDespesa").value = "";
+
+    ocultarPanelOriginal();
+
+    renderDespesas();
+};
+
+el("finPeriodo").addEventListener(
+
+    "change",
+
+    renderDespesas
+);
+
+el("filtroCategoriaDespesa").addEventListener(
+
+    "change",
+
+    renderDespesas
+);
+
+el("tabFinanceiro").addEventListener(
+
+    "click",
+
+    carregarDespesas
+);
+
+el("cancelarEdicionDespesa").addEventListener(
+
+    "click",
+
+    limparDespesa
+);
+
+const notaFinanceira =
+    el("financeiro").querySelector(".fin-note");
+
+if (notaFinanceira) {
+
+    notaFinanceira.textContent =
+
+        "Confirmadas: data de confirmação. " +
+
+        "Sinal registrado = comissão bruta. " +
+
+        "Saldo = custo operacional estimado. " +
+
+        "Canceladas e vencidas não entram nos totais. " +
+
+        "Despesas próprias são descontadas do lucro geral. " +
+
+        "Estornos não são automáticos. " +
+
+        "Não desconte novamente reembolsos de reservas " +
+
+        "cuja comissão já foi excluída.";
+}
+
+if (autorizado) {
+
+    carregarDespesas();
+}
+
+</script>
+
 </body>
 </html>
