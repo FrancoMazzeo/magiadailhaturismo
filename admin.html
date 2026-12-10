@@ -1253,6 +1253,136 @@ el("manual").addEventListener(
     }
 );
 
+    // GESTIONAR CIERRE Y REAPERTURA
+
+async function gestionarCierre(
+    paseo,
+    fecha,
+    cerrado,
+    confirmados,
+    pendientes
+) {
+
+    if (!autorizado || ocupado || cargando) return;
+
+    if (fecha < mHoy()) {
+        alert("Não é possível alterar datas passadas.");
+        return;
+    }
+
+    let motivo = null;
+
+    const accion = cerrado
+        ? "reabrir"
+        : "cerrar";
+
+    if (cerrado) {
+
+        if (!window.confirm(
+            "Reabrir " + paseo.nombre +
+            " para " + fechaBR(fecha) +
+            " e liberar as vagas disponíveis?"
+        )) return;
+
+    } else {
+
+        const aviso =
+            "Fechar " + paseo.nombre +
+            " para " + fechaBR(fecha) + "?\n\n" +
+            "Passageiros confirmados: " +
+            confirmados + "\n" +
+            "Passageiros pendentes: " +
+            pendientes + "\n\n" +
+            "Novas reservas serão bloqueadas.\n" +
+            "As reservas existentes não serão canceladas.";
+
+        if (!window.confirm(aviso)) return;
+
+        motivo = window.prompt(
+            "Informe o motivo do fechamento:",
+            "Condições climáticas"
+        );
+
+        if (motivo === null) return;
+
+        motivo = motivo.trim().slice(0, 300);
+
+        if (!motivo) {
+            alert("Informe o motivo do fechamento.");
+            return;
+        }
+    }
+
+    ocupado = true;
+
+    const sesion = generacion;
+
+    el("calMensaje").textContent =
+        "Atualizando passeio...";
+
+    el("calLista")
+        .querySelectorAll("button")
+        .forEach(b => b.disabled = true);
+
+    el("mEnviar").disabled = true;
+
+    mostrarReservas();
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "gestionar_cierre", {
+                p_paseo_id: Number(paseo.id),
+                p_fecha: fecha,
+                p_accion: accion,
+                p_motivo: motivo
+            }
+        );
+
+        if (!autorizado ||
+            sesion !== generacion) return;
+
+        if (error) throw error;
+
+        if (!data || data.sucesso !== true) {
+            throw new Error(
+                "Não foi possível confirmar a operação."
+            );
+        }
+
+        alert(
+            cerrado
+                ? "Passeio reaberto com sucesso!"
+                : "Passeio fechado com sucesso!\n\n" +
+                  "Passageiros confirmados: " +
+                  data.confirmados + "\n" +
+                  "Passageiros pendentes: " +
+                  data.pendientes
+        );
+
+    } catch (error) {
+
+        if (autorizado && sesion === generacion) {
+
+            alert(
+                "Confira o estado do passeio antes de repetir.\n" +
+                (error.message || "Erro na operação.")
+            );
+        }
+
+    } finally {
+
+        ocupado = false;
+
+        if (autorizado &&
+            sesion === generacion) {
+
+            await cargarPanel();
+            await cargarCalendario();
+            await consultarManual();
+        }
+    }
+}
 verificarAcceso();
 // CALENDARIO DE OCUPACAO
 
@@ -1292,7 +1422,7 @@ async function cargarCalendario() {
 
         const cierres = await db
             .from("fechas_cerradas")
-            .select("paseo_id")
+            .select("paseo_id,motivo")
             .eq("fecha", fecha);
 
         if (cierres.error)
@@ -1441,6 +1571,46 @@ async function cargarCalendario() {
             });
 
             tarjeta.appendChild(ver);
+
+                        // CIERRE Y REAPERTURA DEL PASEO
+
+            const cierreActual = cierres.data.find(
+                c => String(c.paseo_id) === String(p.id)
+            );
+
+            if (cerrado && cierreActual) {
+
+                agregarLinea(
+                    tarjeta,
+                    "Motivo do fechamento",
+                    cierreActual.motivo || "Não informado"
+                );
+            }
+
+            const botonCierre = crearElemento(
+                "button",
+                cerrado
+                    ? "Reabrir passeio"
+                    : "Fechar passeio",
+                cerrado ? "confirmar" : "cancelar"
+            );
+
+            botonCierre.disabled =
+                ocupado ||
+                cargando ||
+                fecha < mHoy();
+
+            botonCierre.addEventListener(
+                "click", () => gestionarCierre(
+                    p,
+                    fecha,
+                    cerrado,
+                    confirmados,
+                    pendientes
+                )
+            );
+
+            tarjeta.appendChild(botonCierre);
 
             tarjetas.push(tarjeta);
         }
