@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magia da Ilha Turismo</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7f8;
+    color: #18343d;
+}
+
+header {
+    background: #075c68;
+    color: white;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+header h1 { margin: 0 0 10px; }
+
+main {
+    max-width: 750px;
+    margin: auto;
+    padding: 20px;
+}
+
+section {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #0000000d;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 18px;
+    margin-bottom: 8px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccd5d8;
+}
+
+button {
+    background: #075c68;
+    color: white;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 18px;
+}
+
+button:disabled {
+    background: #a0a9ad;
+    cursor: not-allowed;
+}
+
+#disponibles {
+    padding: 15px;
+    margin-top: 15px;
+    background: #e7f5ed;
+    border-radius: 8px;
+}
+
+.resumen {
+    background: #f0f5f6;
+    padding: 18px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.linea {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    font-size: 13px;
+}
+
+#mensaje {
+    margin-top: 15px;
+    line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Magia da Ilha Turismo</h1>
+    <p>Passeios de barco em Florianópolis</p>
+</header>
+
+<main>
+
+<section>
+    <h2>Reserve seu passeio</h2>
+
+    <label for="paseo">Escolha seu passeio</label>
+    <select id="paseo">
+        <option value="">Carregando...</option>
+    </select>
+
+    <p id="descripcion"></p>
+
+    <label for="fecha">Data do passeio</label>
+    <input type="date" id="fecha">
+
+    <div id="disponibles">
+        Consultando disponibilidade...
+    </div>
+
+    <label for="pasajeros">Número de passageiros</label>
+    <input type="number" id="pasajeros"
+           min="1" max="45" value="1">
+
+    <label for="nombre">Seu nome</label>
+    <input type="text" id="nombre"
+           placeholder="Nome completo" maxlength="120">
+
+    <label for="whatsapp">Seu WhatsApp</label>
+    <input type="tel" id="whatsapp"
+           placeholder="DDD + número" maxlength="30">
+
+    <div class="resumen">
+        <h3>Resumo da reserva</h3>
+
+        <div class="linea">
+            <span>Valor total</span>
+            <strong id="total">R$ 0,00</strong>
+        </div>
+
+        <div class="linea">
+            <span>Sinal de 30% via Pix</span>
+            <strong id="senia">R$ 0,00</strong>
+        </div>
+
+        <div class="linea">
+            <span>Saldo no embarque</span>
+            <strong id="saldo">R$ 0,00</strong>
+        </div>
+    </div>
+
+    <button id="reservar" disabled>
+        Reservas em breve
+    </button>
+
+    <p id="mensaje">
+        Sistema em fase de testes.
+        Nenhuma reserva será efetuada nesta etapa.
+    </p>
+</section>
+
+</main>
+
+<footer>
+    Magia da Ilha Turismo — Florianópolis, SC
+</footer>
+
+<script>
+
+const db = window.supabase.createClient(
+    "https://sdojltyaccolilpmwktc.supabase.co",
+    "sb_publishable_nFVPJZvIdyXGQvOt70BK3Q_X-rUY-y_"
+);
+
+const el = id => document.getElementById(id);
+
+let paseos = [];
+let consulta = 0;
+
+const moneda = valor =>
+    Number(valor).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+
+const hoy = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+}).format(new Date());
+
+el("fecha").min = hoy;
+el("fecha").value = hoy;
+
+async function cargarPaseos() {
+
+    const { data, error } = await db
+        .from("paseos")
+        .select("*")
+        .eq("activo", true)
+        .order("hora_inicio");
+
+    if (error) {
+        el("disponibles").textContent =
+            "Erro ao conectar com o sistema.";
+        return;
+    }
+
+    paseos = data;
+    el("paseo").replaceChildren();
+
+    for (const p of paseos) {
+        const opcion = document.createElement("option");
+
+        opcion.value = p.id;
+        opcion.textContent =
+            p.nombre + " — " + moneda(p.precio);
+
+        el("paseo").appendChild(opcion);
+    }
+
+    actualizar();
+}
+
+async function actualizar() {
+
+    const numeroConsulta = ++consulta;
+
+    const paseo = paseos.find(
+        p => String(p.id) === el("paseo").value
+    );
+
+    if (!paseo || !el("fecha").value) return;
+
+    const cantidad = Number(el("pasajeros").value);
+
+    el("descripcion").textContent =
+        paseo.hora_inicio.slice(0,5) + " - " +
+        paseo.hora_fin.slice(0,5) + " | " +
+        paseo.descripcion;
+
+    const total = paseo.precio * cantidad;
+    const senia = total * paseo.porcentaje_senia / 100;
+
+    el("total").textContent = moneda(total);
+    el("senia").textContent = moneda(senia);
+    el("saldo").textContent = moneda(total - senia);
+
+    el("disponibles").textContent =
+        "Consultando disponibilidade...";
+
+    const { data, error } = await db.rpc(
+        "disponibilidad", {
+            p_paseo_id: paseo.id,
+            p_fecha: el("fecha").value
+        }
+    );
+
+    if (numeroConsulta !== consulta) return;
+
+    if (error || data === null) {
+        el("disponibles").textContent =
+            "Não foi possível consultar as vagas.";
+        return;
+    }
+
+    el("disponibles").textContent =
+        data > 0
+        ? data + " vagas disponíveis"
+        : "Passeio indisponível nesta data";
+
+    el("pasajeros").max = Math.max(1, data);
+}
+
+el("paseo").addEventListener("change", actualizar);
+el("fecha").addEventListener("change", actualizar);
+el("pasajeros").addEventListener("input", actualizar);
+
+cargarPaseos();
+
+</script>
+</body>
+</html>
