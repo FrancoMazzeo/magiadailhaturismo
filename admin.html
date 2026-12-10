@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -118,6 +117,7 @@ button:disabled {
     background: #f0f5f6;
     padding: 15px;
     border-radius: 8px;
+    margin-top: 15px;
 }
 
 .estado {
@@ -163,8 +163,14 @@ button:disabled {
     overflow-wrap: anywhere;
 }
 
-#mensaje, #estadoPanel {
+#mensaje, #estadoPanel, #mMensaje {
     line-height: 1.5;
+}
+
+#mVagas {
+    background: #e7f5ed;
+    padding: 14px;
+    border-radius: 8px;
 }
 
 [hidden] { display: none !important; }
@@ -212,7 +218,9 @@ button:disabled {
     <section>
         <h2>Painel administrativo</h2>
         <p id="usuario"></p>
-        <button class="sair" id="sair">Sair da conta</button>
+        <button class="sair" id="sair">
+            Sair da conta
+        </button>
     </section>
 
     <section>
@@ -248,6 +256,64 @@ button:disabled {
     </section>
 
     <section>
+        <h2>Nova reserva manual</h2>
+
+        <form id="manual">
+
+            <label for="mPaseo">Passeio</label>
+            <select id="mPaseo" required></select>
+
+            <label for="mFecha">Data do passeio</label>
+            <input id="mFecha" type="date" required>
+
+            <p id="mVagas" role="status">
+                Consultando vagas...
+            </p>
+
+            <label for="mCantidad">Passageiros</label>
+            <input id="mCantidad" type="number"
+                   min="1" max="45" value="1" required>
+
+            <label for="mNombre">Nome do cliente</label>
+            <input id="mNombre" minlength="2"
+                   maxlength="120"
+                   placeholder="Nome completo" required>
+
+            <label for="mPais">
+                País / código internacional
+            </label>
+            <select id="mPais"></select>
+
+            <label for="mTel">WhatsApp</label>
+            <input id="mTel" type="tel"
+                   required maxlength="30"
+                   placeholder="DDD + número">
+
+            <div class="valores" id="mValores"></div>
+
+            <label for="mEstado">
+                Pagamento do sinal
+            </label>
+
+            <select id="mEstado">
+                <option value="false">
+                    Pendente
+                </option>
+                <option value="true">
+                    Sinal recebido — confirmar reserva
+                </option>
+            </select>
+
+            <button id="mEnviar" disabled>
+                Criar reserva manual
+            </button>
+
+            <p id="mMensaje" role="status"></p>
+
+        </form>
+    </section>
+
+    <section>
         <h2>Gerenciamento de reservas</h2>
 
         <div class="filtros">
@@ -268,10 +334,18 @@ button:disabled {
                 <label for="fEstado">Estado</label>
                 <select id="fEstado">
                     <option value="">Todos</option>
-                    <option value="pendiente">Pendentes</option>
-                    <option value="confirmada">Confirmadas</option>
-                    <option value="vencida">Vencidas</option>
-                    <option value="cancelada">Canceladas</option>
+                    <option value="pendiente">
+                        Pendentes
+                    </option>
+                    <option value="confirmada">
+                        Confirmadas
+                    </option>
+                    <option value="vencida">
+                        Vencidas
+                    </option>
+                    <option value="cancelada">
+                        Canceladas
+                    </option>
                 </select>
             </div>
 
@@ -345,6 +419,11 @@ function ocultarPanel() {
     el("cantidad").textContent = "";
     el("estadoPanel").textContent = "";
 
+    el("manual").reset();
+    el("mValores").replaceChildren();
+    el("mMensaje").textContent = "";
+    el("mEnviar").disabled = true;
+
     for (const id of [
         "pendientes",
         "confirmadas",
@@ -394,7 +473,9 @@ function crearElemento(tag, texto, clase) {
 
 function agregarLinea(contenedor, nombre, valor) {
 
-    const linea = crearElemento("div", undefined, "linea");
+    const linea = crearElemento(
+        "div", undefined, "linea"
+    );
 
     linea.append(
         crearElemento("span", nombre),
@@ -606,7 +687,10 @@ async function cargarPanel() {
 
         const resultadoPaseos = await db
             .from("paseos")
-            .select("id,nombre,hora_inicio,hora_fin")
+            .select(
+                "id,nombre,hora_inicio,hora_fin," +
+                "precio,porcentaje_senia,activo"
+            )
             .order("hora_inicio");
 
         if (resultadoPaseos.error)
@@ -643,6 +727,8 @@ async function cargarPanel() {
 
         reservas = todas;
         paseos = resultadoPaseos.data;
+
+        prepararManual();
 
         const seleccionado = el("fPaseo").value;
 
@@ -860,6 +946,288 @@ setInterval(() => {
     }
 
 }, 30000);
+
+
+// RESERVAS MANUAIS
+
+let mConsulta = 0;
+let mEnviando = false;
+
+const mHoy = () => new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+}).format(new Date());
+
+const paisesManual = [
+    ["Brasil", "55"],
+    ["Argentina", "54"],
+    ["Uruguai", "598"],
+    ["Chile", "56"],
+    ["Paraguai", "595"],
+    ["Bolívia", "591"],
+    ["Peru", "51"],
+    ["Colômbia", "57"],
+    ["Estados Unidos / Canadá", "1"],
+    ["Portugal", "351"],
+    ["Espanha", "34"],
+    ["Itália", "39"],
+    ["França", "33"],
+    ["Alemanha", "49"],
+    ["Outro país — número internacional", ""]
+];
+
+for (const [nome, codigo] of paisesManual) {
+
+    el("mPais").append(
+        new Option(
+            nome + (codigo ? " +" + codigo : ""),
+            codigo
+        )
+    );
+}
+
+function prepararManual() {
+
+    const anterior = el("mPaseo").value;
+
+    el("mPaseo").replaceChildren();
+
+    for (const p of paseos.filter(p => p.activo)) {
+
+        el("mPaseo").append(
+            new Option(
+                p.nombre + " — " + moneda(p.precio),
+                p.id
+            )
+        );
+    }
+
+    if ([...el("mPaseo").options].some(
+        o => o.value === anterior
+    )) {
+        el("mPaseo").value = anterior;
+    }
+
+    el("mFecha").min = mHoy();
+
+    if (!el("mFecha").value) {
+        el("mFecha").value = mHoy();
+    }
+
+    consultarManual();
+}
+
+async function consultarManual() {
+
+    const turno = ++mConsulta;
+    const sesion = generacion;
+
+    el("mEnviar").disabled = true;
+
+    const p = paseos.find(
+        p => String(p.id) === el("mPaseo").value &&
+        p.activo
+    );
+
+    const fecha = el("mFecha").value;
+    const n = Number(el("mCantidad").value);
+
+    el("mValores").replaceChildren();
+
+    if (!p || !fecha || fecha < mHoy()) {
+
+        el("mVagas").textContent =
+            "Selecione passeio e data válidos.";
+
+        return;
+    }
+
+    const total = Number(p.precio) * n;
+
+    const sinal =
+        Math.round(total * Number(p.porcentaje_senia)) / 100;
+
+    agregarLinea(
+        el("mValores"), "Valor total", moneda(total)
+    );
+
+    agregarLinea(
+        el("mValores"), "Sinal", moneda(sinal)
+    );
+
+    agregarLinea(
+        el("mValores"),
+        "Saldo no embarque",
+        moneda(total - sinal)
+    );
+
+    el("mVagas").textContent = "Consultando vagas...";
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "disponibilidad", {
+                p_paseo_id: p.id,
+                p_fecha: fecha
+            }
+        );
+
+        if (!autorizado ||
+            turno !== mConsulta ||
+            sesion !== generacion) return;
+
+        if (error || data === null) {
+            throw new Error("Falha na consulta");
+        }
+
+        el("mVagas").textContent =
+            data > 0
+                ? data + " vagas disponíveis"
+                : "Passeio indisponível nesta data";
+
+        el("mCantidad").max =
+            Math.max(1, Math.min(45, Number(data)));
+
+        el("mEnviar").disabled =
+            mEnviando ||
+            !Number.isInteger(n) ||
+            n < 1 ||
+            n > 45 ||
+            n > Number(data);
+
+    } catch {
+
+        if (turno === mConsulta) {
+
+            el("mVagas").textContent =
+                "Não foi possível consultar vagas.";
+        }
+    }
+}
+
+for (const id of [
+    "mPaseo", "mFecha", "mCantidad"
+]) {
+
+    el(id).addEventListener(
+        "change", consultarManual
+    );
+}
+
+el("mCantidad").addEventListener(
+    "input", consultarManual
+);
+
+el("manual").addEventListener(
+    "submit", async e => {
+
+        e.preventDefault();
+
+        if (!autorizado ||
+            ocupado ||
+            cargando ||
+            mEnviando ||
+            el("mEnviar").disabled) return;
+
+        const raw = el("mTel").value.trim();
+        const prefix = el("mPais").value;
+
+        const tel = raw.startsWith("+")
+            ? raw.replace(/\D/g, "")
+            : prefix + raw.replace(/\D/g, "");
+
+        const nombre = el("mNombre").value.trim();
+
+        if (!/^[1-9]\d{7,14}$/.test(tel) ||
+            (!prefix && !raw.startsWith("+")) ||
+            nombre.length < 2) {
+
+            el("mMensaje").textContent =
+                "Confira nome e WhatsApp internacional.";
+
+            return;
+        }
+
+        const confirmado =
+            el("mEstado").value === "true";
+
+        if (!confirm(
+            confirmado
+                ? "Confirma que recebeu o sinal e deseja confirmar a reserva?"
+                : "Criar reserva pendente?"
+        )) return;
+
+        const sesion = generacion;
+
+        mEnviando = true;
+        ocupado = true;
+
+        el("mEnviar").disabled = true;
+
+        el("mMensaje").textContent =
+            "Criando reserva...";
+
+        mostrarReservas();
+
+        try {
+
+            const { data, error } = await db.rpc(
+                "reservar_manual", {
+                    p_paseo_id: Number(el("mPaseo").value),
+                    p_fecha: el("mFecha").value,
+                    p_nombre: nombre,
+                    p_whatsapp: "+" + tel,
+                    p_pasajeros: Number(el("mCantidad").value),
+                    p_confirmada: confirmado
+                }
+            );
+
+            if (sesion !== generacion ||
+                !autorizado) return;
+
+            if (error) throw error;
+
+            if (!data || !data.id) {
+
+                throw new Error(
+                    "Resposta inesperada. Confira a lista antes de repetir."
+                );
+            }
+
+            el("mMensaje").textContent =
+                "Reserva criada com sucesso! Código: " +
+                data.id;
+
+            el("mNombre").value = "";
+            el("mTel").value = "";
+            el("mCantidad").value = 1;
+            el("mEstado").value = "false";
+
+        } catch (error) {
+
+            if (sesion === generacion) {
+
+                el("mMensaje").textContent =
+                    "Confira a lista antes de repetir. " +
+                    (error.message || "Falha na operação.");
+            }
+
+        } finally {
+
+            mEnviando = false;
+            ocupado = false;
+
+            if (autorizado &&
+                sesion === generacion) {
+
+                await cargarPanel();
+                consultarManual();
+            }
+        }
+    }
+);
 
 verificarAcceso();
 
