@@ -6,13 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Administração — Magia da Ilha</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -28,9 +25,7 @@ header {
     text-align: center;
 }
 
-header h1 {
-    margin: 0;
-}
+header h1 { margin: 0; }
 
 main {
     max-width: 1100px;
@@ -54,34 +49,29 @@ section {
 label {
     display: block;
     font-weight: bold;
-    margin: 18px 0 8px;
+    margin: 15px 0 8px;
 }
 
-input, button {
+input, select, button {
     width: 100%;
-    padding: 14px;
+    padding: 13px;
     font-size: 16px;
     border-radius: 8px;
     border: 1px solid #ccd5d8;
 }
 
-button {
+button, .whatsapp {
     background: #075c68;
     color: white;
     border: none;
     cursor: pointer;
     font-weight: bold;
-    margin-top: 18px;
+    margin-top: 12px;
 }
 
 button:disabled {
-    opacity: 0.5;
+    opacity: .5;
     cursor: not-allowed;
-}
-
-.sair {
-    background: #52666d;
-    width: auto;
 }
 
 .grid {
@@ -91,35 +81,101 @@ button:disabled {
 }
 
 .indicador {
-    background: #f0f5f6;
-    border-radius: 10px;
+    background: #edf3f4;
     padding: 20px;
-}
-
-.indicador span {
-    display: block;
-    font-size: 14px;
+    border-radius: 10px;
 }
 
 .indicador strong {
     display: block;
     font-size: 30px;
-    margin-top: 12px;
+    margin-top: 10px;
 }
 
-#mensaje {
+.filtros {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.reserva {
+    border: 1px solid #d6e0e2;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 18px;
+}
+
+.reserva h3 { margin-top: 0; }
+
+.linea {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 10px 0;
+}
+
+.valores {
+    background: #f0f5f6;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.estado {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.pendiente {
+    background: #fff0c2;
+    color: #805700;
+}
+
+.confirmada {
+    background: #d9f4e3;
+    color: #17683b;
+}
+
+.cancelada, .vencida {
+    background: #f3dddd;
+    color: #a02d2d;
+}
+
+.confirmar { background: #21884b; }
+.cancelar { background: #b43b3b; }
+.extender { background: #a97818; }
+.sair { background: #52666d; width: auto; }
+
+.whatsapp {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 8px;
+    background: #167b46;
+}
+
+.codigo {
+    font-size: 12px;
+    color: #60767c;
+    overflow-wrap: anywhere;
+}
+
+#mensaje, #estadoPanel {
     line-height: 1.5;
-    color: #a33333;
 }
 
-[hidden] {
-    display: none !important;
-}
+[hidden] { display: none !important; }
 
-@media (max-width: 500px) {
-    .grid {
+@media (max-width: 600px) {
+    .grid, .filtros {
         grid-template-columns: 1fr;
     }
+
+    main { padding: 12px; }
+    section { padding: 16px; }
 }
 </style>
 </head>
@@ -134,81 +190,105 @@ button:disabled {
 <main>
 
 <section id="login">
-
     <h2>Acesso administrativo</h2>
 
     <form id="formLogin">
-
         <label for="email">E-mail</label>
         <input type="email" id="email"
                autocomplete="username" required>
 
         <label for="password">Senha</label>
         <input type="password" id="password"
-               autocomplete="current-password"
-               required>
+               autocomplete="current-password" required>
 
-        <button id="entrar" type="submit">
-            Entrar
-        </button>
-
+        <button id="entrar">Entrar</button>
     </form>
 
     <p id="mensaje" role="status"></p>
-
 </section>
 
 <div id="panel" hidden>
 
     <section>
-
         <h2>Painel administrativo</h2>
         <p id="usuario"></p>
-
-        <button class="sair" id="sair">
-            Sair da conta
-        </button>
-
+        <button class="sair" id="sair">Sair da conta</button>
     </section>
 
     <section>
-
         <h2>Resumo das reservas</h2>
 
         <div class="grid">
-
             <div class="indicador">
-                <span>Reservas pendentes ativas</span>
+                Reservas pendentes ativas
                 <strong id="pendientes">—</strong>
             </div>
 
             <div class="indicador">
-                <span>Reservas confirmadas</span>
+                Reservas confirmadas
                 <strong id="confirmadas">—</strong>
             </div>
 
             <div class="indicador">
-                <span>Passageiros pendentes</span>
+                Passageiros pendentes
                 <strong id="pasajerosPendientes">—</strong>
             </div>
 
             <div class="indicador">
-                <span>Passageiros confirmados</span>
+                Passageiros confirmados
                 <strong id="pasajerosConfirmados">—</strong>
             </div>
-
         </div>
-
-        <p id="estadoPanel" role="status"></p>
 
         <button id="actualizar">
             Atualizar informações
         </button>
 
+        <p id="estadoPanel" role="status"></p>
+    </section>
+
+    <section>
+        <h2>Gerenciamento de reservas</h2>
+
+        <div class="filtros">
+
+            <div>
+                <label for="fFecha">Data</label>
+                <input type="date" id="fFecha">
+            </div>
+
+            <div>
+                <label for="fPaseo">Passeio</label>
+                <select id="fPaseo">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="fEstado">Estado</label>
+                <select id="fEstado">
+                    <option value="">Todos</option>
+                    <option value="pendiente">Pendentes</option>
+                    <option value="confirmada">Confirmadas</option>
+                    <option value="vencida">Vencidas</option>
+                    <option value="cancelada">Canceladas</option>
+                </select>
+            </div>
+
+        </div>
+
+        <label for="buscar">Buscar cliente</label>
+        <input id="buscar" type="search"
+               placeholder="Nome, WhatsApp ou código">
+
+        <button id="limpiar">Limpar filtros</button>
+
+        <p id="cantidad"></p>
+        <div id="lista"></div>
+
     </section>
 
 </div>
-
 </main>
 
 <script>
@@ -221,14 +301,49 @@ const db = window.supabase.createClient(
 const el = id => document.getElementById(id);
 
 let autorizado = false;
+let reservas = [];
+let paseos = [];
+let ocupado = false;
+let cargando = false;
+let generacion = 0;
+
+const moneda = valor =>
+    Number(valor || 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+
+const fechaBR = fecha =>
+    String(fecha).split("-").reverse().join("/");
+
+const fechaHora = valor =>
+    new Date(valor).toLocaleString("pt-BR", {
+        timeZone: "America/Sao_Paulo"
+    });
+
+function estadoReal(r) {
+
+    if (r.estado === "pendiente" &&
+        new Date(r.vence_en).getTime() <= Date.now()) {
+        return "vencida";
+    }
+
+    return r.estado;
+}
 
 function ocultarPanel() {
 
+    generacion++;
     autorizado = false;
+    reservas = [];
+    paseos = [];
 
     el("panel").hidden = true;
     el("login").hidden = false;
+    el("lista").replaceChildren();
     el("usuario").textContent = "";
+    el("cantidad").textContent = "";
+    el("estadoPanel").textContent = "";
 
     for (const id of [
         "pendientes",
@@ -238,73 +353,406 @@ function ocultarPanel() {
     ]) {
         el(id).textContent = "—";
     }
-
-    el("estadoPanel").textContent = "";
 }
 
-async function cargarPanel() {
+function resumen() {
 
-    if (!autorizado) return;
-
-    el("estadoPanel").textContent =
-        "Carregando informações...";
-
-    const { data, error } = await db
-        .from("reservas")
-        .select("estado,pasajeros,vence_en");
-
-    if (!autorizado) return;
-
-    if (error) {
-        el("estadoPanel").textContent =
-            "Não foi possível consultar as reservas.";
-        return;
-    }
-
-    const ahora = Date.now();
-
-    const pendientes = data.filter(r =>
-        r.estado === "pendiente" &&
-        new Date(r.vence_en).getTime() > ahora
+    const pendientes = reservas.filter(
+        r => estadoReal(r) === "pendiente"
     );
 
-    const confirmadas = data.filter(r =>
-        r.estado === "confirmada"
+    const confirmadas = reservas.filter(
+        r => r.estado === "confirmada"
     );
 
-    const sumar = reservas =>
-        reservas.reduce(
-            (total, r) =>
-                total + Number(r.pasajeros || 0),
-            0
-        );
+    const sumar = lista => lista.reduce(
+        (n, r) => n + Number(r.pasajeros || 0), 0
+    );
 
-    el("pendientes").textContent =
-        pendientes.length;
-
-    el("confirmadas").textContent =
-        confirmadas.length;
+    el("pendientes").textContent = pendientes.length;
+    el("confirmadas").textContent = confirmadas.length;
 
     el("pasajerosPendientes").textContent =
         sumar(pendientes);
 
     el("pasajerosConfirmados").textContent =
         sumar(confirmadas);
+}
+
+function crearElemento(tag, texto, clase) {
+
+    const nodo = document.createElement(tag);
+
+    if (texto !== undefined) {
+        nodo.textContent = texto;
+    }
+
+    if (clase) nodo.className = clase;
+
+    return nodo;
+}
+
+function agregarLinea(contenedor, nombre, valor) {
+
+    const linea = crearElemento("div", undefined, "linea");
+
+    linea.append(
+        crearElemento("span", nombre),
+        crearElemento("strong", valor)
+    );
+
+    contenedor.appendChild(linea);
+}
+
+function boton(texto, clase, accion) {
+
+    const b = crearElemento("button", texto, clase);
+
+    b.disabled = ocupado || cargando;
+
+    b.addEventListener("click", accion);
+
+    return b;
+}
+
+function mostrarReservas() {
+
+    if (!autorizado) return;
+
+    const fecha = el("fFecha").value;
+    const paseo = el("fPaseo").value;
+    const estado = el("fEstado").value;
+    const buscar = el("buscar").value.trim().toLowerCase();
+
+    const filtradas = reservas.filter(r => {
+
+        if (fecha && r.fecha !== fecha) return false;
+
+        if (paseo && String(r.paseo_id) !== paseo)
+            return false;
+
+        if (estado && estadoReal(r) !== estado)
+            return false;
+
+        const texto = [
+            r.nombre_cliente,
+            r.whatsapp,
+            r.id
+        ].join(" ").toLowerCase();
+
+        return !buscar || texto.includes(buscar);
+    });
+
+    el("lista").replaceChildren();
+
+    el("cantidad").textContent =
+        filtradas.length + " reserva(s) encontrada(s)";
+
+    const nombresEstado = {
+        pendiente: "Pendente",
+        confirmada: "Confirmada",
+        cancelada: "Cancelada",
+        vencida: "Vencida"
+    };
+
+    for (const r of filtradas) {
+
+        const p = paseos.find(
+            item => String(item.id) === String(r.paseo_id)
+        );
+
+        const estado = estadoReal(r);
+
+        const tarjeta = crearElemento(
+            "article", undefined, "reserva"
+        );
+
+        tarjeta.appendChild(
+            crearElemento("h3", r.nombre_cliente)
+        );
+
+        tarjeta.appendChild(
+            crearElemento(
+                "span",
+                nombresEstado[estado] || estado,
+                "estado " + estado
+            )
+        );
+
+        tarjeta.appendChild(
+            crearElemento("p", p ? p.nombre : "Passeio")
+        );
+
+        agregarLinea(tarjeta, "Data", fechaBR(r.fecha));
+
+        if (p) {
+            agregarLinea(
+                tarjeta,
+                "Horário",
+                p.hora_inicio.slice(0,5) + " - " +
+                p.hora_fin.slice(0,5)
+            );
+        }
+
+        agregarLinea(
+            tarjeta, "Passageiros", r.pasajeros
+        );
+
+        agregarLinea(
+            tarjeta, "WhatsApp", r.whatsapp
+        );
+
+        const valores = crearElemento(
+            "div", undefined, "valores"
+        );
+
+        agregarLinea(
+            valores, "Valor total", moneda(r.precio_total)
+        );
+
+        agregarLinea(
+            valores,
+            estado === "confirmada"
+                ? "Sinal confirmado"
+                : "Sinal previsto",
+            moneda(r.senia)
+        );
+
+        agregarLinea(
+            valores, "Saldo no embarque", moneda(r.saldo)
+        );
+
+        tarjeta.appendChild(valores);
+
+        if (estado === "pendiente") {
+
+            tarjeta.appendChild(
+                crearElemento(
+                    "p",
+                    "Prazo de pagamento: " +
+                    fechaHora(r.vence_en)
+                )
+            );
+
+            tarjeta.appendChild(
+                boton(
+                    "Confirmar pagamento do sinal",
+                    "confirmar",
+                    () => gestionar(r, "confirmar")
+                )
+            );
+
+            tarjeta.appendChild(
+                boton(
+                    "Estender prazo +30 min",
+                    "extender",
+                    () => gestionar(r, "extender")
+                )
+            );
+        }
+
+        const telefono = String(r.whatsapp || "")
+            .replace(/\D/g, "");
+
+        if (/^[1-9]\d{7,14}$/.test(telefono)) {
+
+            const enlace = crearElemento(
+                "a", "Falar pelo WhatsApp", "whatsapp"
+            );
+
+            enlace.href = "https://wa.me/" + telefono;
+            enlace.target = "_blank";
+            enlace.rel = "noopener noreferrer";
+
+            tarjeta.appendChild(enlace);
+        }
+
+        if (estado === "pendiente" ||
+            estado === "confirmada") {
+
+            tarjeta.appendChild(
+                boton(
+                    "Cancelar reserva",
+                    "cancelar",
+                    () => gestionar(r, "cancelar")
+                )
+            );
+        }
+
+        tarjeta.appendChild(
+            crearElemento(
+                "p", "Código: " + r.id, "codigo"
+            )
+        );
+
+        el("lista").appendChild(tarjeta);
+    }
+}
+
+async function cargarPanel() {
+
+    if (!autorizado || cargando) return;
+
+    cargando = true;
+
+    const turno = generacion;
 
     el("estadoPanel").textContent =
-        "Informações atualizadas.";
+        "Carregando informações...";
+
+    mostrarReservas();
+
+    try {
+
+        const resultadoPaseos = await db
+            .from("paseos")
+            .select("id,nombre,hora_inicio,hora_fin")
+            .order("hora_inicio");
+
+        if (resultadoPaseos.error)
+            throw resultadoPaseos.error;
+
+        const todas = [];
+        const limite = 500;
+
+        for (let inicio = 0; ; inicio += limite) {
+
+            const resultado = await db
+                .from("reservas")
+                .select(
+                    "id,paseo_id,fecha,nombre_cliente," +
+                    "whatsapp,pasajeros,precio_total," +
+                    "senia,saldo,estado,creada_en," +
+                    "vence_en,confirmada_en"
+                )
+                .order("creada_en", { ascending: false })
+                .order("id")
+                .range(inicio, inicio + limite - 1);
+
+            if (resultado.error) throw resultado.error;
+
+            if (!autorizado || turno !== generacion)
+                return;
+
+            todas.push(...resultado.data);
+
+            if (resultado.data.length < limite) break;
+        }
+
+        if (!autorizado || turno !== generacion) return;
+
+        reservas = todas;
+        paseos = resultadoPaseos.data;
+
+        const seleccionado = el("fPaseo").value;
+
+        el("fPaseo").replaceChildren(
+            new Option("Todos", "")
+        );
+
+        for (const p of paseos) {
+            el("fPaseo").appendChild(
+                new Option(p.nombre, p.id)
+            );
+        }
+
+        el("fPaseo").value = seleccionado;
+
+        resumen();
+
+        el("estadoPanel").textContent =
+            "Informações atualizadas.";
+
+    } catch (error) {
+
+        if (turno !== generacion) return;
+
+        reservas = [];
+        resumen();
+
+        el("estadoPanel").textContent =
+            "Erro ao consultar reservas: " +
+            (error.message || "Tente novamente.");
+
+    } finally {
+
+        cargando = false;
+
+        if (autorizado) mostrarReservas();
+    }
+}
+
+async function gestionar(r, accion) {
+
+    if (!autorizado || ocupado || cargando) return;
+
+    const preguntas = {
+        confirmar:
+            "Confirma que recebeu o sinal de " +
+            moneda(r.senia) + " via Pix?",
+        extender:
+            "Adicionar 30 minutos ao prazo de pagamento?",
+        cancelar:
+            "Cancelar esta reserva e liberar as vagas? " +
+            "Nenhum reembolso será realizado automaticamente."
+    };
+
+    if (!window.confirm(preguntas[accion])) return;
+
+    ocupado = true;
+
+    const turno = generacion;
+
+    mostrarReservas();
+
+    try {
+
+        const { error } = await db.rpc(
+            "gestionar_reserva", {
+                p_reserva_id: r.id,
+                p_accion: accion
+            }
+        );
+
+        if (!autorizado || turno !== generacion) return;
+
+        if (error) {
+            alert(error.message);
+        } else {
+            alert("Reserva atualizada com sucesso.");
+        }
+
+    } catch {
+
+        alert(
+            "Não foi possível verificar a operação. " +
+            "Atualize as informações antes de tentar novamente."
+        );
+
+    } finally {
+
+        ocupado = false;
+
+        if (autorizado && turno === generacion) {
+            await cargarPanel();
+        }
+    }
 }
 
 async function verificarAcceso() {
 
     ocultarPanel();
 
-    const { data, error } =
-        await db.auth.getUser();
+    const turno = generacion;
 
-    if (error || !data.user) return;
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user || turno !== generacion)
+        return;
 
     const permiso = await db.rpc("es_admin");
+
+    if (turno !== generacion) return;
 
     if (permiso.error || permiso.data !== true) {
 
@@ -333,9 +781,7 @@ el("formLogin").addEventListener(
         event.preventDefault();
 
         el("entrar").disabled = true;
-
-        el("mensaje").textContent =
-            "Verificando acesso...";
+        el("mensaje").textContent = "Verificando acesso...";
 
         try {
 
@@ -369,33 +815,54 @@ el("formLogin").addEventListener(
     }
 );
 
-el("sair").addEventListener(
-    "click", async () => {
+el("sair").addEventListener("click", async () => {
 
-        ocultarPanel();
+    ocultarPanel();
 
-        const { error } = await db.auth.signOut();
+    const { error } = await db.auth.signOut();
 
-        el("mensaje").textContent = error
-            ? "Não foi possível encerrar a sessão."
-            : "";
-    }
-);
-
-el("actualizar").addEventListener(
-    "click", cargarPanel
-);
-
-db.auth.onAuthStateChange((evento) => {
-
-    if (evento === "SIGNED_OUT") {
-        ocultarPanel();
-    }
+    el("mensaje").textContent = error
+        ? "Não foi possível encerrar a sessão."
+        : "";
 });
+
+el("actualizar").addEventListener("click", () => {
+    if (!ocupado) cargarPanel();
+});
+
+for (const id of ["fFecha", "fPaseo", "fEstado"]) {
+
+    el(id).addEventListener("change", mostrarReservas);
+}
+
+el("buscar").addEventListener("input", mostrarReservas);
+
+el("limpiar").addEventListener("click", () => {
+
+    for (const id of [
+        "fFecha", "fPaseo", "fEstado", "buscar"
+    ]) {
+        el(id).value = "";
+    }
+
+    mostrarReservas();
+});
+
+db.auth.onAuthStateChange(evento => {
+
+    if (evento === "SIGNED_OUT") ocultarPanel();
+});
+
+setInterval(() => {
+
+    if (autorizado && !ocupado && !cargando) {
+        cargarPanel();
+    }
+
+}, 30000);
 
 verificarAcceso();
 
 </script>
-
 </body>
 </html>
