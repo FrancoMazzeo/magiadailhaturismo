@@ -5113,6 +5113,232 @@ renderVendedores();
 
 </script>
 
+<style>
+#areaReservas .filtros {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 600px) {
+    #areaReservas .filtros {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+
+// FILTRO POR VENDEDOR — MAGIA DA ILHA
+
+(() => {
+
+    const campo = document.createElement("div");
+
+    const etiqueta = document.createElement("label");
+
+    etiqueta.htmlFor = "fVendedor";
+    etiqueta.textContent = "Vendedor";
+
+    const filtro = document.createElement("select");
+
+    filtro.id = "fVendedor";
+
+    filtro.append(
+        new Option("Todos", ""),
+        new Option("Todos os vendedores", "vendedores"),
+        new Option("Venda direta", "directa"),
+        new Option("Administrador", "administrador")
+    );
+
+    campo.append(etiqueta, filtro);
+
+    el("fEstado").closest(".filtros").appendChild(campo);
+
+
+    // ATUALIZAR LISTA DE VENDEDORES
+
+    function atualizarFiltroVendedores() {
+
+        const anterior = filtro.value;
+
+        const mapa = new Map();
+
+        for (const r of reservas) {
+
+            if (!r.vendedor_id) continue;
+
+            mapa.set(
+                String(r.vendedor_id),
+                r.vendedores?.nombre ||
+                "Vendedor não identificado"
+            );
+
+        }
+
+        filtro.replaceChildren(
+            new Option("Todos", ""),
+            new Option("Todos os vendedores", "vendedores"),
+            new Option("Venda direta", "directa"),
+            new Option("Administrador", "administrador")
+        );
+
+        const ordenados = [...mapa.entries()].sort(
+            (a, b) => a[1].localeCompare(b[1], "pt-BR")
+        );
+
+        for (const [id, nome] of ordenados) {
+
+            filtro.append(
+                new Option(nome, id)
+            );
+
+        }
+
+        filtro.value = anterior;
+
+        if (filtro.selectedIndex < 0) {
+
+            filtro.value = "";
+
+        }
+
+    }
+
+
+    // APLICAR FILTRO NAS RESERVAS
+
+    const mostrarReservasOriginal = mostrarReservas;
+
+    mostrarReservas = function() {
+
+        if (!autorizado) return;
+
+        atualizarFiltroVendedores();
+
+        const selecionado = filtro.value;
+
+        const todasReservas = reservas;
+
+        try {
+
+            if (selecionado === "vendedores") {
+
+                reservas = todasReservas.filter(
+                    r => Boolean(r.vendedor_id)
+                );
+
+            } else if (selecionado === "directa") {
+
+                reservas = todasReservas.filter(
+                    r => !r.vendedor_id &&
+                    r.origen !== "administrador"
+                );
+
+            } else if (selecionado === "administrador") {
+
+                reservas = todasReservas.filter(
+                    r => !r.vendedor_id &&
+                    r.origen === "administrador"
+                );
+
+            } else if (selecionado) {
+
+                reservas = todasReservas.filter(
+                    r => String(r.vendedor_id) === selecionado
+                );
+
+            }
+
+            mostrarReservasOriginal();
+
+        } finally {
+
+            reservas = todasReservas;
+
+        }
+
+    };
+
+
+    // EVENTOS DOS FILTROS
+
+    filtro.addEventListener("change", () => {
+
+        mostrarReservas();
+
+    });
+
+    for (const id of ["fFecha", "fPaseo", "fEstado"]) {
+
+        el(id).addEventListener("change", event => {
+
+            event.stopImmediatePropagation();
+
+            mostrarReservas();
+
+        }, true);
+
+    }
+
+    el("buscar").addEventListener("input", event => {
+
+        event.stopImmediatePropagation();
+
+        mostrarReservas();
+
+    }, true);
+
+
+    // LIMPAR FILTROS
+
+    el("limpiar").addEventListener("click", () => {
+
+        filtro.value = "";
+
+    }, true);
+
+
+    // MOSTRAR TODAS AS RESERVAS DO DIA
+    // AO ACESSAR PELO CALENDÁRIO
+
+    document.addEventListener("click", event => {
+
+        const botao = event.target.closest("button");
+
+        if (
+            botao &&
+            botao.closest("#calendario") &&
+            botao.textContent.trim() === "Ver reservas"
+        ) {
+
+            filtro.value = "";
+
+        }
+
+    }, true);
+
+
+    // LIMPAR AO SAIR DA CONTA
+
+    const ocultarPanelOriginalFiltro = ocultarPanel;
+
+    ocultarPanel = function() {
+
+        ocultarPanelOriginalFiltro();
+
+        atualizarFiltroVendedores();
+
+        filtro.value = "";
+
+    };
+
+    atualizarFiltroVendedores();
+
+    if (autorizado) mostrarReservas();
+
+})();
+
+</script>
+
 </body>
 </html>
 
