@@ -155,7 +155,7 @@ footer {
 
 body {background:#075c68;color:white;font-family:Arial,sans-serif;}
 .scene {position:relative;width:100%;max-width:854px;margin:auto;min-height:100svh;display:flex;flex-direction:column;align-items:center;isolation:isolate;}
-.scene::before {content:"";position:absolute;top:0;left:0;right:0;aspect-ratio:854/1280;background:linear-gradient(180deg,transparent 25%,rgba(0,42,48,.16) 33%,transparent 64%,rgba(0,43,49,.45)),url('portada.webp') center top/100% auto no-repeat;z-index:-1;}
+.scene::before {content:"";position:absolute;top:0;left:0;right:0;aspect-ratio:854/1280;background:linear-gradient(180deg,transparent 25%,rgba(0,42,48,.16) 33%,transparent 64%,rgba(0,43,49,.45)),url('./portada.webp?v=6') center top/100% auto no-repeat;z-index:0;pointer-events:none;}
 header {background:none;padding:0;text-align:center;position:absolute;top:0;left:0;width:100%;padding-top:51%;text-shadow:0 2px 12px #003b49;}
 header h1 {font:normal clamp(30px,7vw,57px) Georgia,serif;margin:5px 0;letter-spacing:1px;}
 header .eyebrow {font-size:12px;letter-spacing:7px;margin:0;}
@@ -176,6 +176,8 @@ footer {margin-top:auto;color:white;font-size:10px;letter-spacing:2px;padding:12
 body {background:linear-gradient(135deg,#063e49,#087b87);}
 @media(min-width:650px){.scene{max-width:min(854px,66.71875svh);}.scene main{padding-left:16px;padding-right:16px;}header h1{font-size:clamp(30px,5vh,57px);}}
 @media(max-width:380px){.scene main{padding-left:12px;padding-right:12px;}#listaPasseios{gap:7px;}#listaPasseios button{padding:8px 10px;}}
+.scene > main, .scene > footer {position:relative;z-index:1;}
+.scene > header {position:absolute;z-index:1;}
 </style>
 </head>
 
