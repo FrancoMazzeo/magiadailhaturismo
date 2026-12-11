@@ -499,7 +499,7 @@ footer {
             <div>
 
                 <h2 id="nomeVendedor">Olá!</h2>
-                <p id="comissaoHistorica" class="historico-comissao">Comissões recebidas (total): —</p>
+                <p id="comissaoHistorica" class="historico-comissao">Comissões recebidas (desempenho): —</p>
 
                 <span class="estado confirmada">
                     Vendedor ativo
@@ -1149,7 +1149,7 @@ async function verificarAcesso() {
 
             .from("vendedores")
 
-            .select("id,nombre,estado,activo")
+            .select("id,nombre,estado,activo,desempenho_reiniciado_en")
 
             .eq("id", usuario.id)
 
@@ -1207,6 +1207,7 @@ async function verificarAcesso() {
 
             vendedor?.id !== usuario.id;
 
+        const reinicioMudou = vendedor?.desempenho_reiniciado_en !== perfil.data.desempenho_reiniciado_en;
         vendedor = perfil.data;
 
         autorizado = true;
@@ -1220,6 +1221,11 @@ async function verificarAcesso() {
         el("nomeVendedor").textContent =
 
             "Olá, " + vendedor.nombre + "!";
+
+        if (reinicioMudou && !iniciar) {
+            renderResumo();
+            document.dispatchEvent(new Event("desempenho-reiniciado"));
+        }
 
         if (iniciar) {
 
@@ -1595,6 +1601,21 @@ async function carregarPainel() {
 
 // INDICADORES
 
+// O reinício altera somente os indicadores, nunca as reservas.
+function noDesempenho(r) {
+    const corte = vendedor?.desempenho_reiniciado_en;
+    if (!corte) return true;
+    // Preserva a precisão de microssegundos dos timestamps do PostgreSQL.
+    const chave = valor => {
+        const ms = Date.parse(valor);
+        if (!Number.isFinite(ms)) return null;
+        const frac = String(valor).match(/\.(\d+)/)?.[1] || "";
+        return BigInt(ms) * 1000n + BigInt(frac.padEnd(6, "0").slice(3, 6) || "0");
+    };
+    const inicio = chave(corte), criada = chave(r.creada_en);
+    return inicio !== null && criada !== null && criada >= inicio;
+}
+
 function renderResumo() {
 
     if (!autorizado || !reservasReady) {
@@ -1621,13 +1642,13 @@ function renderResumo() {
 
     const pendentes = reservas.filter(
 
-        r => estadoReal(r) === "pendiente"
+        r => noDesempenho(r) && estadoReal(r) === "pendiente"
 
     );
 
     const confirmadas = reservas.filter(
 
-        r => r.estado === "confirmada"
+        r => noDesempenho(r) && r.estado === "confirmada"
 
     );
 
@@ -3294,6 +3315,7 @@ verificarAcesso();
         <div id="vfGrupos"></div>
 
         <h3>Histórico de comissões</h3>
+        <p class="nota">O histórico e a exportação preservam as vendas anteriores ao reinício. Os indicadores acima consideram apenas o desempenho atual.</p>
 
         <label for="vfEstado">Situação</label>
 
@@ -3706,7 +3728,7 @@ verificarAcesso();
 
         }
 
-        const lista = registrosFiltrados();
+        const lista = registrosFiltrados().filter(noDesempenho);
 
         const confirmadas = lista.filter(
             r => estadoReal(r) === "confirmada"
@@ -4301,16 +4323,16 @@ verificarAcesso();
     function renderHome(){
         const historico=el("comissaoHistorica"), plot=el("homeGrafico");
         if(!autorizado||!financeiroReady){
-            if(!autorizado||!financeiroLoading) historico.textContent="Comissões recebidas (total): —";
+            if(!autorizado||!financeiroLoading) historico.textContent="Comissões recebidas (desempenho): —";
             for(const id of ["homeRecebidas","homePendentes","homePax","homeReservas"])el(id).textContent="—";
             plot.textContent="Dados financeiros indisponíveis ou em atualização.";el("homeNota").textContent="";return;
         }
-        const todas=dadosFinanceiros.filter(r=>r.estado==="confirmada");
-        historico.textContent="Comissões recebidas (total): "+moeda(somarComissoes(todas));
+        const todas=dadosFinanceiros.filter(r=>noDesempenho(r)&&r.estado==="confirmada");
+        historico.textContent="Comissões recebidas (desempenho): "+moeda(somarComissoes(todas))+(vendedor.desempenho_reiniciado_en?" · Desde "+dataHora(vendedor.desempenho_reiniciado_en):"");
         const n=Number(el("homePeriodo").value), atual=hoje(), end=new Date(atual+"T12:00:00Z");
         const days=Array.from({length:n},(_,i)=>{const d=new Date(end);d.setUTCDate(d.getUTCDate()-n+1+i);return d.toISOString().slice(0,10);});
         const conf=todas.filter(r=>days.includes(diaVenda(r.confirmada_en)));
-        const pend=dadosFinanceiros.filter(r=>estadoReal(r)==="pendiente"&&days.includes(diaVenda(r.creada_en)));
+        const pend=dadosFinanceiros.filter(r=>noDesempenho(r)&&estadoReal(r)==="pendiente"&&days.includes(diaVenda(r.creada_en)));
         const pax=a=>a.reduce((t,r)=>t+Number(r.pasajeros||0),0);
         el("homeRecebidas").textContent=moeda(somarComissoes(conf));el("homePendentes").textContent=moeda(somarComissoes(pend));el("homePax").textContent=pax(conf);el("homeReservas").textContent=conf.length;
         const money=el("homeMetrica").value==="comissao";
@@ -4325,9 +4347,10 @@ verificarAcesso();
         days.forEach((d,i)=>{const v=values[i],x=L+dx*(i+.5),gold=money&&v>=metaDiaria,w=Math.min(29,dx*.72);const bar=shape("rect",{x:x-w/2,y:y(v),width:w,height:Math.max(0,B-y(v)),rx:3,fill:gold?"#cda64f":"#168f91"});const title=document.createElementNS(ns,"title");title.textContent=dataBR(d)+": "+(money?moeda(v):v);bar.append(title);if(n===7&&v>0)shape("text",{x,y:y(v)-5,"text-anchor":"middle","font-size":10,fill:gold?"#805700":"#075c68"},v);if(gold&&n===7)shape("text",{x,y:y(v)-16,"text-anchor":"middle","font-size":12},"★");if(n===7||[0,7,14,21,29].includes(i))shape("text",{x,y:B+17,"text-anchor":"middle","font-size":9,fill:"#60767c"},d.slice(8)+"/"+d.slice(5,7));});
         plot.replaceChildren(svg);
         if(money){const valor=somarComissoes(todas.filter(r=>diaVenda(r.confirmada_en)===atual)), atingida=valor>=metaDiaria;const box=criar("div",null,"meta-box"+(atingida?" atingida":""));box.append(criar("span",atingida?"🏆 Parabéns! Meta diária alcançada!":"Meta de hoje · "+moeda(metaDiaria)),criar("strong",moeda(valor)));const progress=criar("div",null,"meta-progress"),fill=criar("div");fill.style.width=Math.min(100,valor/metaDiaria*100)+"%";progress.append(fill);box.append(progress,criar("small",atingida?(valor>metaDiaria?"Você superou a meta em "+moeda(valor-metaDiaria):"100% da meta diária!"):"Faltam "+moeda(metaDiaria-valor)+" para alcançar sua meta."));plot.append(box);
-        const key="magia-meta-"+vendedor.id+"-"+atual;let vista=festas.has(key);try{vista=vista||localStorage.getItem(key)==="1";}catch{}if(atingida&&!vista&&!home.hidden){festas.add(key);try{localStorage.setItem(key,"1");}catch{}for(let i=0;i<32;i++){const c=criar("i",null,"meta-confete");c.setAttribute("aria-hidden","true");c.style.left=(i*37%100)+"%";c.style.background=["#cda64f","#168f91","#e7d6b8"][i%3];c.style.setProperty("--drift",(i%2?35:-35)+"px");c.style.animationDelay=(i%8*.07)+"s";box.append(c);setTimeout(()=>c.remove(),3500);}}}
+        const key="magia-meta-"+vendedor.id+"-"+atual+"-"+(vendedor.desempenho_reiniciado_en||"original");let vista=festas.has(key);try{vista=vista||localStorage.getItem(key)==="1";}catch{}if(atingida&&!vista&&!home.hidden){festas.add(key);try{localStorage.setItem(key,"1");}catch{}for(let i=0;i<32;i++){const c=criar("i",null,"meta-confete");c.setAttribute("aria-hidden","true");c.style.left=(i*37%100)+"%";c.style.background=["#cda64f","#168f91","#e7d6b8"][i%3];c.style.setProperty("--drift",(i%2?35:-35)+"px");c.style.animationDelay=(i%8*.07)+"s";box.append(c);setTimeout(()=>c.remove(),3500);}}}
         const missing=[...conf,...pend].filter(r=>!possuiComissao(r)).length;el("homeNota").textContent=(money?"Total confirmado: "+moeda(somarComissoes(conf))+" · Meta diária: R$ 200":"Total: "+pax(conf)+" passageiros")+(missing?" · "+missing+" reserva(s) sem comissão registrada; valores não incluídos.":"");
     }
+    document.addEventListener("desempenho-reiniciado",()=>renderFinanceiroVendedor());
     el("homePeriodo").onchange=renderHome;el("homeMetrica").onchange=renderHome;
     const previousRender=renderFinanceiroVendedor;renderFinanceiroVendedor=function(){previousRender();renderHome();};
     const previousLoad=carregarPainel;carregarPainel=async function(){await previousLoad();if(autorizado){await carregarFinanceiro();if(!home.hidden)loadToday();}};
