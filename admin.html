@@ -3915,6 +3915,1184 @@ renderCalendario();
 
 </script>
 
+<style>
+
+.tabs {
+    flex-wrap: wrap;
+}
+
+.tabs button {
+    flex: 1 1 120px;
+}
+
+.vendedores-resumo {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.vendedor-card {
+    border: 1px solid #d6e0e2;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 15px;
+}
+
+.vendedor-card h3 {
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+}
+
+.vendedor-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.vendedor-acoes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.vendedor-pendente {
+    background: #fff0c2;
+    color: #805700;
+}
+
+.vendedor-ativo {
+    background: #d9f4e3;
+    color: #17683b;
+}
+
+.vendedor-bloqueado {
+    background: #f3dddd;
+    color: #a02d2d;
+}
+
+.vendedor-recusado {
+    background: #edf0f1;
+    color: #52666d;
+}
+
+.vendedor-historico {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f0f5f6;
+    border-radius: 10px;
+}
+
+.vendedor-historico article {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+
+    .vendedores-resumo {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .vendedor-acoes {
+        grid-template-columns: 1fr;
+    }
+
+    .vendedores-resumo .indicador {
+        padding: 14px;
+        font-size: 13px;
+    }
+
+}
+
+</style>
+
+<script>
+
+// SISTEMA DE VENDEDORES
+// MAGIA DA ILHA TURISMO
+
+(() => {
+
+let vendedoresDados = [];
+let vendedoresReservas = [];
+let vendedoresLoading = false;
+let vendedoresBusy = false;
+let vendedoresReady = false;
+let vendedoresSeq = 0;
+let vendedorHistorico = null;
+
+const estadosVendedores = {
+    pendente: "Pendente",
+    ativo: "Ativo",
+    bloqueado: "Bloqueado",
+    recusado: "Recusado"
+};
+
+
+// CRIAR NOVA ABA
+
+const tabVendedores = document.createElement("button");
+
+tabVendedores.id = "tabVendedores";
+
+tabVendedores.textContent = "Vendedores";
+
+tabVendedores.setAttribute("aria-pressed", "false");
+
+document.querySelector(".tabs").appendChild(
+    tabVendedores
+);
+
+
+// CRIAR PAINEL
+
+const painelVendedores = document.createElement("section");
+
+painelVendedores.id = "painelVendedores";
+
+painelVendedores.hidden = true;
+
+painelVendedores.innerHTML = `
+
+    <h2>Gerenciamento de vendedores</h2>
+
+    <p class="fin-note">
+        Aprove novos cadastros e acompanhe
+        as reservas de cada vendedor.
+    </p>
+
+    <div class="vendedores-resumo">
+
+        <div class="indicador">
+
+            Pendentes
+
+            <strong id="vTotalPendentes"
+                    style="color:#a97818">—</strong>
+
+        </div>
+
+        <div class="indicador">
+
+            Ativos
+
+            <strong id="vTotalAtivos"
+                    style="color:#21884b">—</strong>
+
+        </div>
+
+        <div class="indicador">
+
+            Bloqueados
+
+            <strong id="vTotalBloqueados"
+                    style="color:#b43b3b">—</strong>
+
+        </div>
+
+        <div class="indicador">
+
+            Recusados
+
+            <strong id="vTotalRecusados">—</strong>
+
+        </div>
+
+    </div>
+
+    <label for="vBuscar">
+        Buscar vendedor
+    </label>
+
+    <input
+        id="vBuscar"
+        type="search"
+        placeholder="Nome ou WhatsApp"
+    >
+
+    <label for="vFiltro">
+        Situação do cadastro
+    </label>
+
+    <select id="vFiltro">
+
+        <option value="">Todos os vendedores</option>
+
+        <option value="pendente">Pendentes</option>
+
+        <option value="ativo">Ativos</option>
+
+        <option value="bloqueado">Bloqueados</option>
+
+        <option value="recusado">Recusados</option>
+
+    </select>
+
+    <button id="vAtualizar">
+        Atualizar vendedores
+    </button>
+
+    <p id="vStatus" role="status"></p>
+
+    <p id="vMensagem" role="status"></p>
+
+    <div id="vLista"></div>
+
+    <div id="vHistorico"
+         class="vendedor-historico"
+         hidden>
+    </div>
+
+`;
+
+el("panel").insertBefore(
+    painelVendedores,
+    el("areaReservas")
+);
+
+
+// CONSULTAS PAGINADAS
+
+async function consultarTodosVendedores(
+    tabela,
+    campos,
+    ordenar,
+    somenteVendedores = false
+) {
+
+    const todos = [];
+
+    for (let inicio = 0; ; inicio += 500) {
+
+        let consulta = db
+            .from(tabela)
+            .select(campos)
+            .order(ordenar, {
+                ascending: false
+            })
+            .order("id");
+
+        if (somenteVendedores) {
+
+            consulta = consulta.not(
+                "vendedor_id",
+                "is",
+                null
+            );
+
+        }
+
+        const { data, error } = await consulta
+            .range(inicio, inicio + 499);
+
+        if (error) throw error;
+
+        todos.push(...data);
+
+        if (data.length < 500) break;
+
+    }
+
+    return todos;
+
+}
+
+
+// CARREGAR VENDEDORES E RESERVAS
+
+async function carregarVendedores() {
+
+    if (
+        !autorizado ||
+        vendedoresLoading ||
+        vendedoresBusy
+    ) return;
+
+    const sessao = generacion;
+
+    const seq = ++vendedoresSeq;
+
+    vendedoresLoading = true;
+
+    el("vStatus").textContent =
+        "Carregando vendedores...";
+
+    renderVendedores();
+
+    try {
+
+        const [lista, vendas] = await Promise.all([
+
+            consultarTodosVendedores(
+                "vendedores",
+                "id,nombre,whatsapp,activo,estado," +
+                "creado_en,aprobado_en,aprobado_por",
+                "creado_en"
+            ),
+
+            consultarTodosVendedores(
+                "reservas",
+                "id,vendedor_id,paseo_id,fecha," +
+                "nombre_cliente,whatsapp,pasajeros," +
+                "estado,creada_en,vence_en," +
+                "confirmada_en,precio_total,senia,saldo",
+                "creada_en",
+                true
+            )
+
+        ]);
+
+        if (
+            !autorizado ||
+            sessao !== generacion ||
+            seq !== vendedoresSeq
+        ) return;
+
+        vendedoresDados = lista;
+
+        vendedoresReservas = vendas;
+
+        vendedoresReady = true;
+
+        el("vStatus").textContent =
+            "Atualizado às " +
+            new Date().toLocaleTimeString(
+                "pt-BR",
+                {
+                    timeZone: "America/Sao_Paulo"
+                }
+            );
+
+    } catch (error) {
+
+        if (
+            sessao !== generacion ||
+            seq !== vendedoresSeq
+        ) return;
+
+        vendedoresReady = false;
+
+        vendedoresDados = [];
+
+        vendedoresReservas = [];
+
+        el("vStatus").textContent =
+            "Erro ao carregar vendedores: " +
+            error.message;
+
+    } finally {
+
+        if (
+            sessao === generacion &&
+            seq === vendedoresSeq
+        ) {
+
+            vendedoresLoading = false;
+
+            renderVendedores();
+
+        }
+
+    }
+
+}
+
+
+// BOTÕES DE AÇÃO
+
+function criarBotaoVendedor(
+    texto,
+    classe,
+    acao
+) {
+
+    const b = crearElemento(
+        "button",
+        texto,
+        classe
+    );
+
+    b.type = "button";
+
+    b.disabled =
+        vendedoresBusy ||
+        vendedoresLoading ||
+        !vendedoresReady;
+
+    b.onclick = acao;
+
+    return b;
+
+}
+
+
+// MOSTRAR VENDEDORES
+
+function renderVendedores() {
+
+    const lista = el("vLista");
+
+    lista.replaceChildren();
+
+    el("vAtualizar").disabled =
+        vendedoresLoading ||
+        vendedoresBusy;
+
+    const indicadores = {
+
+        vTotalPendentes: "pendente",
+
+        vTotalAtivos: "ativo",
+
+        vTotalBloqueados: "bloqueado",
+
+        vTotalRecusados: "recusado"
+
+    };
+
+    for (const [id, estado] of Object.entries(
+        indicadores
+    )) {
+
+        el(id).textContent =
+            vendedoresReady && autorizado
+
+            ? vendedoresDados.filter(
+                v => v.estado === estado
+            ).length
+
+            : "—";
+
+    }
+
+    if (!autorizado || !vendedoresReady) {
+
+        el("vHistorico").hidden = true;
+
+        el("vHistorico").replaceChildren();
+
+        return;
+
+    }
+
+    const busca = el("vBuscar")
+        .value.trim().toLowerCase();
+
+    const filtro = el("vFiltro").value;
+
+    const prioridade = {
+
+        pendente: 0,
+
+        ativo: 1,
+
+        bloqueado: 2,
+
+        recusado: 3
+
+    };
+
+    const filtrados = vendedoresDados.filter(v => {
+
+        if (filtro && v.estado !== filtro) {
+            return false;
+        }
+
+        const texto = [
+            v.nombre,
+            v.whatsapp
+        ].join(" ").toLowerCase();
+
+        return !busca || texto.includes(busca);
+
+    }).sort((a, b) => {
+
+        return (
+            (prioridade[a.estado] ?? 9) -
+            (prioridade[b.estado] ?? 9)
+        );
+
+    });
+
+    if (!filtrados.length) {
+
+        lista.textContent =
+            "Nenhum vendedor encontrado.";
+
+    }
+
+    for (const v of filtrados) {
+
+        const cartao = crearElemento(
+            "article",
+            null,
+            "vendedor-card"
+        );
+
+        const topo = crearElemento(
+            "div",
+            null,
+            "vendedor-topo"
+        );
+
+        topo.append(
+
+            crearElemento(
+                "h3",
+                v.nombre
+            ),
+
+            crearElemento(
+                "span",
+                estadosVendedores[v.estado] ||
+                v.estado,
+                "estado vendedor-" + v.estado
+            )
+
+        );
+
+        cartao.append(topo);
+
+        agregarLinea(
+            cartao,
+            "WhatsApp",
+            v.whatsapp || "Não informado"
+        );
+
+        agregarLinea(
+            cartao,
+            "Cadastro",
+            fechaHora(v.creado_en)
+        );
+
+        if (v.aprobado_en) {
+
+            agregarLinea(
+                cartao,
+                "Última aprovação",
+                fechaHora(v.aprobado_en)
+            );
+
+        }
+
+        const vendas = vendedoresReservas.filter(
+
+            r => r.vendedor_id === v.id
+
+        );
+
+        const confirmadas = vendas.filter(
+
+            r => r.estado === "confirmada"
+
+        );
+
+        const pendentes = vendas.filter(
+
+            r => estadoReal(r) === "pendiente"
+
+        );
+
+        const passageiros = confirmadas.reduce(
+
+            (total, r) =>
+                total + Number(r.pasajeros || 0),
+
+            0
+
+        );
+
+        const resumo = crearElemento(
+            "div",
+            null,
+            "valores"
+        );
+
+        agregarLinea(
+            resumo,
+            "Total de reservas",
+            vendas.length
+        );
+
+        agregarLinea(
+            resumo,
+            "Reservas pendentes",
+            pendentes.length
+        );
+
+        agregarLinea(
+            resumo,
+            "Reservas confirmadas",
+            confirmadas.length
+        );
+
+        agregarLinea(
+            resumo,
+            "Passageiros confirmados",
+            passageiros
+        );
+
+        cartao.append(resumo);
+
+        const acoes = crearElemento(
+            "div",
+            null,
+            "vendedor-acoes"
+        );
+
+        if (v.estado === "pendente") {
+
+            acoes.append(
+
+                criarBotaoVendedor(
+                    "Aprovar vendedor",
+                    "confirmar",
+                    () => alterarVendedor(v, "ativo")
+                ),
+
+                criarBotaoVendedor(
+                    "Recusar cadastro",
+                    "cancelar",
+                    () => alterarVendedor(v, "recusado")
+                )
+
+            );
+
+        }
+
+        if (v.estado === "ativo") {
+
+            acoes.append(
+
+                criarBotaoVendedor(
+                    "Bloquear vendedor",
+                    "cancelar",
+                    () => alterarVendedor(v, "bloqueado")
+                )
+
+            );
+
+        }
+
+        if (
+            v.estado === "bloqueado" ||
+            v.estado === "recusado"
+        ) {
+
+            acoes.append(
+
+                criarBotaoVendedor(
+                    "Reativar vendedor",
+                    "confirmar",
+                    () => alterarVendedor(v, "ativo")
+                )
+
+            );
+
+        }
+
+        acoes.append(
+
+            criarBotaoVendedor(
+                "Ver reservas",
+                "",
+                () => {
+
+                    vendedorHistorico = v.id;
+
+                    renderHistoricoVendedor();
+
+                    el("vHistorico").scrollIntoView({
+
+                        behavior: "smooth"
+
+                    });
+
+                }
+            )
+
+        );
+
+        cartao.append(acoes);
+
+        lista.append(cartao);
+
+    }
+
+    renderHistoricoVendedor();
+
+}
+
+
+// APROVAR, BLOQUEAR OU REATIVAR
+
+async function alterarVendedor(v, estado) {
+
+    if (
+        !autorizado ||
+        vendedoresBusy ||
+        vendedoresLoading ||
+        !vendedoresReady
+    ) return;
+
+    const perguntas = {
+
+        ativo:
+            "Liberar o acesso deste vendedor?",
+
+        bloqueado:
+            "Bloquear o acesso deste vendedor?",
+
+        recusado:
+            "Recusar esta solicitação de cadastro?"
+
+    };
+
+    if (!confirm(
+
+        v.nombre + "\n\n" + perguntas[estado]
+
+    )) return;
+
+    const sessao = generacion;
+
+    vendedoresBusy = true;
+
+    el("vMensagem").textContent =
+        "Atualizando vendedor...";
+
+    renderVendedores();
+
+    try {
+
+        const { data, error: erroUsuario } =
+            await db.auth.getUser();
+
+        if (erroUsuario) throw erroUsuario;
+
+        if (
+            !autorizado ||
+            sessao !== generacion
+        ) return;
+
+        if (!data.user) {
+
+            throw new Error(
+                "Sessão inválida."
+            );
+
+        }
+
+        const alteracoes = {
+
+            estado: estado,
+
+            activo: estado === "ativo"
+
+        };
+
+        if (estado === "ativo") {
+
+            alteracoes.aprobado_en =
+                new Date().toISOString();
+
+            alteracoes.aprobado_por =
+                data.user.id;
+
+        }
+
+        const resultado = await db
+
+            .from("vendedores")
+
+            .update(alteracoes)
+
+            .eq("id", v.id)
+
+            .eq("estado", v.estado)
+
+            .select("id")
+
+            .single();
+
+        if (
+            !autorizado ||
+            sessao !== generacion
+        ) return;
+
+        if (resultado.error) {
+
+            throw resultado.error;
+
+        }
+
+        el("vMensagem").textContent =
+            "Situação do vendedor atualizada!";
+
+    } catch (error) {
+
+        if (sessao === generacion) {
+
+            el("vMensagem").textContent =
+                "Não foi possível atualizar: " +
+                error.message;
+
+        }
+
+    } finally {
+
+        if (sessao === generacion) {
+
+            vendedoresBusy = false;
+
+            await carregarVendedores();
+
+        }
+
+    }
+
+}
+
+
+// HISTÓRICO INDIVIDUAL
+
+function renderHistoricoVendedor() {
+
+    const area = el("vHistorico");
+
+    area.replaceChildren();
+
+    const vendedor = vendedoresDados.find(
+
+        v => v.id === vendedorHistorico
+
+    );
+
+    if (
+        !autorizado ||
+        !vendedoresReady ||
+        !vendedor
+    ) {
+
+        area.hidden = true;
+
+        return;
+
+    }
+
+    area.hidden = false;
+
+    area.append(
+
+        crearElemento(
+            "h2",
+            "Reservas de " + vendedor.nombre
+        )
+
+    );
+
+    const fechar = crearElemento(
+        "button",
+        "Fechar histórico",
+        "sair"
+    );
+
+    fechar.onclick = () => {
+
+        vendedorHistorico = null;
+
+        area.hidden = true;
+
+        area.replaceChildren();
+
+    };
+
+    area.append(fechar);
+
+    const vendas = vendedoresReservas.filter(
+
+        r => r.vendedor_id === vendedor.id
+
+    );
+
+    if (!vendas.length) {
+
+        area.append(
+
+            crearElemento(
+                "p",
+                "Este vendedor ainda não possui reservas."
+            )
+
+        );
+
+        return;
+
+    }
+
+    const nomesEstado = {
+
+        pendiente: "Pendente",
+
+        confirmada: "Confirmada",
+
+        cancelada: "Cancelada",
+
+        vencida: "Vencida"
+
+    };
+
+    for (const r of vendas) {
+
+        const passeio = paseos.find(
+
+            p => String(p.id) ===
+                 String(r.paseo_id)
+
+        );
+
+        const cartao = crearElemento("article");
+
+        const estado = estadoReal(r);
+
+        cartao.append(
+
+            crearElemento(
+                "h3",
+                r.nombre_cliente
+            ),
+
+            crearElemento(
+                "span",
+                nomesEstado[estado] || estado,
+                "estado " + estado
+            )
+
+        );
+
+        agregarLinea(
+            cartao,
+            "Passeio",
+            passeio?.nombre ||
+            "Passeio #" + r.paseo_id
+        );
+
+        agregarLinea(
+            cartao,
+            "Data",
+            fechaBR(r.fecha)
+        );
+
+        agregarLinea(
+            cartao,
+            "Passageiros",
+            r.pasajeros
+        );
+
+        agregarLinea(
+            cartao,
+            "WhatsApp",
+            r.whatsapp
+        );
+
+        agregarLinea(
+            cartao,
+            "Valor total",
+            moneda(r.precio_total)
+        );
+
+        agregarLinea(
+            cartao,
+            "Sinal",
+            moneda(r.senia)
+        );
+
+        agregarLinea(
+            cartao,
+            "Saldo",
+            moneda(r.saldo)
+        );
+
+        cartao.append(
+
+            crearElemento(
+                "p",
+                "Código: " + r.id,
+                "codigo"
+            )
+
+        );
+
+        area.append(cartao);
+
+    }
+
+}
+
+
+// NAVEGAÇÃO ENTRE ABAS
+
+function fecharAbaVendedores() {
+
+    painelVendedores.hidden = true;
+
+    tabVendedores.setAttribute(
+        "aria-pressed",
+        "false"
+    );
+
+}
+
+const abrirAbaAntesVendedores = abrirAba;
+
+abrirAba = function(fin) {
+
+    fecharAbaVendedores();
+
+    abrirAbaAntesVendedores(fin);
+
+};
+
+const abrirCalendarioAntesVendedores =
+    el("tabCalendario").onclick;
+
+el("tabCalendario").onclick = function(event) {
+
+    fecharAbaVendedores();
+
+    abrirCalendarioAntesVendedores.call(
+        this,
+        event
+    );
+
+};
+
+tabVendedores.onclick = () => {
+
+    if (!autorizado) return;
+
+    el("areaReservas").hidden = true;
+
+    el("financeiro").hidden = true;
+
+    el("calendario").hidden = true;
+
+    painelVendedores.hidden = false;
+
+    for (const id of [
+
+        "tabReservas",
+
+        "tabFinanceiro",
+
+        "tabCalendario"
+
+    ]) {
+
+        el(id).setAttribute(
+            "aria-pressed",
+            "false"
+        );
+
+    }
+
+    tabVendedores.setAttribute(
+        "aria-pressed",
+        "true"
+    );
+
+    carregarVendedores();
+
+};
+
+
+// FILTROS
+
+el("vBuscar").addEventListener(
+    "input",
+    renderVendedores
+);
+
+el("vFiltro").addEventListener(
+    "change",
+    renderVendedores
+);
+
+el("vAtualizar").onclick =
+    carregarVendedores;
+
+
+// ATUALIZAÇÃO AUTOMÁTICA
+
+setInterval(() => {
+
+    if (
+
+        autorizado &&
+
+        !painelVendedores.hidden &&
+
+        !vendedoresLoading &&
+
+        !vendedoresBusy
+
+    ) {
+
+        carregarVendedores();
+
+    }
+
+}, 30000);
+
+
+// LIMPAR DADOS AO SAIR
+
+const ocultarPanelAntesVendedores =
+    ocultarPanel;
+
+ocultarPanel = function() {
+
+    vendedoresSeq++;
+
+    vendedoresDados = [];
+
+    vendedoresReservas = [];
+
+    vendedoresReady = false;
+
+    vendedoresLoading = false;
+
+    vendedoresBusy = false;
+
+    vendedorHistorico = null;
+
+    el("vBuscar").value = "";
+
+    el("vFiltro").value = "";
+
+    el("vStatus").textContent = "";
+
+    el("vMensagem").textContent = "";
+
+    fecharAbaVendedores();
+
+    ocultarPanelAntesVendedores();
+
+    renderVendedores();
+
+};
+
+renderVendedores();
+
+})();
+
+</script>
+
 </body>
 </html>
 
