@@ -7281,5 +7281,33 @@ renderVendedores();
 })();
 
 </script>
+
+<style id="magia-admin-foto">
+body {min-height:100vh;background:#075c68 url('./portada.webp?v=6') center top/cover fixed no-repeat;font-family:Inter,Arial,sans-serif;}
+body::before {content:"";position:fixed;inset:0;background:rgba(0,42,48,.35);pointer-events:none;z-index:-1;}
+body {isolation:isolate;}
+header {background:rgba(4,54,63,.82);border-bottom:1px solid #ffffff45;padding:20px;}
+header h1 {font:normal 32px Georgia,serif;letter-spacing:.04em;}
+header p {margin:7px 0 0;letter-spacing:1px;font-size:13px;}
+#panel section {background:rgba(255,255,255,.96);border:1px solid #ffffff80;box-shadow:0 4px 18px #00343c20;}
+#panel>section:first-child {background:rgba(4,62,71,.91);color:white;}
+#panel>.tabs {padding:8px;background:rgba(4,62,71,.94);border:1px solid #ffffff60;border-radius:12px;flex-wrap:wrap;}
+#panel>.tabs button {flex:1 1 140px;background:transparent;color:white;border:1px solid transparent;}
+#panel>.tabs button[aria-pressed=true] {background:#ffffff25;border-color:#ffffff80;}
+#panel>.tabs button:hover {background:#ffffff20;}
+body:has(#panel[hidden]) {--scene-width:min(100vw,560px);background:linear-gradient(135deg,#063e49,#087b87);}
+body:has(#panel[hidden])::before {position:absolute;inset:0 auto auto 50%;transform:translateX(-50%);width:var(--scene-width);aspect-ratio:854/1280;background:linear-gradient(180deg,transparent 25%,rgba(0,42,48,.22) 33%,transparent 64%,rgba(0,43,49,.45)),url('./portada.webp?v=6') center top/100% auto no-repeat;}
+body:has(#panel[hidden]) header {position:absolute;top:calc(var(--scene-width)*.51);left:0;width:100%;padding:0;background:transparent;border:0;text-shadow:0 2px 10px #003b49;}
+body:has(#panel[hidden]) header h1 {font:normal clamp(25px,6vw,42px) Georgia,serif;}
+body:has(#panel[hidden]) main {position:relative;width:var(--scene-width);padding:calc(var(--scene-width)*.99) 16px 24px;}
+#login {margin:0 auto;max-width:420px;padding:20px;background:rgba(4,62,71,.85);border:1px solid #ffffff65;color:white;box-shadow:none;}
+#login h2 {font:normal 24px Georgia,serif;text-align:center;}
+#login label {font-weight:400;font-size:13px;}
+#login input {background:#ffffffed;color:#18343d;}
+#login button {background:#ffffff12;color:white;border:1px solid #ffffffa0;font-weight:400;}
+#login button:hover {background:#ffffff30;}
+@media(max-width:600px){main{padding:12px;}#panel>.tabs button{flex-basis:120px;font-size:13px;}#panel section{padding:16px;}}
+</style>
+
 </body>
 </html>
