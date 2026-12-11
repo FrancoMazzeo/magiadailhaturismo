@@ -1,1 +1,3094 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
 
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+
+<title>Vendedores — Magia da Ilha Turismo</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7f8;
+    color: #18343d;
+}
+
+header {
+    background: #075c68;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+header p {
+    margin-bottom: 0;
+}
+
+main {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+
+section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #0000000d;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+#login {
+    max-width: 420px;
+    margin: 35px auto;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 8px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    border: 1px solid #ccd5d8;
+    font-size: 16px;
+}
+
+button {
+    background: #075c68;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    margin-top: 12px;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+a {
+    color: #075c68;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.indicador {
+    background: #edf3f4;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.indicador strong {
+    display: block;
+    font-size: 30px;
+    margin-top: 10px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.tabs button {
+    margin: 0;
+    flex: 1;
+}
+
+.tabs button[aria-pressed="false"] {
+    background: #52666d;
+}
+
+.sair {
+    background: #52666d;
+}
+
+.confirmar {
+    background: #21884b;
+}
+
+.verde {
+    color: #21884b;
+}
+
+.vermelho {
+    color: #b43b3b;
+}
+
+.amarelo {
+    color: #a97818;
+}
+
+.nota {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #60767c;
+}
+
+.status {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.perfil {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.perfil button {
+    width: auto;
+    margin: 0;
+}
+
+.perfil h2 {
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.mes-nav {
+    display: grid;
+    grid-template-columns: 45px 1fr 45px;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+    text-align: center;
+}
+
+.mes-nav button {
+    margin: 0;
+    padding: 10px;
+    font-size: 22px;
+}
+
+.calendario {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.dia-semana {
+    text-align: center;
+    font-size: 12px;
+    padding: 8px 0;
+    font-weight: bold;
+}
+
+.dia {
+    margin: 0;
+    padding: 8px 2px;
+    min-height: 65px;
+    color: #18343d;
+    background: #edf3f4;
+    border: 2px solid transparent;
+    border-radius: 8px;
+}
+
+.dia strong {
+    display: block;
+    font-size: 16px;
+}
+
+.dia small {
+    display: block;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.dia-livre {
+    background: #d9f4e3;
+    color: #17683b;
+}
+
+.dia-poucas {
+    background: #fff0c2;
+    color: #805700;
+}
+
+.dia-lotado {
+    background: #f3dddd;
+    color: #a02d2d;
+}
+
+.dia-fechado {
+    background: #edf0f1;
+    color: #829095;
+}
+
+.dia-selecionado {
+    border-color: #075c68;
+}
+
+.legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+    font-size: 12px;
+}
+
+.cartao {
+    border: 1px solid #d6e0e2;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 15px;
+}
+
+.cartao h3 {
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+}
+
+.linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.linha strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.valores {
+    background: #edf3f4;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.estado {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.pendiente {
+    background: #fff0c2;
+    color: #805700;
+}
+
+.confirmada {
+    background: #d9f4e3;
+    color: #17683b;
+}
+
+.cancelada, .vencida {
+    background: #f3dddd;
+    color: #a02d2d;
+}
+
+.barra {
+    height: 8px;
+    background: #edf0f1;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.barra div {
+    height: 100%;
+    background: #21884b;
+}
+
+.whatsapp {
+    display: block;
+    text-decoration: none;
+    background: #167b46;
+    color: white;
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+.codigo {
+    font-size: 11px;
+    color: #60767c;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #60767c;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+
+    main {
+        padding: 12px;
+    }
+
+    section {
+        padding: 16px;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    .indicador {
+        padding: 13px;
+        font-size: 13px;
+    }
+
+    .indicador strong {
+        font-size: 26px;
+    }
+
+    .tabs button {
+        padding: 12px 4px;
+        font-size: 12px;
+    }
+
+    .dia {
+        min-height: 55px;
+    }
+
+    .dia small {
+        font-size: 10px;
+    }
+
+    .perfil h2 {
+        font-size: 20px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>Magia da Ilha Turismo</h1>
+
+    <p>Painel do vendedor</p>
+
+</header>
+
+<main>
+
+<!-- LOGIN -->
+
+<section id="login">
+
+    <h2>Acesso do vendedor</h2>
+
+    <form id="formLogin">
+
+        <label for="email">E-mail</label>
+
+        <input
+            id="email"
+            type="email"
+            autocomplete="username"
+            required
+        >
+
+        <label for="senha">Senha</label>
+
+        <input
+            id="senha"
+            type="password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button id="entrar" type="submit">
+            Entrar
+        </button>
+
+    </form>
+
+    <p id="loginMensagem" class="status" role="status"></p>
+
+    <p class="nota">
+
+        Ainda não possui cadastro?
+
+        <a href="registro.html">
+            Cadastre-se aqui
+        </a>
+
+    </p>
+
+</section>
+
+
+<!-- CONTA SEM ACESSO -->
+
+<section id="acessoPendente" hidden>
+
+    <h2 id="acessoTitulo"></h2>
+
+    <p id="acessoMensagem" class="status"></p>
+
+    <button id="verificarNovamente">
+        Verificar situação do cadastro
+    </button>
+
+    <button id="sairPendente" class="sair">
+        Sair da conta
+    </button>
+
+</section>
+
+
+<!-- PAINEL PRINCIPAL -->
+
+<div id="panel" hidden>
+
+    <section>
+
+        <div class="perfil">
+
+            <div>
+
+                <h2 id="nomeVendedor">Olá!</h2>
+
+                <span class="estado confirmada">
+                    Vendedor ativo
+                </span>
+
+            </div>
+
+            <button id="sair" class="sair">
+                Sair
+            </button>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2>Meu desempenho</h2>
+
+        <div class="grid">
+
+            <div class="indicador">
+
+                Reservas pendentes
+
+                <strong id="totalPendentes"
+                        class="amarelo">—</strong>
+
+            </div>
+
+            <div class="indicador">
+
+                Reservas confirmadas
+
+                <strong id="totalConfirmadas"
+                        class="verde">—</strong>
+
+            </div>
+
+            <div class="indicador">
+
+                Passageiros pendentes
+
+                <strong id="passageirosPendentes">
+                    —
+                </strong>
+
+            </div>
+
+            <div class="indicador">
+
+                Passageiros confirmados
+
+                <strong id="passageirosConfirmados"
+                        class="verde">—</strong>
+
+            </div>
+
+        </div>
+
+        <p id="resumoStatus" class="nota" role="status"></p>
+
+    </section>
+
+    <nav class="tabs">
+
+        <button id="tabCalendario" aria-pressed="true">
+            Calendário
+        </button>
+
+        <button id="tabNova" aria-pressed="false">
+            Nova reserva
+        </button>
+
+        <button id="tabReservas" aria-pressed="false">
+            Minhas reservas
+        </button>
+
+    </nav>
+
+
+    <!-- CALENDÁRIO -->
+
+    <section id="areaCalendario">
+
+        <h2>Calendário de disponibilidade</h2>
+
+        <label for="calFiltro">Passeio</label>
+
+        <select id="calFiltro">
+
+            <option value="">
+                Todos os passeios
+            </option>
+
+        </select>
+
+        <div class="mes-nav">
+
+            <button id="mesAnterior">
+                ‹
+            </button>
+
+            <strong id="calMes"></strong>
+
+            <button id="mesSeguinte">
+                ›
+            </button>
+
+        </div>
+
+        <div id="calDias" class="calendario"></div>
+
+        <div class="legenda">
+
+            <span class="verde">
+                ● Disponível
+            </span>
+
+            <span class="amarelo">
+                ● Poucas vagas
+            </span>
+
+            <span class="vermelho">
+                ● Lotado
+            </span>
+
+            <span style="color:#829095">
+                ● Indisponível
+            </span>
+
+        </div>
+
+        <p id="calStatus" class="nota" role="status"></p>
+
+        <button id="calAtualizar">
+            Atualizar disponibilidade
+        </button>
+
+        <div id="calDetalhes"></div>
+
+    </section>
+
+
+    <!-- NOVA RESERVA -->
+
+    <section id="areaNova" hidden>
+
+        <h2>Nova reserva</h2>
+
+        <form id="formReserva">
+
+            <label for="rPasseio">Passeio</label>
+
+            <select id="rPasseio" required></select>
+
+            <label for="rFecha">Data do passeio</label>
+
+            <input
+                id="rFecha"
+                type="date"
+                required
+            >
+
+            <p id="rVagas" class="status"></p>
+
+            <label for="rPassageiros">
+                Quantidade de passageiros
+            </label>
+
+            <input
+                id="rPassageiros"
+                type="number"
+                min="1"
+                max="45"
+                value="1"
+                required
+            >
+
+            <label for="rNome">Nome do cliente</label>
+
+            <input
+                id="rNome"
+                minlength="2"
+                maxlength="120"
+                required
+            >
+
+            <label for="rPais">
+                País / código internacional
+            </label>
+
+            <select id="rPais">
+
+                <option value="55">Brasil +55</option>
+
+                <option value="54">Argentina +54</option>
+
+                <option value="598">Uruguai +598</option>
+
+                <option value="56">Chile +56</option>
+
+                <option value="595">Paraguai +595</option>
+
+                <option value="591">Bolívia +591</option>
+
+                <option value="351">Portugal +351</option>
+
+                <option value="34">Espanha +34</option>
+
+                <option value="1">EUA / Canadá +1</option>
+
+                <option value="">
+                    Outro país — número internacional
+                </option>
+
+            </select>
+
+            <label for="rWhatsApp">
+                WhatsApp do cliente
+            </label>
+
+            <input
+                id="rWhatsApp"
+                type="tel"
+                maxlength="30"
+                placeholder="DDD + número"
+                required
+            >
+
+            <div id="rValores" class="valores"></div>
+
+            <p class="nota">
+
+                A reserva será criada como pendente.
+                Confirme o pagamento do sinal antes
+                do vencimento do prazo.
+
+            </p>
+
+            <button id="rEnviar" type="submit" disabled>
+                Criar reserva
+            </button>
+
+            <p id="rMensagem" class="status" role="status"></p>
+
+        </form>
+
+    </section>
+
+
+    <!-- MINHAS RESERVAS -->
+
+    <section id="areaReservas" hidden>
+
+        <h2>Minhas reservas</h2>
+
+        <label for="fEstado">Situação</label>
+
+        <select id="fEstado">
+
+            <option value="">Todas as reservas</option>
+
+            <option value="pendiente">Pendentes</option>
+
+            <option value="confirmada">Confirmadas</option>
+
+            <option value="vencida">Vencidas</option>
+
+            <option value="cancelada">Canceladas</option>
+
+        </select>
+
+        <label for="fData">Data do passeio</label>
+
+        <input id="fData" type="date">
+
+        <label for="fBusca">Buscar cliente</label>
+
+        <input
+            id="fBusca"
+            type="search"
+            placeholder="Nome, WhatsApp ou código"
+        >
+
+        <button id="limparFiltros" class="sair">
+            Limpar filtros
+        </button>
+
+        <button id="atualizarReservas">
+            Atualizar reservas
+        </button>
+
+        <p id="reservasStatus" class="status" role="status"></p>
+
+        <p id="reservasMensagem" class="status" role="status"></p>
+
+        <div id="listaReservas"></div>
+
+    </section>
+
+</div>
+
+</main>
+
+<footer>
+
+    Magia da Ilha Turismo — Área de vendedores
+
+</footer>
+
+
+<script>
+
+// CONEXÃO COM SUPABASE
+
+const db = window.supabase.createClient(
+
+    "https://sdojltyaccolilpmwktc.supabase.co",
+
+    "sb_publishable_nFVPJZvIdyXGQvOt70BK3Q_X-rUY-y_"
+
+);
+
+const el = id => document.getElementById(id);
+
+let autorizado = false;
+let vendedor = null;
+let reservas = [];
+let passeios = [];
+let calendarioDados = [];
+
+let geracao = 0;
+let calSeq = 0;
+let consultaSeq = 0;
+
+let carregando = false;
+let verificando = false;
+let ocupado = false;
+let calCarregando = false;
+let reservasReady = false;
+let calendarioReady = false;
+
+let abaAtual = "calendario";
+
+
+// FUNÇÕES AUXILIARES
+
+function hoje() {
+
+    return new Intl.DateTimeFormat("sv-SE", {
+
+        timeZone: "America/Sao_Paulo",
+
+        year: "numeric",
+
+        month: "2-digit",
+
+        day: "2-digit"
+
+    }).format(new Date());
+
+}
+
+function moeda(valor) {
+
+    return Number(valor || 0).toLocaleString(
+
+        "pt-BR",
+
+        {
+            style: "currency",
+            currency: "BRL"
+        }
+
+    );
+
+}
+
+function dataBR(data) {
+
+    return String(data || "")
+        .split("-")
+        .reverse()
+        .join("/");
+
+}
+
+function dataHora(valor) {
+
+    if (!valor) return "—";
+
+    return new Date(valor).toLocaleString(
+
+        "pt-BR",
+
+        {
+            timeZone: "America/Sao_Paulo"
+        }
+
+    );
+
+}
+
+function criar(tag, texto, classe) {
+
+    const nodo = document.createElement(tag);
+
+    if (texto !== undefined && texto !== null) {
+
+        nodo.textContent = texto;
+
+    }
+
+    if (classe) nodo.className = classe;
+
+    return nodo;
+
+}
+
+function linha(area, titulo, valor) {
+
+    const div = criar("div", null, "linha");
+
+    div.append(
+
+        criar("span", titulo),
+
+        criar("strong", valor)
+
+    );
+
+    area.append(div);
+
+}
+
+function estadoReal(r) {
+
+    if (
+
+        r.estado === "pendiente" &&
+
+        new Date(r.vence_en).getTime() <= Date.now()
+
+    ) {
+
+        return "vencida";
+
+    }
+
+    return r.estado;
+
+}
+
+const nomesEstado = {
+
+    pendiente: "Pendente",
+
+    confirmada: "Confirmada",
+
+    vencida: "Vencida",
+
+    cancelada: "Cancelada"
+
+};
+
+function nomePasseio(id) {
+
+    return passeios.find(
+
+        p => String(p.id) === String(id)
+
+    )?.nombre || "Passeio #" + id;
+
+}
+
+
+// CONTROLE DE ACESSO
+
+function limparPainel() {
+
+    geracao++;
+    calSeq++;
+    consultaSeq++;
+
+    autorizado = false;
+    vendedor = null;
+
+    reservas = [];
+    passeios = [];
+    calendarioDados = [];
+
+    ocupado = false;
+    carregando = false;
+    calCarregando = false;
+    reservasReady = false;
+    calendarioReady = false;
+
+    el("panel").hidden = true;
+
+    el("nomeVendedor").textContent = "Olá!";
+
+    el("listaReservas").replaceChildren();
+
+    el("calDias").replaceChildren();
+
+    el("calDetalhes").replaceChildren();
+
+    el("rValores").replaceChildren();
+
+    el("formReserva").reset();
+
+    el("rPasseio").replaceChildren();
+
+    el("calFiltro").replaceChildren(
+        new Option("Todos os passeios", "")
+    );
+
+    el("rEnviar").disabled = true;
+
+    for (const id of [
+
+        "rMensagem",
+        "rVagas",
+        "reservasMensagem",
+        "reservasStatus",
+        "resumoStatus",
+        "calStatus"
+
+    ]) {
+
+        el(id).textContent = "";
+
+    }
+
+    for (const id of [
+
+        "totalPendentes",
+        "totalConfirmadas",
+        "passageirosPendentes",
+        "passageirosConfirmados"
+
+    ]) {
+
+        el(id).textContent = "—";
+
+    }
+
+}
+
+function mostrarLogin() {
+
+    limparPainel();
+
+    el("login").hidden = false;
+
+    el("acessoPendente").hidden = true;
+
+}
+
+function mostrarAcessoPendente(estado) {
+
+    limparPainel();
+
+    el("login").hidden = true;
+
+    el("acessoPendente").hidden = false;
+
+    const mensagens = {
+
+        pendente: [
+
+            "Cadastro em análise",
+
+            "Aguarde a aprovação da administração."
+
+        ],
+
+        bloqueado: [
+
+            "Acesso bloqueado",
+
+            "Entre em contato com a administração."
+
+        ],
+
+        recusado: [
+
+            "Cadastro não aprovado",
+
+            "Entre em contato com a administração."
+
+        ],
+
+        inexistente: [
+
+            "Cadastro não encontrado",
+
+            "Finalize seu cadastro na página de registro."
+
+        ],
+
+        erro: [
+
+            "Acesso indisponível",
+
+            "Não foi possível verificar sua autorização. Tente novamente."
+
+        ]
+
+    };
+
+    const mensagem = mensagens[estado] ||
+                     mensagens.erro;
+
+    el("acessoTitulo").textContent = mensagem[0];
+
+    el("acessoMensagem").textContent = mensagem[1];
+
+}
+
+async function verificarAcesso() {
+
+    if (verificando) return;
+
+    verificando = true;
+
+    const sessao = geracao;
+
+    try {
+
+        const { data, error } = await db.auth.getUser();
+
+        if (sessao !== geracao) return;
+
+        if (error || !data.user) {
+
+            mostrarLogin();
+
+            return;
+
+        }
+
+        const usuario = data.user;
+
+        const perfil = await db
+
+            .from("vendedores")
+
+            .select("id,nombre,estado,activo")
+
+            .eq("id", usuario.id)
+
+            .maybeSingle();
+
+        if (sessao !== geracao) return;
+
+        if (perfil.error) throw perfil.error;
+
+        if (!perfil.data) {
+
+            mostrarAcessoPendente("inexistente");
+
+            return;
+
+        }
+
+        if (
+
+            perfil.data.estado !== "ativo" ||
+
+            perfil.data.activo !== true
+
+        ) {
+
+            mostrarAcessoPendente(
+                perfil.data.estado
+            );
+
+            return;
+
+        }
+
+        const permissao = await db.rpc("es_vendedor");
+
+        if (sessao !== geracao) return;
+
+        if (
+
+            permissao.error ||
+
+            permissao.data !== true
+
+        ) {
+
+            mostrarAcessoPendente("erro");
+
+            return;
+
+        }
+
+        const iniciar =
+
+            !autorizado ||
+
+            vendedor?.id !== usuario.id;
+
+        vendedor = perfil.data;
+
+        autorizado = true;
+
+        el("login").hidden = true;
+
+        el("acessoPendente").hidden = true;
+
+        el("panel").hidden = false;
+
+        el("nomeVendedor").textContent =
+
+            "Olá, " + vendedor.nombre + "!";
+
+        if (iniciar) {
+
+            abrirAba("calendario");
+
+            await carregarPainel();
+
+        }
+
+    } catch (error) {
+
+        if (sessao === geracao) {
+
+            mostrarAcessoPendente("erro");
+
+        }
+
+    } finally {
+
+        verificando = false;
+
+    }
+
+}
+
+
+// LOGIN
+
+el("formLogin").addEventListener(
+
+    "submit",
+
+    async event => {
+
+        event.preventDefault();
+
+        el("entrar").disabled = true;
+
+        el("loginMensagem").textContent =
+
+            "Verificando acesso...";
+
+        try {
+
+            const { error } =
+
+                await db.auth.signInWithPassword({
+
+                    email: el("email").value.trim(),
+
+                    password: el("senha").value
+
+                });
+
+            el("senha").value = "";
+
+            if (error) {
+
+                el("loginMensagem").textContent =
+
+                    "E-mail ou senha inválidos. Confira também a confirmação do e-mail.";
+
+                return;
+
+            }
+
+            el("loginMensagem").textContent = "";
+
+            await verificarAcesso();
+
+        } catch {
+
+            el("loginMensagem").textContent =
+
+                "Erro ao conectar com o sistema.";
+
+        } finally {
+
+            el("entrar").disabled = false;
+
+        }
+
+    }
+
+);
+
+async function sair() {
+
+    mostrarLogin();
+
+    const { error } = await db.auth.signOut();
+
+    el("loginMensagem").textContent = error
+
+        ? "Não foi possível encerrar a sessão. Tente novamente."
+
+        : "";
+
+}
+
+el("sair").onclick = sair;
+
+el("sairPendente").onclick = sair;
+
+el("verificarNovamente").onclick = verificarAcesso;
+
+db.auth.onAuthStateChange(evento => {
+
+    if (evento === "SIGNED_OUT") {
+
+        mostrarLogin();
+
+    }
+
+});
+
+
+// NAVEGAÇÃO
+
+function abrirAba(aba) {
+
+    abaAtual = aba;
+
+    const abas = {
+
+        calendario: [
+
+            "tabCalendario",
+
+            "areaCalendario"
+
+        ],
+
+        nova: [
+
+            "tabNova",
+
+            "areaNova"
+
+        ],
+
+        reservas: [
+
+            "tabReservas",
+
+            "areaReservas"
+
+        ]
+
+    };
+
+    for (const [nome, ids] of Object.entries(abas)) {
+
+        el(ids[0]).setAttribute(
+
+            "aria-pressed",
+
+            String(nome === aba)
+
+        );
+
+        el(ids[1]).hidden = nome !== aba;
+
+    }
+
+    if (aba === "nova") {
+
+        consultarVagas();
+
+    }
+
+    if (aba === "reservas") {
+
+        renderReservas();
+
+    }
+
+}
+
+el("tabCalendario").onclick = () => {
+
+    abrirAba("calendario");
+
+    carregarCalendario();
+
+};
+
+el("tabNova").onclick = () => abrirAba("nova");
+
+el("tabReservas").onclick = () => {
+
+    abrirAba("reservas");
+
+    carregarPainel();
+
+};
+
+
+// CARREGAR RESERVAS DO VENDEDOR
+
+async function carregarPainel() {
+
+    if (!autorizado || carregando || ocupado) return;
+
+    const sessao = geracao;
+
+    const vendedorId = vendedor.id;
+
+    carregando = true;
+
+    el("resumoStatus").textContent =
+
+        "Atualizando informações...";
+
+    renderReservas();
+
+    try {
+
+        const permissao = await db.rpc("es_vendedor");
+
+        if (sessao !== geracao) return;
+
+        if (permissao.error) throw permissao.error;
+
+        if (permissao.data !== true) {
+
+            await verificarAcesso();
+
+            return;
+
+        }
+
+        const resultadoPasseios = await db
+
+            .from("paseos")
+
+            .select(
+
+                "id,nombre,hora_inicio,hora_fin," +
+
+                "precio,porcentaje_senia,activo"
+
+            )
+
+            .eq("activo", true)
+
+            .order("hora_inicio");
+
+        if (sessao !== geracao) return;
+
+        if (resultadoPasseios.error) {
+
+            throw resultadoPasseios.error;
+
+        }
+
+        const todas = [];
+
+        for (let inicio = 0; ; inicio += 500) {
+
+            const resultado = await db
+
+                .from("reservas")
+
+                .select(
+
+                    "id,vendedor_id,paseo_id,fecha," +
+
+                    "nombre_cliente,whatsapp,pasajeros," +
+
+                    "precio_total,senia,saldo,estado," +
+
+                    "creada_en,vence_en,confirmada_en"
+
+                )
+
+                .eq("vendedor_id", vendedorId)
+
+                .order("creada_en", {
+
+                    ascending: false
+
+                })
+
+                .order("id")
+
+                .range(inicio, inicio + 499);
+
+            if (sessao !== geracao) return;
+
+            if (resultado.error) {
+
+                throw resultado.error;
+
+            }
+
+            todas.push(...resultado.data);
+
+            if (resultado.data.length < 500) break;
+
+        }
+
+        if (
+
+            sessao !== geracao ||
+
+            !autorizado
+
+        ) return;
+
+        passeios = resultadoPasseios.data;
+
+        reservas = todas;
+
+        reservasReady = true;
+
+        prepararPasseios();
+
+        renderResumo();
+
+        el("resumoStatus").textContent =
+
+            "Atualizado às " +
+
+            new Date().toLocaleTimeString("pt-BR", {
+
+                timeZone: "America/Sao_Paulo"
+
+            });
+
+    } catch (error) {
+
+        if (sessao !== geracao) return;
+
+        reservas = [];
+
+        reservasReady = false;
+
+        renderResumo();
+
+        el("resumoStatus").textContent =
+
+            "Erro ao consultar informações: " +
+
+            error.message;
+
+    } finally {
+
+        if (sessao === geracao) {
+
+            carregando = false;
+
+            renderReservas();
+
+            if (abaAtual === "calendario") {
+
+                carregarCalendario();
+
+            }
+
+            if (abaAtual === "nova") {
+
+                consultarVagas();
+
+            }
+
+        }
+
+    }
+
+}
+
+
+// INDICADORES
+
+function renderResumo() {
+
+    if (!autorizado || !reservasReady) {
+
+        for (const id of [
+
+            "totalPendentes",
+
+            "totalConfirmadas",
+
+            "passageirosPendentes",
+
+            "passageirosConfirmados"
+
+        ]) {
+
+            el(id).textContent = "—";
+
+        }
+
+        return;
+
+    }
+
+    const pendentes = reservas.filter(
+
+        r => estadoReal(r) === "pendiente"
+
+    );
+
+    const confirmadas = reservas.filter(
+
+        r => r.estado === "confirmada"
+
+    );
+
+    const somar = lista => lista.reduce(
+
+        (total, r) =>
+
+            total + Number(r.pasajeros || 0),
+
+        0
+
+    );
+
+    el("totalPendentes").textContent =
+
+        pendentes.length;
+
+    el("totalConfirmadas").textContent =
+
+        confirmadas.length;
+
+    el("passageirosPendentes").textContent =
+
+        somar(pendentes);
+
+    el("passageirosConfirmados").textContent =
+
+        somar(confirmadas);
+
+}
+
+
+// PREPARAR PASSEIOS
+
+function prepararPasseios() {
+
+    const reservaAnterior = el("rPasseio").value;
+
+    const filtroAnterior = el("calFiltro").value;
+
+    el("rPasseio").replaceChildren();
+
+    el("calFiltro").replaceChildren(
+
+        new Option("Todos os passeios", "")
+
+    );
+
+    for (const p of passeios) {
+
+        el("rPasseio").append(
+
+            new Option(p.nombre, p.id)
+
+        );
+
+        el("calFiltro").append(
+
+            new Option(p.nombre, p.id)
+
+        );
+
+    }
+
+    if (
+
+        [...el("rPasseio").options].some(
+
+            o => o.value === reservaAnterior
+
+        )
+
+    ) {
+
+        el("rPasseio").value = reservaAnterior;
+
+    }
+
+    el("calFiltro").value = filtroAnterior;
+
+    if (el("calFiltro").selectedIndex < 0) {
+
+        el("calFiltro").value = "";
+
+    }
+
+    el("rFecha").min = hoje();
+
+    if (!el("rFecha").value) {
+
+        el("rFecha").value = hoje();
+
+    }
+
+}
+
+
+// CALENDÁRIO
+
+const dataInicial = hoje().split("-");
+
+let calAno = Number(dataInicial[0]);
+
+let calMes = Number(dataInicial[1]) - 1;
+
+let calSelecionado = hoje();
+
+function dataISO(ano, mes, dia) {
+
+    return ano + "-" +
+
+        String(mes + 1).padStart(2, "0") + "-" +
+
+        String(dia).padStart(2, "0");
+
+}
+
+function diasNoMes() {
+
+    return new Date(
+
+        Date.UTC(calAno, calMes + 1, 0)
+
+    ).getUTCDate();
+
+}
+
+function passeioAberto(p) {
+
+    return !p.cerrado && !p.finalizado;
+
+}
+
+async function carregarCalendario() {
+
+    if (!autorizado) return;
+
+    const sessao = geracao;
+
+    const seq = ++calSeq;
+
+    calCarregando = true;
+
+    calendarioReady = false;
+
+    calendarioDados = [];
+
+    el("calStatus").textContent =
+
+        "Consultando disponibilidade...";
+
+    renderCalendario();
+
+    try {
+
+        const { data, error } = await db.rpc(
+
+            "calendario_paseos",
+
+            {
+
+                p_desde: dataISO(
+
+                    calAno, calMes, 1
+
+                ),
+
+                p_hasta: dataISO(
+
+                    calAno, calMes, diasNoMes()
+
+                )
+
+            }
+
+        );
+
+        if (
+
+            sessao !== geracao ||
+
+            seq !== calSeq ||
+
+            !autorizado
+
+        ) return;
+
+        if (error) throw error;
+
+        calendarioDados = data || [];
+
+        calendarioReady = true;
+
+        el("calStatus").textContent =
+
+            "Disponibilidade atualizada às " +
+
+            new Date().toLocaleTimeString("pt-BR", {
+
+                timeZone: "America/Sao_Paulo"
+
+            });
+
+    } catch (error) {
+
+        if (
+
+            sessao !== geracao ||
+
+            seq !== calSeq
+
+        ) return;
+
+        calendarioReady = false;
+
+        calendarioDados = [];
+
+        el("calStatus").textContent =
+
+            "Erro ao consultar calendário: " +
+
+            error.message;
+
+    } finally {
+
+        if (
+
+            sessao === geracao &&
+
+            seq === calSeq
+
+        ) {
+
+            calCarregando = false;
+
+            renderCalendario();
+
+        }
+
+    }
+
+}
+
+function renderCalendario() {
+
+    const titulo = new Date(
+
+        Date.UTC(calAno, calMes, 1)
+
+    ).toLocaleDateString("pt-BR", {
+
+        month: "long",
+
+        year: "numeric",
+
+        timeZone: "UTC"
+
+    });
+
+    el("calMes").textContent =
+
+        titulo.charAt(0).toUpperCase() +
+
+        titulo.slice(1);
+
+    const area = el("calDias");
+
+    area.replaceChildren();
+
+    for (const dia of [
+
+        "Seg", "Ter", "Qua", "Qui",
+
+        "Sex", "Sáb", "Dom"
+
+    ]) {
+
+        area.append(
+
+            criar("div", dia, "dia-semana")
+
+        );
+
+    }
+
+    const inicio = (
+
+        new Date(
+
+            Date.UTC(calAno, calMes, 1)
+
+        ).getUTCDay() + 6
+
+    ) % 7;
+
+    for (let i = 0; i < inicio; i++) {
+
+        area.append(criar("div"));
+
+    }
+
+    const filtro = el("calFiltro").value;
+
+    for (let dia = 1; dia <= diasNoMes(); dia++) {
+
+        const fecha = dataISO(
+
+            calAno, calMes, dia
+
+        );
+
+        const dados = calendarioDados.filter(
+
+            p => p.fecha === fecha &&
+
+            (
+
+                !filtro ||
+
+                String(p.paseo_id) === filtro
+
+            )
+
+        );
+
+        const abertos = dados.filter(passeioAberto);
+
+        const vagas = abertos.reduce(
+
+            (n, p) => n + Number(p.disponibles || 0),
+
+            0
+
+        );
+
+        const capacidade = abertos.reduce(
+
+            (n, p) => n + Number(p.capacidad || 0),
+
+            0
+
+        );
+
+        let classe = "dia-fechado";
+
+        let texto = "—";
+
+        if (calendarioReady && abertos.length) {
+
+            texto = String(vagas);
+
+            if (vagas <= 0) {
+
+                classe = "dia-lotado";
+
+            } else if (
+
+                capacidade > 0 &&
+
+                vagas / capacidade <= 0.2
+
+            ) {
+
+                classe = "dia-poucas";
+
+            } else {
+
+                classe = "dia-livre";
+
+            }
+
+        }
+
+        const botao = criar(
+
+            "button",
+
+            null,
+
+            "dia " + classe
+
+        );
+
+        botao.type = "button";
+
+        botao.disabled = !calendarioReady;
+
+        if (fecha === calSelecionado) {
+
+            botao.classList.add("dia-selecionado");
+
+        }
+
+        botao.append(
+
+            criar("strong", dia),
+
+            criar("small", texto)
+
+        );
+
+        botao.onclick = () => {
+
+            calSelecionado = fecha;
+
+            renderCalendario();
+
+        };
+
+        area.append(botao);
+
+    }
+
+    renderDetalhesCalendario();
+
+}
+
+function renderDetalhesCalendario() {
+
+    const area = el("calDetalhes");
+
+    area.replaceChildren();
+
+    if (!calendarioReady) return;
+
+    area.append(
+
+        criar(
+
+            "h3",
+
+            "Passeios — " + dataBR(calSelecionado)
+
+        )
+
+    );
+
+    const filtro = el("calFiltro").value;
+
+    const dados = calendarioDados.filter(
+
+        p => p.fecha === calSelecionado &&
+
+        (
+
+            !filtro ||
+
+            String(p.paseo_id) === filtro
+
+        )
+
+    );
+
+    if (!dados.length) {
+
+        area.append(
+
+            criar("p", "Nenhum passeio encontrado.")
+
+        );
+
+        return;
+
+    }
+
+    for (const p of dados) {
+
+        const cartao = criar(
+
+            "article", null, "cartao"
+
+        );
+
+        cartao.append(
+
+            criar("h3", p.nombre),
+
+            criar(
+
+                "p",
+
+                String(p.hora_inicio).slice(0, 5) +
+
+                " — " +
+
+                String(p.hora_fin).slice(0, 5),
+
+                "nota"
+
+            )
+
+        );
+
+        const aberto = passeioAberto(p);
+
+        const vagas = Number(p.disponibles || 0);
+
+        let situacao;
+
+        if (p.cerrado) {
+
+            situacao = "Passeio fechado";
+
+        } else if (p.finalizado) {
+
+            situacao = "Horário de saída encerrado";
+
+        } else if (vagas <= 0) {
+
+            situacao = "Passeio lotado";
+
+        } else {
+
+            situacao = vagas + " vagas disponíveis";
+
+        }
+
+        cartao.append(
+
+            criar(
+
+                "strong",
+
+                situacao,
+
+                aberto && vagas > 0
+
+                    ? "verde"
+
+                    : "vermelho"
+
+            )
+
+        );
+
+        const botao = criar(
+
+            "button",
+
+            "+ Nova reserva"
+
+        );
+
+        botao.disabled =
+
+            !aberto ||
+
+            vagas <= 0 ||
+
+            ocupado;
+
+        botao.onclick = () => {
+
+            abrirNovaReserva(
+
+                p.paseo_id,
+
+                p.fecha
+
+            );
+
+        };
+
+        cartao.append(botao);
+
+        area.append(cartao);
+
+    }
+
+}
+
+function mudarMes(delta) {
+
+    const data = new Date(
+
+        Date.UTC(calAno, calMes + delta, 1)
+
+    );
+
+    calAno = data.getUTCFullYear();
+
+    calMes = data.getUTCMonth();
+
+    calSelecionado = dataISO(
+
+        calAno, calMes, 1
+
+    );
+
+    carregarCalendario();
+
+}
+
+el("mesAnterior").onclick = () => mudarMes(-1);
+
+el("mesSeguinte").onclick = () => mudarMes(1);
+
+el("calFiltro").onchange = renderCalendario;
+
+el("calAtualizar").onclick = carregarCalendario;
+
+
+// NOVA RESERVA
+
+function abrirNovaReserva(passeioId, fecha) {
+
+    if (!autorizado || ocupado) return;
+
+    el("rPasseio").value = String(passeioId);
+
+    el("rFecha").value = fecha;
+
+    el("rMensagem").textContent = "";
+
+    abrirAba("nova");
+
+    el("areaNova").scrollIntoView({
+
+        behavior: "smooth"
+
+    });
+
+}
+
+async function consultarVagas() {
+
+    const seq = ++consultaSeq;
+
+    const sessao = geracao;
+
+    el("rEnviar").disabled = true;
+
+    el("rValores").replaceChildren();
+
+    if (!autorizado) return;
+
+    const p = passeios.find(
+
+        p => String(p.id) === el("rPasseio").value
+
+    );
+
+    const fecha = el("rFecha").value;
+
+    const quantidade = Number(
+
+        el("rPassageiros").value
+
+    );
+
+    if (!p || !fecha || fecha < hoje()) {
+
+        el("rVagas").textContent =
+
+            "Selecione um passeio e uma data válida.";
+
+        return;
+
+    }
+
+    if (
+
+        !Number.isInteger(quantidade) ||
+
+        quantidade < 1 ||
+
+        quantidade > 45
+
+    ) {
+
+        el("rVagas").textContent =
+
+            "Informe uma quantidade válida de passageiros.";
+
+        return;
+
+    }
+
+    const total = Number(p.precio) * quantidade;
+
+    const sinal = Math.round(
+
+        total * Number(p.porcentaje_senia)
+
+    ) / 100;
+
+    linha(
+
+        el("rValores"),
+
+        "Valor total estimado",
+
+        moeda(total)
+
+    );
+
+    linha(
+
+        el("rValores"),
+
+        "Sinal estimado",
+
+        moeda(sinal)
+
+    );
+
+    linha(
+
+        el("rValores"),
+
+        "Saldo estimado no embarque",
+
+        moeda(total - sinal)
+
+    );
+
+    el("rVagas").textContent =
+
+        "Consultando vagas...";
+
+    try {
+
+        const { data, error } = await db.rpc(
+
+            "disponibilidad",
+
+            {
+
+                p_paseo_id: Number(p.id),
+
+                p_fecha: fecha
+
+            }
+
+        );
+
+        if (
+
+            sessao !== geracao ||
+
+            seq !== consultaSeq ||
+
+            !autorizado
+
+        ) return;
+
+        if (error || data === null) {
+
+            throw error || new Error("Consulta inválida");
+
+        }
+
+        const vagas = Number(data);
+
+        el("rVagas").textContent =
+
+            vagas + " vagas disponíveis";
+
+        el("rVagas").className =
+
+            vagas >= quantidade
+
+                ? "status verde"
+
+                : "status vermelho";
+
+        el("rEnviar").disabled =
+
+            ocupado ||
+
+            quantidade > vagas;
+
+    } catch {
+
+        if (
+
+            seq === consultaSeq &&
+
+            sessao === geracao
+
+        ) {
+
+            el("rVagas").textContent =
+
+                "Não foi possível consultar vagas.";
+
+        }
+
+    }
+
+}
+
+for (const id of [
+
+    "rPasseio",
+
+    "rFecha",
+
+    "rPassageiros"
+
+]) {
+
+    el(id).addEventListener(
+
+        "change",
+
+        consultarVagas
+
+    );
+
+}
+
+el("rPassageiros").addEventListener(
+
+    "input",
+
+    consultarVagas
+
+);
+
+
+// CRIAR RESERVA
+
+el("formReserva").addEventListener(
+
+    "submit",
+
+    async event => {
+
+        event.preventDefault();
+
+        if (
+
+            !autorizado ||
+
+            ocupado ||
+
+            el("rEnviar").disabled
+
+        ) return;
+
+        const nome = el("rNome").value.trim();
+
+        const raw = el("rWhatsApp").value.trim();
+
+        const prefixo = el("rPais").value;
+
+        const telefone = raw.startsWith("+")
+
+            ? raw.replace(/\D/g, "")
+
+            : prefixo + raw.replace(/\D/g, "");
+
+        const quantidade = Number(
+
+            el("rPassageiros").value
+
+        );
+
+        if (
+
+            nome.length < 2 ||
+
+            !/^[1-9]\d{7,14}$/.test(telefone) ||
+
+            (!prefixo && !raw.startsWith("+")) ||
+
+            !Number.isInteger(quantidade) ||
+
+            quantidade < 1 ||
+
+            quantidade > 45
+
+        ) {
+
+            el("rMensagem").textContent =
+
+                "Confira os dados do cliente.";
+
+            return;
+
+        }
+
+        if (!confirm(
+
+            "Criar reserva pendente para " +
+
+            nome + "?"
+
+        )) return;
+
+        const sessao = geracao;
+
+        ocupado = true;
+
+        el("rEnviar").disabled = true;
+
+        el("rMensagem").textContent =
+
+            "Criando reserva...";
+
+        try {
+
+            const { data, error } = await db.rpc(
+
+                "reservar_vendedor",
+
+                {
+
+                    p_paseo_id:
+
+                        Number(el("rPasseio").value),
+
+                    p_fecha:
+
+                        el("rFecha").value,
+
+                    p_nombre:
+
+                        nome,
+
+                    p_whatsapp:
+
+                        "+" + telefone,
+
+                    p_pasajeros:
+
+                        quantidade
+
+                }
+
+            );
+
+            if (
+
+                sessao !== geracao ||
+
+                !autorizado
+
+            ) return;
+
+            if (error) throw error;
+
+            if (!data || !data.id) {
+
+                throw new Error(
+
+                    "Resposta inesperada. Confira suas reservas antes de repetir."
+
+                );
+
+            }
+
+            el("rNome").value = "";
+
+            el("rWhatsApp").value = "";
+
+            el("rPassageiros").value = 1;
+
+            el("rMensagem").textContent = "";
+
+            el("reservasMensagem").textContent =
+
+                "Reserva criada com sucesso! Código: " +
+
+                data.id;
+
+            el("fEstado").value = "";
+
+            el("fData").value = "";
+
+            el("fBusca").value = "";
+
+            abrirAba("reservas");
+
+        } catch (error) {
+
+            if (sessao === geracao) {
+
+                el("rMensagem").textContent =
+
+                    "Confira suas reservas antes de repetir. " +
+
+                    error.message;
+
+            }
+
+        } finally {
+
+            if (sessao === geracao) {
+
+                ocupado = false;
+
+                await carregarPainel();
+
+                if (abaAtual === "nova") {
+
+                    consultarVagas();
+
+                }
+
+            }
+
+        }
+
+    }
+
+);
+
+
+// MINHAS RESERVAS
+
+function renderReservas() {
+
+    const area = el("listaReservas");
+
+    area.replaceChildren();
+
+    if (!autorizado || !reservasReady) {
+
+        el("reservasStatus").textContent =
+
+            carregando
+
+                ? "Carregando reservas..."
+
+                : "Dados indisponíveis.";
+
+        return;
+
+    }
+
+    const estado = el("fEstado").value;
+
+    const fecha = el("fData").value;
+
+    const busca = el("fBusca")
+
+        .value.trim().toLowerCase();
+
+    const filtradas = reservas.filter(r => {
+
+        if (
+
+            estado &&
+
+            estadoReal(r) !== estado
+
+        ) return false;
+
+        if (fecha && r.fecha !== fecha) {
+
+            return false;
+
+        }
+
+        const texto = [
+
+            r.nombre_cliente,
+
+            r.whatsapp,
+
+            r.id
+
+        ].join(" ").toLowerCase();
+
+        return !busca || texto.includes(busca);
+
+    });
+
+    el("reservasStatus").textContent =
+
+        filtradas.length + " reserva(s) encontrada(s)";
+
+    for (const r of filtradas) {
+
+        const situacao = estadoReal(r);
+
+        const cartao = criar(
+
+            "article", null, "cartao"
+
+        );
+
+        cartao.append(
+
+            criar("h3", r.nombre_cliente),
+
+            criar(
+
+                "span",
+
+                nomesEstado[situacao] || situacao,
+
+                "estado " + situacao
+
+            ),
+
+            criar("p", nomePasseio(r.paseo_id))
+
+        );
+
+        linha(
+
+            cartao,
+
+            "Data do passeio",
+
+            dataBR(r.fecha)
+
+        );
+
+        linha(
+
+            cartao,
+
+            "Passageiros",
+
+            r.pasajeros
+
+        );
+
+        linha(
+
+            cartao,
+
+            "WhatsApp",
+
+            r.whatsapp
+
+        );
+
+        const valores = criar(
+
+            "div", null, "valores"
+
+        );
+
+        linha(
+
+            valores,
+
+            "Valor total",
+
+            moeda(r.precio_total)
+
+        );
+
+        linha(
+
+            valores,
+
+            situacao === "confirmada"
+
+                ? "Sinal confirmado"
+
+                : "Sinal",
+
+            moeda(r.senia)
+
+        );
+
+        linha(
+
+            valores,
+
+            "Saldo no embarque",
+
+            moeda(r.saldo)
+
+        );
+
+        cartao.append(valores);
+
+        if (situacao === "pendiente") {
+
+            cartao.append(
+
+                criar(
+
+                    "p",
+
+                    "Prazo de pagamento: " +
+
+                    dataHora(r.vence_en),
+
+                    "nota"
+
+                )
+
+            );
+
+            const confirmar = criar(
+
+                "button",
+
+                "Confirmar pagamento do sinal",
+
+                "confirmar"
+
+            );
+
+            confirmar.disabled =
+
+                ocupado || carregando;
+
+            confirmar.onclick = () =>
+
+                confirmarReserva(r);
+
+            cartao.append(confirmar);
+
+        }
+
+        if (situacao === "confirmada") {
+
+            cartao.append(
+
+                criar(
+
+                    "p",
+
+                    "Confirmada em: " +
+
+                    dataHora(r.confirmada_en),
+
+                    "nota"
+
+                )
+
+            );
+
+        }
+
+        const telefone = String(
+
+            r.whatsapp || ""
+
+        ).replace(/\D/g, "");
+
+        if (/^[1-9]\d{7,14}$/.test(telefone)) {
+
+            const link = criar(
+
+                "a",
+
+                "Falar com cliente",
+
+                "whatsapp"
+
+            );
+
+            link.href =
+
+                "https://wa.me/" + telefone;
+
+            link.target = "_blank";
+
+            link.rel = "noopener noreferrer";
+
+            cartao.append(link);
+
+        }
+
+        cartao.append(
+
+            criar(
+
+                "p",
+
+                "Código: " + r.id,
+
+                "codigo"
+
+            )
+
+        );
+
+        area.append(cartao);
+
+    }
+
+    if (!filtradas.length) {
+
+        area.append(
+
+            criar("p", "Nenhuma reserva encontrada.")
+
+        );
+
+    }
+
+}
+
+
+// CONFIRMAR PAGAMENTO
+
+async function confirmarReserva(r) {
+
+    if (
+
+        !autorizado ||
+
+        ocupado ||
+
+        carregando ||
+
+        r.vendedor_id !== vendedor.id ||
+
+        estadoReal(r) !== "pendiente"
+
+    ) return;
+
+    if (!confirm(
+
+        "Confirma que recebeu o sinal de " +
+
+        moeda(r.senia) +
+
+        " do cliente " +
+
+        r.nombre_cliente + "?"
+
+    )) return;
+
+    const sessao = geracao;
+
+    ocupado = true;
+
+    renderReservas();
+
+    el("reservasMensagem").textContent =
+
+        "Confirmando reserva...";
+
+    try {
+
+        const { data, error } = await db.rpc(
+
+            "confirmar_reserva_vendedor",
+
+            {
+
+                p_reserva_id: r.id
+
+            }
+
+        );
+
+        if (
+
+            sessao !== geracao ||
+
+            !autorizado
+
+        ) return;
+
+        if (error) throw error;
+
+        if (
+
+            !data ||
+
+            data.estado !== "confirmada"
+
+        ) {
+
+            throw new Error(
+
+                "Resposta inesperada. Atualize suas reservas."
+
+            );
+
+        }
+
+        el("reservasMensagem").textContent =
+
+            "Pagamento confirmado com sucesso!";
+
+    } catch (error) {
+
+        if (sessao === geracao) {
+
+            el("reservasMensagem").textContent =
+
+                "Confira a situação da reserva: " +
+
+                error.message;
+
+        }
+
+    } finally {
+
+        if (sessao === geracao) {
+
+            ocupado = false;
+
+            await carregarPainel();
+
+        }
+
+    }
+
+}
+
+
+// FILTROS
+
+el("fEstado").onchange = renderReservas;
+
+el("fData").onchange = renderReservas;
+
+el("fBusca").oninput = renderReservas;
+
+el("limparFiltros").onclick = () => {
+
+    el("fEstado").value = "";
+
+    el("fData").value = "";
+
+    el("fBusca").value = "";
+
+    renderReservas();
+
+};
+
+el("atualizarReservas").onclick = carregarPainel;
+
+
+// ATUALIZAÇÃO AUTOMÁTICA
+
+setInterval(async () => {
+
+    if (ocupado || carregando || verificando) return;
+
+    if (autorizado) {
+
+        await verificarAcesso();
+
+        if (autorizado) {
+
+            await carregarPainel();
+
+        }
+
+    }
+
+}, 30000);
+
+
+// ATUALIZAR RESERVAS VENCIDAS
+
+setInterval(() => {
+
+    if (!autorizado || ocupado) return;
+
+    renderResumo();
+
+    if (abaAtual === "reservas") {
+
+        renderReservas();
+
+    }
+
+}, 15000);
+
+
+// INICIAR SISTEMA
+
+verificarAcesso();
+
+</script>
+
+</body>
+</html>
