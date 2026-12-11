@@ -1325,10 +1325,32 @@ async function consultarManual() {
         return;
     }
 
-    const total = Number(p.precio) * n;
+   el("mVagas").textContent =
+    "Consultando valores...";
 
-    const sinal =
-        Math.round(total * Number(p.porcentaje_senia)) / 100;
+const { data: cotacao, error: erroCotacao } =
+    await db.rpc("cotizar_reserva", {
+        p_paseo_id: Number(p.id),
+        p_pasajeros: n,
+        p_origen: "administrador"
+    });
+
+if (
+    !autorizado ||
+    turno !== mConsulta ||
+    sesion !== generacion
+) return;
+
+if (erroCotacao || !cotacao) {
+
+    el("mVagas").textContent =
+        "Não foi possível consultar os valores.";
+
+    return;
+}
+
+const total = Number(cotacao.total);
+const sinal = Number(cotacao.senia);
 
     agregarLinea(
         el("mValores"), "Total", moneda(total)
