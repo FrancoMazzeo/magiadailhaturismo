@@ -4274,7 +4274,7 @@ async function carregarVendedores() {
             consultarTodosVendedores(
                 "vendedores",
                 "id,nombre,whatsapp,activo,estado," +
-                "creado_en,aprobado_en,aprobado_por",
+                "creado_en,aprobado_en,aprobado_por,desempenho_reiniciado_en",
                 "creado_en"
             ),
 
@@ -4525,7 +4525,11 @@ function renderVendedores() {
 
         const vendas = vendedoresReservas.filter(
 
-            r => r.vendedor_id === v.id
+            r => r.vendedor_id === v.id && (
+                !v.desempenho_reiniciado_en ||
+                new Date(r.estado === "confirmada" ? r.confirmada_en : r.creada_en).getTime() >=
+                new Date(v.desempenho_reiniciado_en).getTime()
+            )
 
         );
 
@@ -4558,7 +4562,7 @@ function renderVendedores() {
 
         agregarLinea(
             resumo,
-            "Total de reservas",
+            "Reservas desde o reinício",
             vendas.length
         );
 
@@ -4662,6 +4666,13 @@ function renderVendedores() {
         );
 
         cartao.append(acoes);
+        agregarLinea(cartao, "Último reinício", v.desempenho_reiniciado_en
+            ? fechaHora(v.desempenho_reiniciado_en) : "Nunca");
+        const reiniciar = criarBotaoVendedor(
+            "Reiniciar desempenho", "cancelar", () => reiniciarDesempenho(v)
+        );
+        reiniciar.style.cssText = "background:white;color:#b43b3b;border:1px solid #b43b3b;";
+        cartao.append(reiniciar);
 
         lista.append(cartao);
 
@@ -4671,6 +4682,40 @@ function renderVendedores() {
 
 }
 
+
+// REINICIAR DESEMPENHO — preserva reservas e contabilidade
+async function reiniciarDesempenho(v) {
+    if (!autorizado || vendedoresBusy || vendedoresLoading || !vendedoresReady) return;
+    if (!window.confirm("Reiniciar desempenho de " + v.nombre + "?\n\nAs estatísticas começarão do zero. Reservas, pagamentos e histórico serão preservados.")) return;
+    const palavra = window.prompt("Confirmação final para " + v.nombre + ": digite REINICIAR.");
+    if (palavra === null) return;
+    if (palavra !== "REINICIAR") {
+        window.alert("Confirmação inválida. Nenhum reinício realizado.");
+        return;
+    }
+    const sessao = generacion;
+    vendedoresBusy = true;
+    el("vMensagem").textContent = "Reiniciando desempenho...";
+    renderVendedores();
+    try {
+        const {data, error} = await db.rpc("admin_reiniciar_vendedor", {
+            p_vendedor_id: v.id, p_confirmacion: palavra
+        });
+        if (!autorizado || sessao !== generacion) return;
+        if (error) throw error;
+        if (!data || data.sucesso !== true || data.vendedor_id !== v.id || !data.reiniciado_en)
+            throw new Error("Resposta não confirmada. Confira a data do último reinício antes de repetir.");
+        v.desempenho_reiniciado_en = data.reiniciado_en;
+        el("vMensagem").textContent = "Desempenho de " + v.nombre + " reiniciado com sucesso.";
+    } catch (error) {
+        if (sessao === generacion) el("vMensagem").textContent = "Confira o último reinício antes de repetir: " + error.message;
+    } finally {
+        if (sessao === generacion) {
+            vendedoresBusy = false;
+            await carregarVendedores();
+        }
+    }
+}
 
 // APROVAR, BLOQUEAR OU REATIVAR
 
