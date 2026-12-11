@@ -360,7 +360,10 @@ async function cargarPaseos() {
 
     const { data, error } = await db
         .from("paseos")
-        .select("*")
+        .select(
+    "id,nombre,descripcion,hora_inicio,hora_fin," +
+    "precio,porcentaje_senia,activo"
+)
         .eq("activo", true)
         .order("hora_inicio");
 
