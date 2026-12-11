@@ -7647,6 +7647,1035 @@ renderVendedores();
 })();
 
 </script>
+<style>
+.af-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.af-grid .indicador strong {
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+
+.af-bloco {
+    border: 1px solid #d6e0e2;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 24px 0;
+}
+
+.af-barra {
+    display: flex;
+    height: 24px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #edf3f4;
+    margin: 15px 0;
+}
+
+.af-barra div {
+    height: 100%;
+}
+
+@media (max-width: 700px) {
+    .af-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .af-grid .indicador {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .af-grid .indicador strong {
+        font-size: 19px;
+    }
+}
+</style>
+
+<script>
+
+(function () {
+
+    // NOVO FINANCEIRO ADMINISTRATIVO
+
+    let dados = [];
+    let pronto = false;
+    let carregando = false;
+    let sequencia = 0;
+
+    const area = el("financeiro");
+    const gradeAntiga = area.querySelector(".grid");
+
+    const indicadores = [
+        ["afVendas", "Vendas confirmadas"],
+        ["afCustos", "Custos dos fornecedores"],
+        ["afComissoes", "Comissões dos vendedores"],
+        ["afLucro", "Lucro bruto Magia"],
+        ["afDiretas", "Lucro em vendas próprias"],
+        ["afTerceiros", "Lucro em vendas de vendedores"],
+        ["afProjetado", "Lucro pendente projetado"],
+        ["afPassageiros", "Passageiros confirmados"],
+        ["afReservas", "Reservas confirmadas"]
+    ];
+
+    const pagamentos = [
+        ["afSinais", "Sinais próprios confirmados"],
+        ["afSaldosRecebidos", "Saldos recebidos"],
+        ["afSaldosPendentes", "Saldos a receber"],
+        ["afFornecedoresPagos", "Fornecedores pagos"],
+        ["afFornecedoresPendentes", "Fornecedores a pagar"],
+        ["afCaixa", "Caixa operacional das reservas"]
+    ];
+
+    const resultado = [
+        ["afBrutoGeral", "Lucro bruto — novo modelo"],
+        ["afDespesas", "Despesas operacionais"],
+        ["afLiquido", "Resultado líquido parcial"]
+    ];
+
+    function criarGrade(itens) {
+        return '<div class="af-grid">' +
+            itens.map(([id, nome]) => `
+                <div class="indicador">
+                    ${nome}
+                    <strong id="${id}">—</strong>
+                </div>
+            `).join("") +
+            '</div>';
+    }
+
+    const novo = crearElemento("div");
+    novo.id = "novoFinanceiro";
+
+    novo.innerHTML = `
+
+        <label for="afVendedor">Origem da venda</label>
+
+        <select id="afVendedor">
+            <option value="">Todas as origens</option>
+            <option value="direta">Vendas próprias</option>
+            <option value="vendedores">Todos os vendedores</option>
+        </select>
+
+        <p id="afStatus" role="status"></p>
+
+        <h3>Resultados — novo modelo financeiro</h3>
+
+        ${criarGrade(indicadores)}
+
+        <p class="fin-note">
+            Confirmadas: data de confirmação.
+            Pendentes: data de criação.
+            Lucro bruto não significa dinheiro em caixa.
+        </p>
+
+        <div class="af-bloco">
+
+            <h3>Distribuição das vendas</h3>
+
+            <div class="af-barra">
+                <div id="afBarraFornecedor"
+                     style="background:#64748b"></div>
+                <div id="afBarraVendedor"
+                     style="background:#d5a044"></div>
+                <div id="afBarraMagia"
+                     style="background:#21884b"></div>
+            </div>
+
+            <div id="afDistribuicao"></div>
+
+        </div>
+
+        <div class="af-bloco">
+
+            <h3>Recebimentos e pagamentos</h3>
+
+            ${criarGrade(pagamentos)}
+
+            <p class="fin-note">
+                Valores das reservas confirmadas no período.
+                Não representa o saldo bancário da empresa.
+                Não inclui despesas gerais ou estornos.
+            </p>
+
+        </div>
+
+        <div class="af-bloco">
+
+            <h3>Resultado geral da empresa</h3>
+
+            ${criarGrade(resultado)}
+
+            <p class="fin-note">
+                Resultado de todos os passeios e vendedores.
+                Os filtros de passeio e origem não alteram
+                este resultado.
+                Inclui apenas o lucro do novo modelo,
+                menos as despesas gerais do período.
+                Não inclui o lucro das reservas antigas.
+            </p>
+
+        </div>
+
+        <h3>Rentabilidade por passeio</h3>
+
+        <div id="afGrupos"></div>
+
+        <h3>Histórico financeiro</h3>
+
+        <div class="fin-table">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Passeio</th>
+                        <th>Origem</th>
+                        <th>Venda</th>
+                        <th>Fornecedor</th>
+                        <th>Comissão vendedor</th>
+                        <th>Lucro Magia</th>
+                        <th>Situação</th>
+                    </tr>
+                </thead>
+
+                <tbody id="afHistorico"></tbody>
+
+            </table>
+
+        </div>
+
+        <button id="afExportar" disabled>
+            Exportar relatório financeiro CSV
+        </button>
+
+        <div class="af-bloco">
+
+            <h3>Reservas do modelo anterior</h3>
+
+            <div id="afLegado"></div>
+
+            <p class="fin-note">
+                Valores históricos sem a nova distribuição
+                financeira. Não representam dívidas
+                confirmadas nem lucro do novo modelo.
+            </p>
+
+        </div>
+
+    `;
+
+    area.insertBefore(novo, gradeAntiga);
+
+    // OCULTAR INDICADORES ANTIGOS
+
+    gradeAntiga.hidden = true;
+
+    const notaAntiga = area.querySelectorAll(".fin-note");
+
+    for (const nota of notaAntiga) {
+        if (
+            !novo.contains(nota) &&
+            !areaDespesas.contains(nota)
+        ) {
+            nota.hidden = true;
+        }
+    }
+
+    el("finGrupos").previousElementSibling.hidden = true;
+    el("finGrupos").hidden = true;
+
+    const tabelaAntiga =
+        el("finLinhas").closest(".fin-table");
+
+    tabelaAntiga.previousElementSibling.hidden = true;
+    tabelaAntiga.hidden = true;
+
+    el("finStatus").hidden = true;
+
+    el("lucroLiquido").closest(".indicador").hidden = true;
+
+    const notaDespesas =
+        areaDespesas.querySelector(".fin-note");
+
+    if (notaDespesas) {
+        notaDespesas.textContent =
+            "Despesas gerais da empresa. " +
+            "Não registre novamente as comissões " +
+            "já descontadas automaticamente das vendas.";
+    }
+
+    // FUNÇÕES AUXILIARES
+
+    const centavos = v =>
+        Math.round(Number(v || 0) * 100);
+
+    const formatar = v =>
+        moneda(v / 100);
+
+    const somar = (lista, campo) =>
+        lista.reduce(
+            (n, r) => n + centavos(r[campo]), 0
+        );
+
+    function escrever(id, valor) {
+        el(id).textContent = formatar(valor);
+    }
+
+    function modeloNovo(r) {
+        return Number(r.modelo_financiero) === 2 &&
+            r.ganancia_magia_total != null &&
+            r.costo_proveedor_total != null &&
+            r.comision_vendedor_total != null;
+    }
+
+    function vendaPropria(r) {
+        return !r.vendedor_id &&
+            r.origen !== "vendedor";
+    }
+
+    function nomePasseio(r) {
+        return r.paseo ||
+            paseos.find(
+                p => String(p.id) === String(r.paseo_id)
+            )?.nombre ||
+            "Passeio #" + r.paseo_id;
+    }
+
+    function origem(r) {
+
+        if (r.vendedor_id) {
+            return r.vendedor || "Vendedor";
+        }
+
+        return r.origen === "administrador"
+            ? "Administrador"
+            : "Venda direta";
+    }
+
+    function estado(r) {
+        return estadoReal(r);
+    }
+
+    function noPeriodo(r) {
+        return finPeriodo(
+            estado(r) === "confirmada"
+                ? r.confirmada_en
+                : r.creada_en
+        );
+    }
+
+    function filtradas() {
+
+        const passeio = el("finPaseo").value;
+        const vendedor = el("afVendedor").value;
+
+        return dados.filter(r => {
+
+            if (!noPeriodo(r)) return false;
+
+            if (
+                passeio &&
+                String(r.paseo_id) !== passeio
+            ) return false;
+
+            if (vendedor === "direta") {
+                return vendaPropria(r);
+            }
+
+            if (vendedor === "vendedores") {
+                return !vendaPropria(r);
+            }
+
+            if (vendedor) {
+                return String(r.vendedor_id) === vendedor;
+            }
+
+            return true;
+
+        });
+
+    }
+
+    function prepararVendedores() {
+
+        const filtro = el("afVendedor");
+        const anterior = filtro.value;
+
+        filtro.replaceChildren(
+            new Option("Todas as origens", ""),
+            new Option("Vendas próprias", "direta"),
+            new Option("Todos os vendedores", "vendedores")
+        );
+
+        const mapa = new Map();
+
+        for (const r of dados) {
+            if (r.vendedor_id) {
+                mapa.set(
+                    String(r.vendedor_id),
+                    r.vendedor || "Vendedor"
+                );
+            }
+        }
+
+        for (const [id, nome] of mapa) {
+            filtro.append(new Option(nome, id));
+        }
+
+        filtro.value = anterior;
+
+        if (filtro.selectedIndex < 0) {
+            filtro.value = "";
+        }
+
+    }
+
+    // CONSULTAR FINANCEIRO PRIVADO
+
+    async function carregarNovoFinanceiro() {
+
+        if (!autorizado || carregando) return;
+
+        const sessao = generacion;
+        const seq = ++sequencia;
+
+        carregando = true;
+
+        el("afStatus").textContent =
+            "Consultando informações financeiras...";
+
+        try {
+
+            const { data, error } = await db.rpc(
+                "admin_financeiro_reservas",
+                {
+                    p_desde: null,
+                    p_hasta: null
+                }
+            );
+
+            if (
+                !autorizado ||
+                sessao !== generacion ||
+                seq !== sequencia
+            ) return;
+
+            if (error) throw error;
+
+            if (!Array.isArray(data)) {
+                throw new Error("Resposta inválida");
+            }
+
+            dados = data;
+            pronto = true;
+
+            prepararVendedores();
+
+            el("afStatus").textContent =
+                "Financeiro atualizado às " +
+                new Date().toLocaleTimeString(
+                    "pt-BR",
+                    { timeZone: "America/Sao_Paulo" }
+                );
+
+        } catch (error) {
+
+            if (
+                sessao !== generacion ||
+                seq !== sequencia
+            ) return;
+
+            dados = [];
+            pronto = false;
+
+            el("afStatus").textContent =
+                "Erro ao consultar financeiro: " +
+                (error.message || "Tente novamente.");
+
+        } finally {
+
+            if (
+                sessao === generacion &&
+                seq === sequencia
+            ) {
+                carregando = false;
+                renderNovoFinanceiro();
+            }
+
+        }
+
+    }
+
+    // RESULTADO GERAL
+
+    function renderResultadoGeral() {
+
+        if (!autorizado || !pronto) return;
+
+        const conf = dados.filter(r =>
+            modeloNovo(r) &&
+            estado(r) === "confirmada" &&
+            finPeriodo(r.confirmada_en)
+        );
+
+        const bruto =
+            somar(conf, "ganancia_magia_total");
+
+        escrever("afBrutoGeral", bruto);
+
+        el("afDespesas").textContent = "—";
+        el("afLiquido").textContent = "—";
+
+        if (!despesasReady) return;
+
+        const totalDespesas = despesas.filter(d =>
+            finPeriodo(d.fecha + "T12:00:00Z")
+        ).reduce(
+            (n, d) => n + centavos(d.valor), 0
+        );
+
+        escrever("afDespesas", totalDespesas);
+        escrever("afLiquido", bruto - totalDespesas);
+
+        el("afLiquido").style.color =
+            bruto >= totalDespesas
+                ? "#21884b"
+                : "#b43b3b";
+
+    }
+
+    // PAGAMENTOS
+
+    function renderPagamentos(conf) {
+
+        const sinais = somar(
+            conf.filter(vendaPropria), "senia"
+        );
+
+        const recebidos = somar(
+            conf.filter(r => r.saldo_cobrado === true),
+            "saldo"
+        );
+
+        const pendentes = somar(
+            conf.filter(r => r.saldo_cobrado !== true),
+            "saldo"
+        );
+
+        const pagos = somar(
+            conf.filter(r => r.proveedor_pagado === true),
+            "costo_proveedor_total"
+        );
+
+        const aPagar = somar(
+            conf.filter(r => r.proveedor_pagado !== true),
+            "costo_proveedor_total"
+        );
+
+        escrever("afSinais", sinais);
+        escrever("afSaldosRecebidos", recebidos);
+        escrever("afSaldosPendentes", pendentes);
+        escrever("afFornecedoresPagos", pagos);
+        escrever("afFornecedoresPendentes", aPagar);
+
+        escrever(
+            "afCaixa",
+            sinais + recebidos - pagos
+        );
+
+    }
+
+    // DISTRIBUIÇÃO DAS VENDAS
+
+    function renderDistribuicao(
+        vendas, custos, comissoes, lucro
+    ) {
+
+        const itens = [
+            ["afBarraFornecedor", "Fornecedores", custos],
+            ["afBarraVendedor", "Vendedores", comissoes],
+            ["afBarraMagia", "Magia da Ilha", lucro]
+        ];
+
+        for (const [id, nome, valor] of itens) {
+
+            el(id).style.width = vendas > 0
+                ? Math.max(0, valor / vendas * 100) + "%"
+                : "0%";
+
+            agregarLinea(
+                el("afDistribuicao"),
+                nome,
+                formatar(valor)
+            );
+
+        }
+
+    }
+
+    // RENTABILIDADE POR PASSEIO
+
+    function renderGrupos(conf) {
+
+        const mapa = new Map();
+
+        for (const r of conf) {
+
+            const id = String(r.paseo_id);
+
+            if (!mapa.has(id)) {
+                mapa.set(id, []);
+            }
+
+            mapa.get(id).push(r);
+
+        }
+
+        for (const lista of mapa.values()) {
+
+            const card = crearElemento(
+                "div", null, "valores"
+            );
+
+            card.append(
+                crearElemento("h3", nomePasseio(lista[0]))
+            );
+
+            const campos = [
+                ["Vendas", "precio_total"],
+                ["Fornecedores", "costo_proveedor_total"],
+                ["Vendedores", "comision_vendedor_total"],
+                ["Lucro Magia", "ganancia_magia_total"]
+            ];
+
+            for (const [nome, campo] of campos) {
+
+                agregarLinea(
+                    card,
+                    nome,
+                    formatar(somar(lista, campo))
+                );
+
+            }
+
+            agregarLinea(
+                card,
+                "Reservas confirmadas",
+                lista.length
+            );
+
+            el("afGrupos").append(card);
+
+        }
+
+        if (!conf.length) {
+            el("afGrupos").textContent =
+                "Nenhuma venda confirmada no novo modelo.";
+        }
+
+    }
+
+    // HISTÓRICO
+
+    const estados = {
+        confirmada: "Confirmada",
+        pendiente: "Pendente",
+        cancelada: "Cancelada",
+        vencida: "Vencida"
+    };
+
+    function renderHistorico(lista) {
+
+        const ordenadas = [...lista].sort(
+            (a, b) =>
+                new Date(b.creada_en) -
+                new Date(a.creada_en)
+        );
+
+        for (const r of ordenadas) {
+
+            const tr = crearElemento("tr");
+
+            const ativa =
+                estado(r) === "confirmada" ||
+                estado(r) === "pendiente";
+
+            const valores = [
+                r.nombre_cliente,
+                nomePasseio(r),
+                origem(r),
+                moneda(r.precio_total),
+                ativa ? moneda(r.costo_proveedor_total) : "—",
+                ativa ? moneda(r.comision_vendedor_total) : "—",
+                ativa ? moneda(r.ganancia_magia_total) : "—",
+                estados[estado(r)] || estado(r)
+            ];
+
+            for (const valor of valores) {
+                tr.append(crearElemento("td", valor));
+            }
+
+            el("afHistorico").append(tr);
+
+        }
+
+        if (!lista.length) {
+
+            const tr = crearElemento("tr");
+
+            const td = crearElemento(
+                "td",
+                "Nenhuma reserva no novo modelo."
+            );
+
+            td.colSpan = 8;
+
+            tr.append(td);
+
+            el("afHistorico").append(tr);
+
+        }
+
+    }
+
+    // MODELO FINANCEIRO ANTERIOR
+
+    function renderLegado(lista) {
+
+        const conf = lista.filter(
+            r => estado(r) === "confirmada"
+        );
+
+        const pend = lista.filter(
+            r => estado(r) === "pendiente"
+        );
+
+        const destino = el("afLegado");
+
+        agregarLinea(
+            destino, "Reservas confirmadas", conf.length
+        );
+
+        agregarLinea(
+            destino,
+            "Vendas confirmadas",
+            formatar(somar(conf, "precio_total"))
+        );
+
+        agregarLinea(
+            destino,
+            "Sinais históricos",
+            formatar(somar(conf, "senia"))
+        );
+
+        agregarLinea(
+            destino,
+            "Saldos históricos",
+            formatar(somar(conf, "saldo"))
+        );
+
+        agregarLinea(
+            destino,
+            "Reservas pendentes ativas",
+            pend.length
+        );
+
+    }
+
+    // RENDERIZAR PAINEL
+
+    function renderNovoFinanceiro() {
+
+        for (const item of novo.querySelectorAll(
+            ".indicador strong"
+        )) {
+            item.textContent = "—";
+        }
+
+        for (const id of [
+            "afDistribuicao",
+            "afGrupos",
+            "afHistorico",
+            "afLegado"
+        ]) {
+            el(id).replaceChildren();
+        }
+
+        for (const id of [
+            "afBarraFornecedor",
+            "afBarraVendedor",
+            "afBarraMagia"
+        ]) {
+            el(id).style.width = "0%";
+        }
+
+        el("afExportar").disabled = true;
+
+        if (!autorizado || !pronto) return;
+
+        const lista = filtradas();
+
+        const novas = lista.filter(modeloNovo);
+
+        const conf = novas.filter(
+            r => estado(r) === "confirmada"
+        );
+
+        const pend = novas.filter(
+            r => estado(r) === "pendiente"
+        );
+
+        const vendas = somar(conf, "precio_total");
+        const custos = somar(conf, "costo_proveedor_total");
+        const comissoes = somar(conf, "comision_vendedor_total");
+        const lucro = somar(conf, "ganancia_magia_total");
+
+        escrever("afVendas", vendas);
+        escrever("afCustos", custos);
+        escrever("afComissoes", comissoes);
+        escrever("afLucro", lucro);
+
+        escrever(
+            "afDiretas",
+            somar(
+                conf.filter(vendaPropria),
+                "ganancia_magia_total"
+            )
+        );
+
+        escrever(
+            "afTerceiros",
+            somar(
+                conf.filter(r => !vendaPropria(r)),
+                "ganancia_magia_total"
+            )
+        );
+
+        escrever(
+            "afProjetado",
+            somar(pend, "ganancia_magia_total")
+        );
+
+        el("afReservas").textContent = conf.length;
+
+        el("afPassageiros").textContent =
+            conf.reduce(
+                (n, r) => n + Number(r.pasajeros || 0), 0
+            );
+
+        el("afLucro").style.color = "#21884b";
+
+        renderDistribuicao(
+            vendas, custos, comissoes, lucro
+        );
+
+        renderPagamentos(conf);
+        renderResultadoGeral();
+        renderGrupos(conf);
+        renderHistorico(novas);
+
+        renderLegado(
+            lista.filter(r => !modeloNovo(r))
+        );
+
+        el("afExportar").disabled = !novas.length;
+
+    }
+
+    // EXPORTAÇÃO CSV
+
+    function campoCSV(valor) {
+
+        let texto = String(valor ?? "");
+
+        if (/^[\s]*[=+\-@]/.test(texto)) {
+            texto = "'" + texto;
+        }
+
+        return '"' +
+            texto.replace(/"/g, '""') +
+            '"';
+
+    }
+
+    function numeroCSV(valor) {
+
+        return Number(valor || 0)
+            .toFixed(2)
+            .replace(".", ",");
+
+    }
+
+    function exportar() {
+
+        if (!autorizado || !pronto) return;
+
+        const lista = filtradas().filter(modeloNovo);
+
+        if (!lista.length) return;
+
+        const linhas = [[
+            "Código",
+            "Cliente",
+            "Passeio",
+            "Data do passeio",
+            "Data da confirmação",
+            "Origem",
+            "Passageiros",
+            "Venda",
+            "Fornecedor",
+            "Comissão vendedor",
+            "Lucro Magia",
+            "Sinal",
+            "Saldo",
+            "Saldo recebido",
+            "Fornecedor pago",
+            "Situação"
+        ]];
+
+        for (const r of lista) {
+
+            linhas.push([
+                r.id,
+                r.nombre_cliente,
+                nomePasseio(r),
+                r.fecha,
+                finDia(r.confirmada_en),
+                origem(r),
+                r.pasajeros,
+                numeroCSV(r.precio_total),
+                numeroCSV(r.costo_proveedor_total),
+                numeroCSV(r.comision_vendedor_total),
+                numeroCSV(r.ganancia_magia_total),
+                numeroCSV(r.senia),
+                numeroCSV(r.saldo),
+                r.saldo_cobrado ? "Sim" : "Não",
+                r.proveedor_pagado ? "Sim" : "Não",
+                estados[estado(r)] || estado(r)
+            ]);
+
+        }
+
+        const csv = "\uFEFF" +
+            linhas.map(
+                l => l.map(campoCSV).join(";")
+            ).join("\r\n");
+
+        const blob = new Blob(
+            [csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = crearElemento("a");
+
+        link.href = url;
+        link.download =
+            "financeiro-magia-" + mHoy() + ".csv";
+
+        document.body.append(link);
+        link.click();
+        link.remove();
+
+        setTimeout(
+            () => URL.revokeObjectURL(url), 1000
+        );
+
+    }
+
+    // INTEGRAÇÃO COM O PAINEL
+
+    const renderAnterior = renderFinanceiro;
+
+    renderFinanceiro = function () {
+
+        renderAnterior();
+        renderNovoFinanceiro();
+
+    };
+
+    const renderDespesasAnterior = renderDespesas;
+
+    renderDespesas = function () {
+
+        renderDespesasAnterior();
+        renderResultadoGeral();
+
+    };
+
+    el("finPeriodo").addEventListener(
+        "change", renderNovoFinanceiro
+    );
+
+    el("finPaseo").addEventListener(
+        "change", renderNovoFinanceiro
+    );
+
+    el("afVendedor").onchange =
+        renderNovoFinanceiro;
+
+    el("afExportar").onclick = exportar;
+
+    el("tabFinanceiro").addEventListener(
+        "click", carregarNovoFinanceiro
+    );
+
+    el("finAtualizar").addEventListener(
+        "click", carregarNovoFinanceiro
+    );
+
+    // ATUALIZAÇÃO AUTOMÁTICA
+
+    setInterval(() => {
+
+        if (
+            autorizado &&
+            !area.hidden &&
+            !ocupado &&
+            !carregando
+        ) {
+            carregarNovoFinanceiro();
+        }
+
+    }, 30000);
+
+    // LIMPAR AO ENCERRAR SESSÃO
+
+    const ocultarAnterior = ocultarPanel;
+
+    ocultarPanel = function () {
+
+        sequencia++;
+        pronto = false;
+        carregando = false;
+        dados = [];
+
+        el("afVendedor").replaceChildren(
+            new Option("Todas as origens", ""),
+            new Option("Vendas próprias", "direta"),
+            new Option("Todos os vendedores", "vendedores")
+        );
+
+        el("afStatus").textContent = "";
+
+        ocultarAnterior();
+        renderNovoFinanceiro();
+
+    };
+
+    if (autorizado && !area.hidden) {
+        carregarNovoFinanceiro();
+    }
+
+})();
+
+</script>
 </body>
 </html>
-
