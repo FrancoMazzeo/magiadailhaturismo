@@ -6111,7 +6111,7 @@ renderVendedores();
 
 </script>
 <style>
-.af-grid {
+#novoFinanceiro .af-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
@@ -6144,7 +6144,7 @@ renderVendedores();
 }
 
 @media (max-width: 700px) {
-    .af-grid {
+    #novoFinanceiro .af-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -6304,6 +6304,7 @@ renderVendedores();
                         <th>Comissão vendedor</th>
                         <th>Lucro Magia</th>
                         <th>Situação</th>
+                        <th>Cobranças e pagamentos</th>
                     </tr>
                 </thead>
 
@@ -6753,6 +6754,34 @@ renderVendedores();
         vencida: "Vencida"
     };
 
+    let pagamentoBusy = false;
+
+    async function registrarPagamento(r, tipo, valor) {
+        if (!autorizado || !pronto || pagamentoBusy || carregando || ocupado || cargando) return;
+        if (estado(r) !== "confirmada" || !modeloNovo(r)) return;
+        if (!window.confirm((tipo === "saldo" ? "Confirma o recebimento de " : "Confirma o pagamento ao fornecedor de ") + moneda(valor) + "? Este registro não realiza transferência e não pode ser desfeito pelo painel.")) return;
+        const sessao = generacion;
+        pagamentoBusy = true;
+        ocupado = true;
+        renderNovoFinanceiro();
+        try {
+            const {data, error} = await db.rpc("admin_registrar_pagamento", {p_reserva_id: r.id, p_tipo: tipo});
+            if (!autorizado || sessao !== generacion) return;
+            if (error) throw error;
+            if (!data || data.id !== r.id || data[tipo === "saldo" ? "saldo_cobrado" : "proveedor_pagado"] !== true) throw new Error("Resposta não confirmada");
+            await carregarNovoFinanceiro();
+        } catch (error) {
+            if (autorizado && sessao === generacion) {
+                alert("Confira o histórico antes de repetir: " + (error.message || "Falha na operação"));
+                await carregarNovoFinanceiro();
+            }
+        } finally {
+            pagamentoBusy = false;
+            ocupado = false;
+            if (autorizado && sessao === generacion) renderNovoFinanceiro();
+        }
+    }
+
     function renderHistorico(lista) {
 
         const ordenadas = [...lista].sort(
@@ -6784,6 +6813,22 @@ renderVendedores();
                 tr.append(crearElemento("td", valor));
             }
 
+            const pagamentosTd = crearElemento("td");
+            if (estado(r) === "confirmada" && modeloNovo(r)) {
+                for (const [tipo, campo, dataCampo, valor, titulo] of [
+                    ["saldo", "saldo_cobrado", "saldo_cobrado_en", r.saldo, "Saldo recebido"],
+                    ["proveedor", "proveedor_pagado", "proveedor_pagado_en", r.costo_proveedor_total, "Fornecedor pago"]
+                ]) {
+                    const feito = r[campo] === true;
+                    const b = crearElemento("button", feito ? "✓ " + titulo : (tipo === "saldo" ? "Registrar recebimento" : "Registrar pagamento") + " — " + moneda(valor), "confirmar");
+                    b.type = "button";
+                    b.disabled = feito || pagamentoBusy || carregando || valor == null;
+                    b.onclick = () => registrarPagamento(r, tipo, valor);
+                    pagamentosTd.append(b);
+                    if (feito && r[dataCampo]) pagamentosTd.append(crearElemento("p", fechaHora(r[dataCampo]), "fin-note"));
+                }
+            } else pagamentosTd.textContent = "—";
+            tr.append(pagamentosTd);
             el("afHistorico").append(tr);
 
         }
@@ -6797,7 +6842,7 @@ renderVendedores();
                 "Nenhuma reserva no novo modelo."
             );
 
-            td.colSpan = 8;
+            td.colSpan = 9;
 
             tr.append(td);
 
