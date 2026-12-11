@@ -776,6 +776,27 @@ function mostrarReservas() {
         tarjeta.appendChild(
             crearElemento("h3", r.nombre_cliente)
         );
+        const origemReserva = r.vendedor_id
+    ? "Vendido por: " +
+      (r.vendedores?.nombre || "Vendedor não identificado")
+    : r.origen === "administrador"
+        ? "Origem: Administrador"
+        : "Origem: Venda direta";
+
+const infoOrigem = crearElemento(
+    "div",
+    origemReserva
+);
+
+infoOrigem.style.cssText =
+    "background:#edf3f4;" +
+    "padding:10px 14px;" +
+    "border-radius:8px;" +
+    "margin-bottom:12px;" +
+    "font-weight:bold;" +
+    "color:#075c68;";
+
+tarjeta.appendChild(infoOrigem);
 
         tarjeta.appendChild(
             crearElemento(
@@ -2095,43 +2116,17 @@ function renderDespesas() {
             fechaBR(despesa.fecha)
         );
 
-        if (despesa.descripcion) {
+       if (despesa.descripcion) {
 
-            tarjeta.appendChild(
-const origemReserva = r.vendedor_id
-    ? "Vendedor"
-    : r.origen === "administrador"
-        ? "Administrador"
-        : "Venda direta";
-
-const nomeVendedor = r.vendedores?.nombre
-    || "Vendedor não identificado";
-
-const infoOrigem = crearElemento(
-    "div",
-    r.vendedor_id
-        ? "Vendido por: " + nomeVendedor
-        : "Origem: " + origemReserva
-);
-
-infoOrigem.style.cssText =
-    "background:#edf3f4;" +
-    "padding:10px 14px;" +
-    "border-radius:8px;" +
-    "margin-bottom:12px;" +
-    "font-weight:bold;" +
-    "color:#075c68;";
-
-tarjeta.appendChild(infoOrigem);
-                crearElemento(
-                    "p",
-                    despesa.descripcion
-                )
-            );
-        }
-
+    tarjeta.appendChild(
+        crearElemento(
+            "p",
+            despesa.descripcion
+        )
+    );
+}
+    
         const editar = crearElemento(
-
             "button",
 
             "Editar despesa",
