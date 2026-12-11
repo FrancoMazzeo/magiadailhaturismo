@@ -408,6 +408,40 @@ footer {
 .historico-comissao{font-size:12px;color:#fff1d4;margin:0 0 10px;font-weight:600}
 .meta-chart{display:block;width:100%;height:auto;overflow:visible}.meta-chart text{font-family:Inter,Arial,sans-serif}.meta-box{position:relative;overflow:hidden;background:#edf6f5;border-radius:12px;padding:14px;margin-top:14px;color:#075c68}.meta-box.atingida{background:#fbf1d9;color:#805700}.meta-box strong{display:block;font-size:22px;margin:5px 0}.meta-progress{height:7px;background:#dce7e7;border-radius:8px;overflow:hidden;margin:8px 0}.meta-progress div{height:100%;background:#168f91}.atingida .meta-progress div{background:#c59a3e}.meta-confete{position:absolute;top:-12px;width:7px;height:12px;pointer-events:none;animation:meta-festa 2.8s ease-in forwards}@keyframes meta-festa{to{transform:translate(var(--drift),190px) rotate(650deg);opacity:0}}@media(prefers-reduced-motion:reduce){.meta-confete{display:none}}
 </style>
+
+<style id="magia-foto">
+/* Identidade visual compartilhada com a página de vendas. */
+body {min-height:100vh;background:#075c68;isolation:isolate;}
+body::before {content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,42,48,.18),rgba(0,42,48,.48)),url('./portada.webp?v=6') center top/cover no-repeat;}
+header {background:rgba(4,54,63,.65);color:white;border-bottom:1px solid #ffffff45;}
+header h1 {font-family:Georgia,serif;font-weight:400;letter-spacing:.04em;}
+header .brand-mark {display:none;}
+#panel>section:first-child {background:rgba(4,62,71,.86);border:1px solid #ffffff55;}
+#panel section,.home-kpi {background:rgba(255,255,255,.94);}
+#areaInicio>.home-heading {color:white;text-shadow:0 1px 5px #003b49;}
+#areaInicio>.home-heading small {color:white;}
+#panel>.tabs {background:rgba(4,62,71,.94);border:1px solid #ffffff60;}
+#panel>.tabs button[aria-pressed=false] {color:white;}
+#panel>.tabs button[aria-pressed=true] {background:#ffffff25;color:white;outline:1px solid #ffffff80;}
+#panel .home-cta {background:rgba(4,62,71,.9);border:1px solid #ffffff90;}
+body:has(#panel[hidden]) {--scene-width:min(100vw, 560px);background:linear-gradient(135deg,#063e49,#087b87);}
+body:has(#panel[hidden])::before {position:absolute;top:0;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:var(--scene-width);aspect-ratio:854/1280;background:linear-gradient(180deg,transparent 25%,rgba(0,42,48,.22) 33%,transparent 64%,rgba(0,43,49,.45)),url('./portada.webp?v=6') center top/100% auto no-repeat;}
+body:has(#panel[hidden]) header {position:absolute;top:calc(var(--scene-width)*.51);left:0;width:100%;padding:0;display:flex;justify-content:center;text-align:center;background:transparent;border:0;text-shadow:0 2px 10px #003b49;}
+body:has(#panel[hidden]) header>div:not(.brand-mark) {display:flex;flex-direction:column-reverse;align-items:center;}
+body:has(#panel[hidden]) header h1 {font:normal clamp(28px,7vw,45px) Georgia,serif;letter-spacing:1px;text-transform:none;}
+body:has(#panel[hidden]) header p {color:white;letter-spacing:2px;margin:0 0 5px;}
+body:has(#panel[hidden]) .brand-area {display:none;}
+body:has(#panel[hidden]) main {position:relative;width:var(--scene-width);padding:calc(var(--scene-width)*.99) 16px 24px;}
+#login,#acessoPendente {margin:0 auto;max-width:420px;padding:20px;background:rgba(4,62,71,.85);border:1px solid #ffffff65;color:white;box-shadow:none;}
+#login h2,#acessoPendente h2 {font:normal 24px Georgia,serif;text-align:center;}
+#login label {font-weight:400;font-size:13px;}
+#login input {background:#ffffffed;}
+#login .nota,#login .status,#acessoPendente .status {color:white;}
+#login a {color:#fff1d4;}
+#login button,#acessoPendente button {background:#ffffff12;color:white;border:1px solid #ffffffa0;font-weight:400;}
+#login button:hover,#acessoPendente button:hover {background:#ffffff30;}
+@media(max-width:849px){#panel>.tabs{border-radius:0;}}
+</style>
 </head>
 
 <body>
