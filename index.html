@@ -152,19 +152,48 @@ footer {
 [hidden] {
     display: none !important;
 }
+
+body {background:#075c68;color:white;font-family:Arial,sans-serif;}
+.scene {position:relative;width:100%;max-width:854px;margin:auto;min-height:100svh;display:flex;flex-direction:column;align-items:center;isolation:isolate;}
+.scene::before {content:"";position:absolute;top:0;left:0;right:0;aspect-ratio:854/1280;background:linear-gradient(180deg,transparent 25%,rgba(0,42,48,.16) 33%,transparent 64%,rgba(0,43,49,.45)),url('portada.webp') center top/100% auto no-repeat;z-index:-1;}
+header {background:none;padding:0;text-align:center;position:absolute;top:0;left:0;width:100%;padding-top:51%;text-shadow:0 2px 12px #003b49;}
+header h1 {font:normal clamp(30px,7vw,57px) Georgia,serif;margin:5px 0;letter-spacing:1px;}
+header .eyebrow {font-size:12px;letter-spacing:7px;margin:0;}
+.scene main {width:100%;max-width:580px;margin:0 auto;padding:99% 20px 20px;}
+#escolha {background:transparent;box-shadow:none;padding:0;margin:0 auto;max-width:390px;}
+#listaPasseios {display:grid;gap:10px;}
+#listaPasseios button {margin:0;background:rgba(0,53,62,.22);border:1px solid rgba(255,255,255,.78);border-radius:5px;font-weight:400;letter-spacing:.3px;min-height:44px;padding:10px 16px;backdrop-filter:blur(3px);text-shadow:0 1px 5px #00424a;transition:background .2s;}
+#listaPasseios button:hover,#listaPasseios button:focus-visible {background:rgba(255,255,255,.22);}
+#formReserva {background:rgba(4,62,71,.93);border:1px solid #ffffff55;color:white;box-shadow:none;}
+#formReserva h2 {font:normal 26px Georgia,serif;margin:12px 0;}
+#formReserva input,#formReserva select {background:#f8f7f3;color:#18343d;}
+#formReserva .resumen,#disponibles,#confirmacion {background:#f8f7f3;color:#18343d;}
+#formReserva a:not(.whatsapp-btn) {color:#e7d6b8;}
+#reservar {background:#e7d6b8;color:#075c68;}
+#reservar:disabled {background:#a0a9ad;color:#33454b;}
+#voltar {background:transparent;border:1px solid #ffffff80;margin:0;width:auto;font-size:13px;font-weight:400;padding:8px 14px;}
+footer {margin-top:auto;color:white;font-size:10px;letter-spacing:2px;padding:12px 10px 20px;}
+body {background:linear-gradient(135deg,#063e49,#087b87);}
+@media(min-width:650px){.scene{max-width:min(854px,66.71875svh);}.scene main{padding-left:16px;padding-right:16px;}header h1{font-size:clamp(30px,5vh,57px);}}
+@media(max-width:380px){.scene main{padding-left:12px;padding-right:12px;}#listaPasseios{gap:7px;}#listaPasseios button{padding:8px 10px;}}
 </style>
 </head>
 
 <body>
+<div class="scene">
 
 <header>
-    <h1>Magia da Ilha Turismo</h1>
-    <p>Passeios de barco em Florianópolis</p>
+    <p class="eyebrow">TURISMO</p>
+    <h1>Magia da Ilha</h1>
 </header>
 
 <main>
 
-<section>
+<section id="escolha" aria-label="Escolha seu passeio">
+    <div id="listaPasseios"><p role="status">Carregando passeios...</p></div>
+</section>
+<section id="formReserva" hidden>
+    <button id="voltar" type="button">‹ Voltar aos passeios</button>
     <h2>Reserve seu passeio</h2>
 
     <label for="paseo">Escolha seu passeio</label>
@@ -296,6 +325,7 @@ footer {
 <footer>
     Magia da Ilha Turismo — Florianópolis, SC
 </footer>
+</div>
 
 <script>
 
@@ -366,6 +396,7 @@ async function cargarPaseos() {
         .order("hora_inicio");
 
     if (error) {
+        el("listaPasseios").textContent = "Não foi possível carregar os passeios. Atualize a página.";
         el("disponibles").textContent =
             "Erro ao conectar com o sistema.";
         return;
@@ -384,6 +415,7 @@ async function cargarPaseos() {
         el("paseo").appendChild(opcion);
     }
 
+    renderMenu();
     actualizar();
 }
 
@@ -520,8 +552,10 @@ function bloquearCampos(bloquear) {
 }
 
 function mostrarReserva(r, nombre, whatsapp) {
+    abrirFormulario();
 
     reservaActiva = true;
+    el("voltar").disabled = true;
     bloquearCampos(true);
 
     el("confirmacion").hidden = false;
@@ -585,6 +619,7 @@ function mostrarReserva(r, nombre, whatsapp) {
 
             clearInterval(intervalo);
             reservaActiva = false;
+            el("voltar").disabled = false;
             bloquearCampos(false);
 
             el("confirmacion").hidden = true;
@@ -739,6 +774,36 @@ el("paseo").addEventListener("change", actualizar);
 el("fecha").addEventListener("change", actualizar);
 el("pasajeros").addEventListener("input", actualizar);
 el("reservar").addEventListener("click", reservar);
+
+
+function abrirFormulario() {
+    el("escolha").hidden = true;
+    el("formReserva").hidden = false;
+}
+function renderMenu() {
+    const lista = el("listaPasseios");
+    lista.replaceChildren();
+    if (!paseos.length) lista.textContent = "Nenhum passeio disponível no momento.";
+    for (const p of paseos) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = p.nombre;
+        b.addEventListener("click", () => {
+            if (reservaActiva || procesando) return;
+            el("paseo").value = String(p.id);
+            abrirFormulario();
+            actualizar();
+            el("formReserva").scrollIntoView({behavior:"smooth",block:"nearest"});
+        });
+        lista.appendChild(b);
+    }
+}
+el("voltar").addEventListener("click", () => {
+    if (reservaActiva || procesando) return;
+    el("formReserva").hidden = true;
+    el("escolha").hidden = false;
+    window.scrollTo({top:0,behavior:"smooth"});
+});
 
 cargarPaseos();
 
