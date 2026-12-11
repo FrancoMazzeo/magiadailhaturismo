@@ -940,7 +940,8 @@ async function cargarPanel() {
                     "id,paseo_id,fecha,nombre_cliente," +
                     "whatsapp,pasajeros,precio_total," +
                     "senia,saldo,estado,creada_en," +
-                    "vence_en,confirmada_en"
+                    "vence_en,confirmada_en,vendedor_id,origen," +
+"vendedores(nombre)"
                 )
                 .order("creada_en", { ascending: false })
                 .order("id")
@@ -2097,7 +2098,31 @@ function renderDespesas() {
         if (despesa.descripcion) {
 
             tarjeta.appendChild(
+const origemReserva = r.vendedor_id
+    ? "Vendedor"
+    : r.origen === "administrador"
+        ? "Administrador"
+        : "Venda direta";
 
+const nomeVendedor = r.vendedores?.nombre
+    || "Vendedor não identificado";
+
+const infoOrigem = crearElemento(
+    "div",
+    r.vendedor_id
+        ? "Vendido por: " + nomeVendedor
+        : "Origem: " + origemReserva
+);
+
+infoOrigem.style.cssText =
+    "background:#edf3f4;" +
+    "padding:10px 14px;" +
+    "border-radius:8px;" +
+    "margin-bottom:12px;" +
+    "font-weight:bold;" +
+    "color:#075c68;";
+
+tarjeta.appendChild(infoOrigem);
                 crearElemento(
                     "p",
                     despesa.descripcion
