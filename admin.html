@@ -5360,7 +5360,755 @@ renderVendedores();
 })();
 
 </script>
+<style>
 
+.servico-card {
+    border: 1px solid #d6e0e2;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 18px 0;
+}
+
+.servico-card h3 {
+    color: #075c68;
+    margin-top: 0;
+}
+
+.servico-card textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccd5d8;
+    border-radius: 8px;
+    font: inherit;
+    min-height: 90px;
+    resize: vertical;
+}
+
+.servico-lucros {
+    background: #edf3f4;
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.servico-lucros strong {
+    color: #21884b;
+}
+
+.servico-status {
+    font-size: 13px;
+    color: #60767c;
+    line-height: 1.5;
+}
+
+</style>
+
+<script>
+
+(function () {
+
+    // PASSEIOS E SERVIÇOS
+
+    let servicosSeq = 0;
+    let servicosLoading = false;
+    let servicosSaving = false;
+
+    const tab = document.createElement("button");
+
+    tab.id = "tabServicos";
+    tab.textContent = "Passeios e serviços";
+    tab.setAttribute("aria-pressed", "false");
+
+    document.querySelector(".tabs").appendChild(tab);
+
+    const painel = document.createElement("section");
+
+    painel.id = "painelServicos";
+    painel.hidden = true;
+
+    painel.innerHTML = `
+
+        <h2>Passeios e serviços</h2>
+
+        <p class="servico-status">
+            Gerencie os dados operacionais e financeiros
+            de cada passeio.
+        </p>
+
+        <p class="servico-status">
+            Os valores financeiros são definidos
+            por passageiro.
+        </p>
+
+        <button id="servicosAtualizar">
+            Atualizar informações
+        </button>
+
+        <p id="servicosStatus" role="status"></p>
+
+        <div id="servicosLista"></div>
+
+    `;
+
+    el("areaReservas").before(painel);
+
+
+    // ABRIR E FECHAR PAINEL
+
+    function fecharServicos() {
+
+        painel.hidden = true;
+
+        tab.setAttribute("aria-pressed", "false");
+
+    }
+
+    const abrirAbaAnterior = abrirAba;
+
+    abrirAba = function(fin) {
+
+        fecharServicos();
+
+        abrirAbaAnterior(fin);
+
+    };
+
+    for (const id of [
+        "tabCalendario",
+        "tabVendedores"
+    ]) {
+
+        const botao = el(id);
+
+        if (!botao) continue;
+
+        botao.addEventListener(
+            "click",
+            fecharServicos,
+            true
+        );
+
+    }
+
+    tab.onclick = () => {
+
+        if (!autorizado) return;
+
+        abrirAba(false);
+
+        el("areaReservas").hidden = true;
+        el("financeiro").hidden = true;
+
+        if (el("calendario")) {
+
+            el("calendario").hidden = true;
+
+        }
+
+        if (el("painelVendedores")) {
+
+            el("painelVendedores").hidden = true;
+
+        }
+
+        for (const b of document.querySelectorAll(
+            ".tabs button"
+        )) {
+
+            b.setAttribute("aria-pressed", "false");
+
+        }
+
+        tab.setAttribute("aria-pressed", "true");
+
+        painel.hidden = false;
+
+        carregarServicos();
+
+    };
+
+
+    // CONSULTAR CONFIGURAÇÕES PRIVADAS
+
+    async function carregarServicos() {
+
+        if (
+            !autorizado ||
+            servicosLoading ||
+            servicosSaving
+        ) return;
+
+        const sessao = generacion;
+        const seq = ++servicosSeq;
+
+        servicosLoading = true;
+
+        el("servicosAtualizar").disabled = true;
+
+        el("servicosStatus").textContent =
+            "Carregando passeios...";
+
+        el("servicosLista").replaceChildren();
+
+        try {
+
+            const { data, error } = await db.rpc(
+                "admin_financeiro_paseos"
+            );
+
+            if (
+                !autorizado ||
+                sessao !== generacion ||
+                seq !== servicosSeq
+            ) return;
+
+            if (error) throw error;
+
+            if (!Array.isArray(data)) {
+
+                throw new Error("Resposta inválida");
+
+            }
+
+            for (const passeio of data) {
+
+                el("servicosLista").appendChild(
+                    criarServico(passeio)
+                );
+
+            }
+
+            el("servicosStatus").textContent =
+                data.length + " passeio(s) cadastrado(s).";
+
+        } catch (error) {
+
+            if (
+                sessao === generacion &&
+                seq === servicosSeq
+            ) {
+
+                el("servicosStatus").textContent =
+                    "Erro: " + error.message;
+
+            }
+
+        } finally {
+
+            if (
+                sessao === generacion &&
+                seq === servicosSeq
+            ) {
+
+                servicosLoading = false;
+
+                el("servicosAtualizar").disabled = false;
+
+            }
+
+        }
+
+    }
+
+
+    // CRIAR EDITOR DE CADA PASSEIO
+
+    function criarServico(p) {
+
+        const card = document.createElement("article");
+
+        card.className = "servico-card";
+
+        const titulo = document.createElement("h3");
+
+        titulo.textContent = p.nombre;
+
+        card.appendChild(titulo);
+
+        const form = document.createElement("form");
+
+        card.appendChild(form);
+
+        const campos = {};
+
+        function campo(
+            chave,
+            titulo,
+            tipo,
+            valor,
+            minimo,
+            passo
+        ) {
+
+            const label = document.createElement("label");
+
+            label.textContent = titulo;
+
+            const input = document.createElement(
+                tipo === "textarea"
+                    ? "textarea"
+                    : "input"
+            );
+
+            if (tipo !== "textarea") {
+
+                input.type = tipo;
+
+            }
+
+            input.value = valor ?? "";
+
+            if (tipo !== "textarea") {
+
+                input.required = true;
+
+            }
+
+            if (minimo !== undefined) {
+
+                input.min = minimo;
+
+            }
+
+            if (passo !== undefined) {
+
+                input.step = passo;
+
+            }
+
+            label.appendChild(input);
+
+            form.appendChild(label);
+
+            campos[chave] = input;
+
+            return input;
+
+        }
+
+        campo(
+            "nombre",
+            "Nome do passeio",
+            "text",
+            p.nombre
+        ).maxLength = 120;
+
+        campo(
+            "descripcion",
+            "Descrição",
+            "textarea",
+            p.descripcion
+        );
+
+        campo(
+            "hora_inicio",
+            "Horário de saída",
+            "time",
+            p.hora_inicio?.slice(0, 5)
+        );
+
+        campo(
+            "hora_fin",
+            "Horário de retorno",
+            "time",
+            p.hora_fin?.slice(0, 5)
+        );
+
+        campo(
+            "capacidad",
+            "Capacidade de passageiros",
+            "number",
+            p.capacidad,
+            1,
+            1
+        );
+
+        campo(
+            "precio",
+            "Preço por passageiro (R$)",
+            "number",
+            p.precio,
+            0.01,
+            0.01
+        );
+
+        campo(
+            "costo_proveedor",
+            "Custo do fornecedor (R$)",
+            "number",
+            p.costo_proveedor,
+            0,
+            0.01
+        );
+
+        campo(
+            "comision_vendedor",
+            "Comissão do vendedor (R$)",
+            "number",
+            p.comision_vendedor,
+            0,
+            0.01
+        );
+
+        campo(
+            "senia_directa",
+            "Sinal da venda direta (R$)",
+            "number",
+            p.senia_directa,
+            0,
+            0.01
+        );
+
+        const labelAtivo = document.createElement("label");
+
+        labelAtivo.textContent = "Situação do passeio";
+
+        const ativo = document.createElement("select");
+
+        ativo.append(
+            new Option("Ativo", "true"),
+            new Option("Inativo", "false")
+        );
+
+        ativo.value = String(p.activo);
+
+        labelAtivo.appendChild(ativo);
+
+        form.appendChild(labelAtivo);
+
+
+        // RESUMO FINANCEIRO
+
+        const resumo = document.createElement("div");
+
+        resumo.className = "servico-lucros";
+
+        form.appendChild(resumo);
+
+        const status = document.createElement("p");
+
+        status.className = "servico-status";
+
+        status.textContent = p.financeiro_activo
+
+            ? "Novo modelo financeiro ativo."
+
+            : "Novo modelo financeiro ainda desativado.";
+
+        form.appendChild(status);
+
+        const salvar = document.createElement("button");
+
+        salvar.type = "submit";
+        salvar.className = "confirmar";
+        salvar.textContent = "Salvar configuração";
+
+        form.appendChild(salvar);
+
+        const mensagem = document.createElement("p");
+
+        mensagem.setAttribute("role", "status");
+
+        form.appendChild(mensagem);
+
+
+        // CALCULAR VALORES AUTOMATICAMENTE
+
+        function calcular() {
+
+            resumo.replaceChildren();
+
+            const financeiros = [
+                campos.precio,
+                campos.costo_proveedor,
+                campos.comision_vendedor,
+                campos.senia_directa
+            ];
+
+            if (financeiros.some(
+                c => c.value.trim() === "" ||
+                     !c.checkValidity()
+            )) {
+
+                resumo.textContent =
+                    "Preencha os valores financeiros.";
+
+                salvar.disabled = true;
+
+                return false;
+
+            }
+
+            const preco = Math.round(
+                Number(campos.precio.value) * 100
+            );
+
+            const custo = Math.round(
+                Number(campos.costo_proveedor.value) * 100
+            );
+
+            const comissao = Math.round(
+                Number(campos.comision_vendedor.value) * 100
+            );
+
+            const sinal = Math.round(
+                Number(campos.senia_directa.value) * 100
+            );
+
+            if (
+                preco <= 0 ||
+                custo < 0 ||
+                comissao < 0 ||
+                sinal < 0 ||
+                custo + comissao > preco ||
+                sinal > preco
+            ) {
+
+                resumo.textContent =
+                    "Configuração financeira inválida.";
+
+                salvar.disabled = true;
+
+                return false;
+
+            }
+
+            const fmt = v => moneda(v / 100);
+
+            agregarLinea(
+                resumo,
+                "Lucro Magia — venda direta",
+                fmt(preco - custo)
+            );
+
+            agregarLinea(
+                resumo,
+                "Lucro Magia — vendedor",
+                fmt(preco - custo - comissao)
+            );
+
+            agregarLinea(
+                resumo,
+                "Comissão do vendedor",
+                fmt(comissao)
+            );
+
+            agregarLinea(
+                resumo,
+                "Saldo do cliente — venda direta",
+                fmt(preco - sinal)
+            );
+
+            agregarLinea(
+                resumo,
+                "Saldo do cliente — vendedor",
+                fmt(preco - comissao)
+            );
+
+            salvar.disabled =
+                !autorizado ||
+                servicosSaving ||
+                p.financeiro_activo;
+
+            return true;
+
+        }
+
+        form.addEventListener("input", calcular);
+
+        calcular();
+
+
+        // SALVAR CONFIGURAÇÃO
+
+        form.addEventListener("submit", async event => {
+
+            event.preventDefault();
+
+            if (
+                !autorizado ||
+                servicosSaving ||
+                p.financeiro_activo ||
+                !form.reportValidity() ||
+                !calcular()
+            ) return;
+
+            if (!window.confirm(
+
+                "Salvar a configuração deste passeio? " +
+                "Alterações de preço afetam novas reservas."
+
+            )) return;
+
+            const sessao = generacion;
+
+            servicosSaving = true;
+
+            salvar.disabled = true;
+
+            el("servicosAtualizar").disabled = true;
+
+            mensagem.textContent = "Salvando...";
+
+            let sucesso = false;
+
+            try {
+
+                const { data, error } = await db.rpc(
+
+                    "admin_configurar_paseo",
+
+                    {
+
+                        p_id: Number(p.id),
+
+                        p_nombre:
+                            campos.nombre.value.trim(),
+
+                        p_descripcion:
+                            campos.descripcion.value.trim(),
+
+                        p_hora_inicio:
+                            campos.hora_inicio.value,
+
+                        p_hora_fin:
+                            campos.hora_fin.value,
+
+                        p_capacidad:
+                            Number(campos.capacidad.value),
+
+                        p_precio:
+                            Number(campos.precio.value),
+
+                        p_costo_proveedor:
+                            Number(
+                                campos.costo_proveedor.value
+                            ),
+
+                        p_comision_vendedor:
+                            Number(
+                                campos.comision_vendedor.value
+                            ),
+
+                        p_senia_directa:
+                            Number(
+                                campos.senia_directa.value
+                            ),
+
+                        p_activo:
+                            ativo.value === "true"
+
+                    }
+
+                );
+
+                if (
+                    !autorizado ||
+                    sessao !== generacion
+                ) return;
+
+                if (error) throw error;
+
+                if (!data || !data.id) {
+
+                    throw new Error(
+                        "Resposta inesperada"
+                    );
+
+                }
+
+                sucesso = true;
+
+                mensagem.textContent =
+                    "Configuração salva com sucesso!";
+
+            } catch (error) {
+
+                if (sessao === generacion) {
+
+                    mensagem.textContent =
+                        "Erro: " + error.message;
+
+                }
+
+            } finally {
+
+                if (
+                    autorizado &&
+                    sessao === generacion
+                ) {
+
+                    servicosSaving = false;
+
+                    el("servicosAtualizar").disabled = false;
+
+                    calcular();
+
+                    if (sucesso) {
+
+                        await cargarPanel();
+
+                        await carregarServicos();
+
+                        if (
+                            autorizado &&
+                            sessao === generacion
+                        ) {
+
+                            el("servicosStatus").textContent =
+                                "Configuração salva. " +
+                                "Informações atualizadas.";
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+        return card;
+
+    }
+
+
+    // ATUALIZAÇÃO MANUAL
+
+    el("servicosAtualizar").onclick = () => {
+
+        carregarServicos();
+
+    };
+
+
+    // LIMPAR INFORMAÇÕES AO SAIR
+
+    const ocultarPanelAnterior = ocultarPanel;
+
+    ocultarPanel = function() {
+
+        servicosSeq++;
+
+        servicosLoading = false;
+        servicosSaving = false;
+
+        fecharServicos();
+
+        el("servicosLista").replaceChildren();
+
+        el("servicosStatus").textContent = "";
+
+        el("servicosAtualizar").disabled = false;
+
+        ocultarPanelAnterior();
+
+    };
+
+})();
+
+</script>
 </body>
 </html>
 
