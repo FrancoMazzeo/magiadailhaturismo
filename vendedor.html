@@ -404,6 +404,10 @@ footer {
 @media(min-width:850px){#panel{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:start}#panel>section:first-child{grid-column:2;margin:0}#panel>.tabs{grid-column:1;grid-row:1 / span 3;position:sticky;top:20px;display:flex;flex-direction:column;flex-wrap:nowrap;background:white;border:1px solid #e1e9e9;border-radius:16px;padding:12px;gap:8px}#panel>.tabs button{justify-content:flex-start;padding:14px;flex:none}#panel>section:not(:first-child),#areaInicio{grid-column:2}.home-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:849px){body:has(#panel:not([hidden])){padding-bottom:85px}.tabs{position:fixed;bottom:0;left:0;right:0;z-index:100;background:white;border-top:1px solid #dce7e7;margin:0;padding:8px 5px calc(8px + env(safe-area-inset-bottom));flex-wrap:nowrap;gap:2px;box-shadow:0 -4px 20px #18343d0a}.tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:5px;font-size:10px;padding:9px 2px}.brand-area{display:none}header{padding:15px}main{padding:12px}.home-heading h2{font-size:18px}.home-kpi{padding:14px}.home-bars{height:150px}.perfil h2{font-size:20px}}
 </style>
+<style>
+.historico-comissao{font-size:12px;color:#fff1d4;margin:0 0 10px;font-weight:600}
+.meta-chart{display:block;width:100%;height:auto;overflow:visible}.meta-chart text{font-family:Inter,Arial,sans-serif}.meta-box{position:relative;overflow:hidden;background:#edf6f5;border-radius:12px;padding:14px;margin-top:14px;color:#075c68}.meta-box.atingida{background:#fbf1d9;color:#805700}.meta-box strong{display:block;font-size:22px;margin:5px 0}.meta-progress{height:7px;background:#dce7e7;border-radius:8px;overflow:hidden;margin:8px 0}.meta-progress div{height:100%;background:#168f91}.atingida .meta-progress div{background:#c59a3e}.meta-confete{position:absolute;top:-12px;width:7px;height:12px;pointer-events:none;animation:meta-festa 2.8s ease-in forwards}@keyframes meta-festa{to{transform:translate(var(--drift),190px) rotate(650deg);opacity:0}}@media(prefers-reduced-motion:reduce){.meta-confete{display:none}}
+</style>
 </head>
 
 <body>
@@ -495,6 +499,7 @@ footer {
             <div>
 
                 <h2 id="nomeVendedor">Olá!</h2>
+                <p id="comissaoHistorica" class="historico-comissao">Comissões recebidas (total): —</p>
 
                 <span class="estado confirmada">
                     Vendedor ativo
@@ -4291,10 +4296,41 @@ verificarAcesso();
     inicio.onclick=()=>abrirAba("inicio");el("homeAgenda").onclick=()=>el("tabCalendario").click();el("homeVender").onclick=()=>el("tabNova").click();
     let todaySeq=0;
     async function loadToday(){if(!autorizado||home.hidden)return;const seq=++todaySeq, session=geracao, date=hoje();const area=el("homeVagas");try{const {data,error}=await db.rpc("calendario_paseos",{p_desde:date,p_hasta:date});if(session!==geracao||seq!==todaySeq||!autorizado)return;if(error)throw error;area.replaceChildren();for(const p of data||[]){const row=criar("div",null,"home-tour");const info=criar("div");info.append(criar("strong",p.nombre),criar("small",String(p.hora_inicio).slice(0,5)+" – "+String(p.hora_fin).slice(0,5)));const open=passeioAberto(p),v=Number(p.disponibles||0);const bar=criar("div",null,"barra"),fill=criar("div");fill.style.width=(open?Math.max(0,Math.min(100,100*v/Math.max(1,Number(p.capacidad)))):0)+"%";bar.append(fill);info.append(bar);row.append(info,criar("strong",!open?"Encerrado":v+" vagas",open&&v>0?"verde":"amarelo"));area.append(row);}if(!area.children.length)area.textContent="Nenhum passeio hoje.";}catch(e){if(session===geracao&&seq===todaySeq)area.textContent="Disponibilidade indisponível. Tente novamente na agenda.";}}
-    function renderHome(){if(!autorizado||!financeiroReady){for(const id of ["homeRecebidas","homePendentes","homePax","homeReservas"])el(id).textContent="—";el("homeGrafico").textContent="Dados financeiros indisponíveis ou em atualização.";el("homeNota").textContent="";return;}const n=Number(el("homePeriodo").value),end=new Date(hoje()+"T12:00:00Z");const days=Array.from({length:n},(_,i)=>{const d=new Date(end);d.setUTCDate(d.getUTCDate()-n+1+i);return d.toISOString().slice(0,10);});const conf=dadosFinanceiros.filter(r=>r.estado==="confirmada"&&days.includes(diaVenda(r.confirmada_en)));const pend=dadosFinanceiros.filter(r=>estadoReal(r)==="pendiente"&&days.includes(diaVenda(r.creada_en)));el("homeRecebidas").textContent=moeda(somarComissoes(conf));el("homePendentes").textContent=moeda(somarComissoes(pend));const pax=a=>a.reduce((t,r)=>t+Number(r.pasajeros||0),0);el("homePax").textContent=pax(conf);el("homeReservas").textContent=conf.length;const money=el("homeMetrica").value==="comissao";const values=days.map(d=>{const a=conf.filter(r=>diaVenda(r.confirmada_en)===d);return money?somarComissoes(a):pax(a);});const max=Math.max(1,...values);const plot=el("homeGrafico");plot.replaceChildren();const bars=criar("div",null,"home-bars");bars.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;days.forEach((d,i)=>{const col=criar("div",null,"home-barcol");const value=money?moeda(values[i]):String(values[i]);const b=criar("div",null,"home-bar");b.style.height=(values[i]/max*100)+"%";b.title=dataBR(d)+": "+value;b.setAttribute("aria-label",b.title);col.append(b);bars.append(col);});plot.append(bars);const labels=criar("div",null,"home-labels");for(const i of (n===7?[0,1,2,3,4,5,6]:[0,7,14,21,29]))labels.append(criar("span",days[i].slice(8)+"/"+days[i].slice(5,7)));plot.append(labels);const missing=[...conf,...pend].filter(r=>!possuiComissao(r)).length;el("homeNota").textContent=(money?"Total confirmado: "+moeda(somarComissoes(conf)):"Total: "+pax(conf)+" passageiros")+(missing?" · "+missing+" reserva(s) sem comissão registrada; valores não incluídos.":"");}
+    const metaDiaria = 200;
+    const festas = new Set();
+    function renderHome(){
+        const historico=el("comissaoHistorica"), plot=el("homeGrafico");
+        if(!autorizado||!financeiroReady){
+            if(!autorizado||!financeiroLoading) historico.textContent="Comissões recebidas (total): —";
+            for(const id of ["homeRecebidas","homePendentes","homePax","homeReservas"])el(id).textContent="—";
+            plot.textContent="Dados financeiros indisponíveis ou em atualização.";el("homeNota").textContent="";return;
+        }
+        const todas=dadosFinanceiros.filter(r=>r.estado==="confirmada");
+        historico.textContent="Comissões recebidas (total): "+moeda(somarComissoes(todas));
+        const n=Number(el("homePeriodo").value), atual=hoje(), end=new Date(atual+"T12:00:00Z");
+        const days=Array.from({length:n},(_,i)=>{const d=new Date(end);d.setUTCDate(d.getUTCDate()-n+1+i);return d.toISOString().slice(0,10);});
+        const conf=todas.filter(r=>days.includes(diaVenda(r.confirmada_en)));
+        const pend=dadosFinanceiros.filter(r=>estadoReal(r)==="pendiente"&&days.includes(diaVenda(r.creada_en)));
+        const pax=a=>a.reduce((t,r)=>t+Number(r.pasajeros||0),0);
+        el("homeRecebidas").textContent=moeda(somarComissoes(conf));el("homePendentes").textContent=moeda(somarComissoes(pend));el("homePax").textContent=pax(conf);el("homeReservas").textContent=conf.length;
+        const money=el("homeMetrica").value==="comissao";
+        const values=days.map(d=>{const a=conf.filter(r=>diaVenda(r.confirmada_en)===d);return money?somarComissoes(a):pax(a);});
+        const peak=Math.max(0,...values), step=money?Math.max(50,Math.ceil(peak/6/50)*50):Math.max(1,Math.ceil(peak/5));
+        const max=money?Math.max(300,Math.ceil(peak/step)*step):Math.max(5,Math.ceil(peak/step)*step);
+        const W=360,H=230,L=43,R=350,T=23,B=192, dx=(R-L)/n, y=v=>B-v/max*(B-T);
+        const ns="http://www.w3.org/2000/svg", svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("class","meta-chart");svg.setAttribute("role","img");svg.setAttribute("aria-label",money?"Comissões diárias em reais":"Passageiros por dia");
+        function shape(tag,attrs,txt){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;svg.append(e);return e;}
+        for(let v=0;v<=max;v+=step){shape("line",{x1:L,x2:R,y1:y(v),y2:y(v),stroke:"#dce7e7"});shape("text",{x:L-5,y:y(v)+3,"text-anchor":"end","font-size":10,fill:"#60767c"},v);}
+        if(money){shape("line",{x1:L,x2:R,y1:y(metaDiaria),y2:y(metaDiaria),stroke:"#b68a35","stroke-dasharray":"5 3","stroke-width":1.5});}
+        days.forEach((d,i)=>{const v=values[i],x=L+dx*(i+.5),gold=money&&v>=metaDiaria,w=Math.min(29,dx*.72);const bar=shape("rect",{x:x-w/2,y:y(v),width:w,height:Math.max(0,B-y(v)),rx:3,fill:gold?"#cda64f":"#168f91"});const title=document.createElementNS(ns,"title");title.textContent=dataBR(d)+": "+(money?moeda(v):v);bar.append(title);if(n===7&&v>0)shape("text",{x,y:y(v)-5,"text-anchor":"middle","font-size":10,fill:gold?"#805700":"#075c68"},v);if(gold&&n===7)shape("text",{x,y:y(v)-16,"text-anchor":"middle","font-size":12},"★");if(n===7||[0,7,14,21,29].includes(i))shape("text",{x,y:B+17,"text-anchor":"middle","font-size":9,fill:"#60767c"},d.slice(8)+"/"+d.slice(5,7));});
+        plot.replaceChildren(svg);
+        if(money){const valor=somarComissoes(todas.filter(r=>diaVenda(r.confirmada_en)===atual)), atingida=valor>=metaDiaria;const box=criar("div",null,"meta-box"+(atingida?" atingida":""));box.append(criar("span",atingida?"🏆 Parabéns! Meta diária alcançada!":"Meta de hoje · "+moeda(metaDiaria)),criar("strong",moeda(valor)));const progress=criar("div",null,"meta-progress"),fill=criar("div");fill.style.width=Math.min(100,valor/metaDiaria*100)+"%";progress.append(fill);box.append(progress,criar("small",atingida?(valor>metaDiaria?"Você superou a meta em "+moeda(valor-metaDiaria):"100% da meta diária!"):"Faltam "+moeda(metaDiaria-valor)+" para alcançar sua meta."));plot.append(box);
+        const key="magia-meta-"+vendedor.id+"-"+atual;let vista=festas.has(key);try{vista=vista||localStorage.getItem(key)==="1";}catch{}if(atingida&&!vista&&!home.hidden){festas.add(key);try{localStorage.setItem(key,"1");}catch{}for(let i=0;i<32;i++){const c=criar("i",null,"meta-confete");c.setAttribute("aria-hidden","true");c.style.left=(i*37%100)+"%";c.style.background=["#cda64f","#168f91","#e7d6b8"][i%3];c.style.setProperty("--drift",(i%2?35:-35)+"px");c.style.animationDelay=(i%8*.07)+"s";box.append(c);setTimeout(()=>c.remove(),3500);}}}
+        const missing=[...conf,...pend].filter(r=>!possuiComissao(r)).length;el("homeNota").textContent=(money?"Total confirmado: "+moeda(somarComissoes(conf))+" · Meta diária: R$ 200":"Total: "+pax(conf)+" passageiros")+(missing?" · "+missing+" reserva(s) sem comissão registrada; valores não incluídos.":"");
+    }
     el("homePeriodo").onchange=renderHome;el("homeMetrica").onchange=renderHome;
     const previousRender=renderFinanceiroVendedor;renderFinanceiroVendedor=function(){previousRender();renderHome();};
-    const previousLoad=carregarPainel;carregarPainel=async function(){await previousLoad();if(autorizado&&!home.hidden){await carregarFinanceiro();loadToday();}};
+    const previousLoad=carregarPainel;carregarPainel=async function(){await previousLoad();if(autorizado){await carregarFinanceiro();if(!home.hidden)loadToday();}};
     const previousClear=limparPainel;limparPainel=function(){todaySeq++;previousClear();home.hidden=true;el("homeVagas").replaceChildren();renderHome();};
     document.querySelector("header").innerHTML='<div class="brand-mark">≈</div><div><h1>MAGIA DA ILHA</h1><p>T U R I S M O</p></div><span class="brand-area">Área do vendedor</span>';
 })();
