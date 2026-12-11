@@ -408,12 +408,42 @@ async function actualizar() {
         paseo.hora_fin.slice(0,5) + " | " +
         paseo.descripcion;
 
-    const total = paseo.precio * cantidad;
-    const senia = total * paseo.porcentaje_senia / 100;
+    el("total").textContent = "—";
+el("senia").textContent = "—";
+el("saldo").textContent = "—";
 
-    el("total").textContent = moneda(total);
-    el("senia").textContent = moneda(senia);
-    el("saldo").textContent = moneda(total - senia);
+el("disponibles").textContent =
+    "Consultando valores...";
+
+const { data: cotacao, error: erroCotacao } =
+    await db.rpc("cotizar_reserva", {
+        p_paseo_id: Number(paseo.id),
+        p_pasajeros: cantidad,
+        p_origen: "directa"
+    });
+
+if (numeroConsulta !== consulta) return;
+
+if (erroCotacao || !cotacao) {
+
+    consultando = false;
+    disponibles = 0;
+
+    el("disponibles").textContent =
+        "Não foi possível consultar os valores.";
+
+    actualizarBoton();
+    return;
+}
+
+el("total").textContent =
+    moneda(Number(cotacao.total));
+
+el("senia").textContent =
+    moneda(Number(cotacao.senia));
+
+el("saldo").textContent =
+    moneda(Number(cotacao.saldo));
 
     el("disponibles").textContent =
         "Consultando disponibilidade...";
