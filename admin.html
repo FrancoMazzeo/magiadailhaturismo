@@ -5813,11 +5813,61 @@ renderVendedores();
         form.appendChild(mensagem);
 
 
+        // ATIVAR MODELO FINANCEIRO (somente configuração salva)
+        const ativar = document.createElement("button");
+        ativar.type = "button";
+        ativar.textContent = "Ativar modelo financeiro";
+        ativar.hidden = p.financeiro_activo === true;
+        form.appendChild(ativar);
+        const assinatura = () => JSON.stringify([
+            ...Object.values(campos).map(c => c.value), ativo.value
+        ]);
+        const original = assinatura();
+        const configurado = [p.precio, p.costo_proveedor,
+            p.comision_vendedor, p.senia_directa].every(v =>
+                v !== null && v !== undefined && Number.isFinite(Number(v)));
+        ativar.onclick = async () => {
+            if (!autorizado || servicosSaving || servicosLoading ||
+                p.financeiro_activo || !configurado ||
+                assinatura() !== original || !form.reportValidity() || !calcular()) return;
+            if (!window.confirm("Ativar definitivamente o modelo financeiro de " + p.nombre +
+                "? Novas reservas usarão os valores salvos. Reservas anteriores não serão alteradas.")) return;
+            const sessao = generacion;
+            servicosSaving = true;
+            ativar.disabled = salvar.disabled = true;
+            el("servicosAtualizar").disabled = true;
+            mensagem.textContent = "Ativando...";
+            let sucesso = false;
+            try {
+                const {data,error} = await db.rpc("admin_ativar_financeiro", {p_paseo_id:Number(p.id)});
+                if (!autorizado || sessao !== generacion) return;
+                if (error) throw error;
+                if (!data || data.financeiro_activo !== true) throw new Error("Resposta inesperada. Atualize antes de repetir.");
+                p.financeiro_activo = true;
+                ativar.hidden = true;
+                status.textContent = "Novo modelo financeiro ativo.";
+                sucesso = true;
+            } catch (error) {
+                if (sessao === generacion) mensagem.textContent = "Erro: " + error.message;
+            } finally {
+                if (autorizado && sessao === generacion) {
+                    servicosSaving = false;
+                    el("servicosAtualizar").disabled = false;
+                    calcular();
+                    if (sucesso) {
+                        await cargarPanel();
+                        await carregarServicos();
+                    }
+                }
+            }
+        };
+
         // CALCULAR VALORES AUTOMATICAMENTE
 
         function calcular() {
 
             resumo.replaceChildren();
+            ativar.disabled = true;
 
             const financeiros = [
                 campos.precio,
@@ -5908,8 +5958,9 @@ renderVendedores();
 
             salvar.disabled =
                 !autorizado ||
-                servicosSaving ||
-                p.financeiro_activo;
+                servicosSaving;
+            ativar.disabled = !autorizado || servicosSaving ||
+                p.financeiro_activo || !configurado || assinatura() !== original;
 
             return true;
 
@@ -5929,7 +5980,6 @@ renderVendedores();
             if (
                 !autorizado ||
                 servicosSaving ||
-                p.financeiro_activo ||
                 !form.reportValidity() ||
                 !calcular()
             ) return;
@@ -5946,6 +5996,7 @@ renderVendedores();
             servicosSaving = true;
 
             salvar.disabled = true;
+            ativar.disabled = true;
 
             el("servicosAtualizar").disabled = true;
 
