@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+
+<title>Caixa — Magia da Ilha Turismo</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7f8;
+    color: #18343d;
+}
+
+header {
+    background: #075c68;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+header p {
+    margin-bottom: 0;
+}
+
+main {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+
+section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #0000000d;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+#login {
+    max-width: 420px;
+    margin: 35px auto;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 8px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    border: 1px solid #ccd5d8;
+    font-size: 16px;
+}
+
+button {
+    background: #075c68;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    margin-top: 12px;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+a {
+    color: #075c68;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.indicador {
+    background: #edf3f4;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.indicador strong {
+    display: block;
+    font-size: 30px;
+    margin-top: 10px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.tabs button {
+    margin: 0;
+    flex: 1;
+}
+
+.tabs button[aria-pressed="false"] {
+    background: #52666d;
+}
+
+.sair {
+    background: #52666d;
+}
+
+.confirmar {
+    background: #21884b;
+}
+
+.verde {
+    color: #21884b;
+}
+
+.vermelho {
+    color: #b43b3b;
+}
+
+.amarelo {
+    color: #a97818;
+}
+
+.nota {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #60767c;
+}
+
+.status {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.perfil {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.perfil button {
+    width: auto;
+    margin: 0;
+}
+
+.perfil h2 {
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.mes-nav {
+    display: grid;
+    grid-template-columns: 45px 1fr 45px;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+    text-align: center;
+}
+
+.mes-nav button {
+    margin: 0;
+    padding: 10px;
+    font-size: 22px;
+}
+
+.calendario {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.dia-semana {
+    text-align: center;
+    font-size: 12px;
+    padding: 8px 0;
+    font-weight: bold;
+}
+
+.dia {
+    margin: 0;
+    padding: 8px 2px;
+    min-height: 65px;
+    color: #18343d;
+    background: #edf3f4;
+    border: 2px solid transparent;
+    border-radius: 8px;
+}
+
+.dia strong {
+    display: block;
+    font-size: 16px;
+}
+
+.dia small {
+    display: block;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.dia-livre {
+    background: #d9f4e3;
+    color: #17683b;
+}
+
+.dia-poucas {
+    background: #fff0c2;
+    color: #805700;
+}
+
+.dia-lotado {
+    background: #f3dddd;
+    color: #a02d2d;
+}
+
+.dia-fechado {
+    background: #edf0f1;
+    color: #829095;
+}
+
+.dia-selecionado {
+    border-color: #075c68;
+}
+
+.legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+    font-size: 12px;
+}
+
+.cartao {
+    border: 1px solid #d6e0e2;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 15px;
+}
+
+.cartao h3 {
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+}
+
+.linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.linha strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.valores {
+    background: #edf3f4;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.estado {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.pendiente {
+    background: #fff0c2;
+    color: #805700;
+}
+
+.confirmada {
+    background: #d9f4e3;
+    color: #17683b;
+}
+
+.cancelada, .vencida {
+    background: #f3dddd;
+    color: #a02d2d;
+}
+
+.barra {
+    height: 8px;
+    background: #edf0f1;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.barra div {
+    height: 100%;
+    background: #21884b;
+}
+
+.whatsapp {
+    display: block;
+    text-decoration: none;
+    background: #167b46;
+    color: white;
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+.codigo {
+    font-size: 11px;
+    color: #60767c;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #60767c;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+
+    main {
+        padding: 12px;
+    }
+
+    section {
+        padding: 16px;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    .indicador {
+        padding: 13px;
+        font-size: 13px;
+    }
+
+    .indicador strong {
+        font-size: 26px;
+    }
+
+    .tabs button {
+        padding: 12px 4px;
+        font-size: 12px;
+    }
+
+    .dia {
+        min-height: 55px;
+    }
+
+    .dia small {
+        font-size: 10px;
+    }
+
+    .perfil h2 {
+        font-size: 20px;
+    }
+
+}
+
+</style>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--petroleo:#075c68;--turquesa:#168f91;--areia:#e7d6b8;--fundo:#f5f8f8;--texto:#18343d}body{font-family:Inter,Arial,sans-serif;background:var(--fundo);color:var(--texto)}header{display:flex;align-items:center;gap:14px;text-align:left;padding:18px 26px;background:var(--petroleo)}header h1{font-size:19px;letter-spacing:.04em}header p{font-size:10px;color:var(--areia);margin:5px 0 0}.brand-mark{font-size:42px;color:var(--areia);line-height:1}.brand-area{margin-left:auto;font-size:12px;color:#d5e9ea}main{max-width:1200px}section,.home-kpi{border:1px solid #e1e9e9;box-shadow:0 3px 14px #18343d06;border-radius:16px}h2{font-size:20px;letter-spacing:-.035em}button,input,select{font-family:inherit}input,select{background:white;color:var(--texto)}button{transition:background .15s}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #168f91;outline-offset:2px}.perfil{color:white}.perfil h2{font-size:24px}.perfil .estado{background:#ffffff20;color:white}.perfil .sair{background:#ffffff20}#panel>section:first-child{background:linear-gradient(115deg,#075c68,#168f91);border:0;padding:25px}.home-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.home-heading h2{margin:0}.home-heading small{font-size:10px;font-weight:700;letter-spacing:.12em;color:#168f91}.home-heading select{width:auto;max-width:48%;font-size:12px;padding:10px}.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}.home-kpi{background:white;padding:17px;display:flex;flex-direction:column;gap:10px;min-width:0}.home-kpi i{color:#168f91;background:#e8f5f3;border-radius:10px;padding:8px;width:max-content;display:flex}.home-kpi:nth-child(2) i{color:#a97818;background:#fbf1df}.home-kpi span{font-size:12px;color:#60767c}.home-kpi strong{font-size:clamp(18px,3vw,29px);letter-spacing:-.04em;color:#075c68;overflow-wrap:anywhere}.home-bars{height:180px;display:grid;gap:5px;background:repeating-linear-gradient(to top,#dce7e7 0 1px,transparent 1px 25%);border-bottom:1px solid #dce7e7}.home-barcol{height:100%;display:flex;align-items:flex-end;justify-content:center}.home-bar{background:#168f91;width:75%;border-radius:5px 5px 0 0}.home-labels{display:flex;justify-content:space-between;font-size:10px;color:#60767c;margin-top:8px}.home-tour{display:flex;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid #e7eeee;font-size:13px}.home-tour>div{flex:1;min-width:0}.home-tour small{display:block;color:#60767c;margin-top:5px}.home-tour .barra{margin:8px 0 0;height:5px}.home-tour .barra div{background:#168f91}.quiet{width:auto;background:#e8f5f3;color:#075c68;margin:0;font-size:12px}.home-cta{margin:0 0 18px;padding:16px}.tabs button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}.tabs button[aria-pressed=false]{background:transparent;color:#60767c}.tabs button[aria-pressed=true]{background:#e0f2ef;color:#075c68}.indicador{background:#f0f7f6}.cartao{border-radius:14px}.vfin-grid{gap:12px}#login{padding:32px}#login h2{font-size:25px}#areaInicio{min-width:0}
+@media(min-width:850px){#panel{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:start}#panel>section:first-child{grid-column:2;margin:0}#panel>.tabs{grid-column:1;grid-row:1 / span 3;position:sticky;top:20px;display:flex;flex-direction:column;flex-wrap:nowrap;background:white;border:1px solid #e1e9e9;border-radius:16px;padding:12px;gap:8px}#panel>.tabs button{justify-content:flex-start;padding:14px;flex:none}#panel>section:not(:first-child),#areaInicio{grid-column:2}.home-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:849px){body:has(#panel:not([hidden])){padding-bottom:85px}.tabs{position:fixed;bottom:0;left:0;right:0;z-index:100;background:white;border-top:1px solid #dce7e7;margin:0;padding:8px 5px calc(8px + env(safe-area-inset-bottom));flex-wrap:nowrap;gap:2px;box-shadow:0 -4px 20px #18343d0a}.tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:5px;font-size:10px;padding:9px 2px}.brand-area{display:none}header{padding:15px}main{padding:12px}.home-heading h2{font-size:18px}.home-kpi{padding:14px}.home-bars{height:150px}.perfil h2{font-size:20px}}
+</style>
+<style>
+.historico-comissao{font-size:12px;color:#fff1d4;margin:0 0 10px;font-weight:600}
+.meta-chart{display:block;width:100%;height:auto;overflow:visible}.meta-chart text{font-family:Inter,Arial,sans-serif}.meta-box{position:relative;overflow:hidden;background:#edf6f5;border-radius:12px;padding:14px;margin-top:14px;color:#075c68}.meta-box.atingida{background:#fbf1d9;color:#805700}.meta-box strong{display:block;font-size:22px;margin:5px 0}.meta-progress{height:7px;background:#dce7e7;border-radius:8px;overflow:hidden;margin:8px 0}.meta-progress div{height:100%;background:#168f91}.atingida .meta-progress div{background:#c59a3e}.meta-confete{position:absolute;top:-12px;width:7px;height:12px;pointer-events:none;animation:meta-festa 2.8s ease-in forwards}@keyframes meta-festa{to{transform:translate(var(--drift),190px) rotate(650deg);opacity:0}}@media(prefers-reduced-motion:reduce){.meta-confete{display:none}}
+</style>
+
+<style id="magia-foto">
+/* Identidade visual compartilhada com a página de vendas. */
+body {min-height:100vh;background:#075c68;isolation:isolate;}
+body::before {content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,42,48,.18),rgba(0,42,48,.48)),url('./portada.webp?v=6') center top/cover no-repeat;}
+header {background:rgba(4,54,63,.65);color:white;border-bottom:1px solid #ffffff45;}
+header h1 {font-family:Georgia,serif;font-weight:400;letter-spacing:.04em;}
+header .brand-mark {display:none;}
+#panel>section:first-child {background:rgba(4,62,71,.86);border:1px solid #ffffff55;}
+#panel section,.home-kpi {background:rgba(255,255,255,.94);}
+#areaInicio>.home-heading {color:white;text-shadow:0 1px 5px #003b49;}
+#areaInicio>.home-heading small {color:white;}
+#panel>.tabs {background:rgba(4,62,71,.94);border:1px solid #ffffff60;}
+#panel>.tabs button[aria-pressed=false] {color:white;}
+#panel>.tabs button[aria-pressed=true] {background:#ffffff25;color:white;outline:1px solid #ffffff80;}
+#panel .home-cta {background:rgba(4,62,71,.9);border:1px solid #ffffff90;}
+body:has(#panel[hidden]) {--scene-width:min(100vw, 560px);background:linear-gradient(135deg,#063e49,#087b87);}
+body:has(#panel[hidden])::before {position:absolute;top:0;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:var(--scene-width);aspect-ratio:854/1280;background:linear-gradient(180deg,transparent 25%,rgba(0,42,48,.22) 33%,transparent 64%,rgba(0,43,49,.45)),url('./portada.webp?v=6') center top/100% auto no-repeat;}
+body:has(#panel[hidden]) header {position:absolute;top:calc(var(--scene-width)*.51);left:0;width:100%;padding:0;display:flex;justify-content:center;text-align:center;background:transparent;border:0;text-shadow:0 2px 10px #003b49;}
+body:has(#panel[hidden]) header>div:not(.brand-mark) {display:flex;flex-direction:column-reverse;align-items:center;}
+body:has(#panel[hidden]) header h1 {font:normal clamp(28px,7vw,45px) Georgia,serif;letter-spacing:1px;text-transform:none;}
+body:has(#panel[hidden]) header p {color:white;letter-spacing:2px;margin:0 0 5px;}
+body:has(#panel[hidden]) .brand-area {display:none;}
+body:has(#panel[hidden]) main {position:relative;width:var(--scene-width);padding:calc(var(--scene-width)*.99) 16px 24px;}
+#login,#acessoPendente {margin:0 auto;max-width:420px;padding:20px;background:rgba(4,62,71,.85);border:1px solid #ffffff65;color:white;box-shadow:none;}
+#login h2,#acessoPendente h2 {font:normal 24px Georgia,serif;text-align:center;}
+#login label {font-weight:400;font-size:13px;}
+#login input {background:#ffffffed;}
+#login .nota,#login .status,#acessoPendente .status {color:white;}
+#login a {color:#fff1d4;}
+#login button,#acessoPendente button {background:#ffffff12;color:white;border:1px solid #ffffffa0;font-weight:400;}
+#login button:hover,#acessoPendente button:hover {background:#ffffff30;}
+@media(max-width:849px){#panel>.tabs{border-radius:0;}}
+</style>
+<style>#panel{display:block!important;max-width:850px;margin:auto}#panel[hidden]{display:none!important}#panel>section{margin-bottom:16px}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.indicador{padding:12px}.indicador strong{font-size:25px}.barra{display:flex;height:12px}.barra div{flex-shrink:0}.metodos{display:flex;gap:8px}.metodos button{flex:1}.cartao{background:#fff}.nota{overflow-wrap:anywhere}footer{color:white}#hold{border:2px solid #168f91}#panel .perfil{color:white}#panel>section:first-child{background:rgba(4,62,71,.86)}@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}</style></head><body><header><div><h1>Magia da Ilha Turismo</h1><p>Painel do caixa</p></div></header><main>
+<section id="login"><h2>Acesso do caixa</h2><form id="formLogin"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required><button>Entrar</button></form><p id="loginMensagem" role="status"></p><button id="logoutLogin" type="button">Sair da conta</button></section>
+<div id="panel" hidden><section><div class="perfil"><div><h2 id="nome"></h2><span id="perfil"></span></div><button id="sair" class="sair">Sair</button></div></section>
+<section><h2>Calendário de saídas</h2><label for="barco">Embarcação</label><select id="barco"></select><label for="passeio">Passeio</label><select id="passeio"></select><div class="mes-nav"><button id="prev">‹</button><strong id="mes"></strong><button id="next">›</button></div><div id="dias" class="calendario"></div><p class="nota">Número de vagas disponíveis por dia.</p><button id="refresh">Atualizar</button><p id="status" role="status"></p><h3 id="dataTitulo"></h3><div id="kpis" class="kpis"></div><div id="barra" class="barra"></div><p id="situacao" class="nota"></p></section>
+<section><h2>Venda direta</h2><form id="venda"><label for="q">Passageiros</label><input id="q" type="number" min="1" max="45" value="1" required><label for="cliente">Nome do cliente</label><input id="cliente" maxlength="120"><label for="telefone">WhatsApp com DDI</label><input id="telefone" type="tel" maxlength="30"><p class="nota">Nome e WhatsApp obrigatórios para datas futuras.</p><div class="valores" id="total"></div><button id="iniciar">Iniciar venda</button></form><div id="hold" class="cartao" hidden><h3>Venda em andamento</h3><p id="holdInfo"></p><p id="prazo"></p><label for="metodo">Forma de pagamento</label><select id="metodo"><option value="">Selecione</option><option value="PIX">PIX</option><option value="Cartao">Cartão</option><option value="Dinheiro">Dinheiro</option></select><button id="confirmar" class="confirmar">Confirmar pagamento recebido</button><button id="cancelar" class="sair">Cancelar venda</button></div><p id="vmsg" role="status"></p></section>
+<section><h2>Reservas</h2><label for="busca">Buscar reserva</label><input id="busca" type="search" placeholder="Cliente, vendedor ou código"><label for="filtro">Origem / vendedor</label><select id="filtro"></select><div id="lista"></div><p id="rmsg" role="status"></p></section></div></main><footer>Magia da Ilha Turismo — Caixa</footer><script>
+const db=window.supabase.createClient("https://sdojltyaccolilpmwktc.supabase.co","sb_publishable_nFVPJZvIdyXGQvOt70BK3Q_X-rUY-y_");
+const el=id=>document.getElementById(id), hoje=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()), moeda=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), node=(tag,t,c)=>{let x=document.createElement(tag);if(t!=null)x.textContent=t;if(c)x.className=c;return x}, msg=(id,t)=>el(id).textContent=t;
+let ctx=null, tours=[], rows=[], days=[], date=hoje(), month=date.slice(0,7), busy=false, seq=0, generation=0, hold=null, ready=false, loading=false;
+const rpc=async(n,a={})=>{const {data,error}=await db.rpc(n,a);if(error)throw Error(error.message);return data};
+const key=()=> 'magia-caixa-hold:'+ctx.usuario_id, store=()=>{if(hold)localStorage.setItem(key(),JSON.stringify(hold));else localStorage.removeItem(key())}, tour=()=>tours.find(p=>String(p.id)===el('passeio').value), day=()=>days.find(d=>d.fecha===date), uuid=()=>crypto.randomUUID();
+function options(id,items){let old=el(id).value;el(id).replaceChildren(...items.map(([v,t])=>new Option(t,v)));if([...el(id).options].some(o=>o.value===old))el(id).value=old}
+function setTours(){tours=(ctx.paseos||[]).filter(p=>String(p.embarcacao_id)===el('barco').value);options('passeio',tours.map(p=>[p.id,p.nombre+' · '+String(p.hora_inicio).slice(0,5)]));}
+async function access(){let g=++generation;try{let c=await rpc('caixa_contexto');if(g!==generation)return;if(!c||!c.usuario_id)throw Error('Acesso não autorizado');ctx=c;options('barco',(c.embarcacoes||[]).map(b=>[b.id,b.nombre]));if(!c.administrador)el('barco').value=String(c.embarcacao_id);setTours();try{hold=JSON.parse(localStorage.getItem(key())||'null')}catch{hold=null}msg('nome','Olá, '+c.nombre+'!');msg('perfil',c.administrador?'Administração':'Caixa');el('login').hidden=true;el('panel').hidden=false;await refresh();}catch(e){if(g===generation){ctx=null;el('panel').hidden=true;el('login').hidden=false;msg('loginMensagem',e.message)}}}
+el('formLogin').onsubmit=async e=>{e.preventDefault();let b=e.target.querySelector('button');b.disabled=true;try{let {error}=await db.auth.signInWithPassword({email:el('email').value.trim(),password:el('senha').value});el('senha').value='';if(error)throw error;await access()}catch(e){msg('loginMensagem',e.message)}finally{b.disabled=false}};
+async function logout(){if(busy)return;generation++;seq++;ctx=null;hold=null;rows=[];days=[];ready=false;el('lista').replaceChildren();el('panel').hidden=true;el('login').hidden=false;let {error}=await db.auth.signOut();msg('loginMensagem',error?error.message:'Sessão encerrada.')}el('sair').onclick=el('logoutLogin').onclick=logout;
+db.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT'){generation++;seq++;ctx=null;hold=null;ready=false;el('panel').hidden=true;el('login').hidden=false}});
+function monthEnd(){let [y,m]=month.split('-').map(Number);return month+'-'+new Date(Date.UTC(y,m,0)).getUTCDate()}
+async function refresh(){if(!ctx||busy)return;let n=++seq,p=tour(),d=date;ready=false;loading=true;renderControls();msg('status','Atualizando…');try{if(!p){days=[];rows=[];return}let [a,b]=await Promise.all([rpc('caixa_calendario',{p_paseo_id:Number(p.id),p_desde:month+'-01',p_hasta:monthEnd()}),rpc('caixa_reservas',{p_paseo_id:Number(p.id),p_fecha:d})]);if(n!==seq||!ctx)return;days=a||[];rows=b||[];ready=true;msg('status','Atualizado às '+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'}))}catch(e){if(n===seq){days=[];rows=[];msg('status','Erro: '+e.message)}}finally{if(n===seq){loading=false;render()}}}
+function move(n){if(busy||hold)return;let [y,m]=month.split('-').map(Number),x=new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7);if(x<hoje().slice(0,7))return;month=x;date=x===hoje().slice(0,7)?hoje():x+'-01';refresh()}
+el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);el('refresh').onclick=refresh;el('barco').onchange=()=>{setTours();refresh()};el('passeio').onchange=refresh;
+function render(){let [y,m]=month.split('-').map(Number),a=el('dias');msg('mes',new Date(Date.UTC(y,m-1,1)).toLocaleDateString('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}));a.replaceChildren(...['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(t=>node('div',t,'dia-semana')));for(let i=0;i<(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;i++)a.append(node('div'));for(let i=1;i<=Number(monthEnd().slice(-2));i++){let d=month+'-'+String(i).padStart(2,'0'),v=days.find(x=>x.fecha===d),b=node('button',null,'dia '+(!v||v.bloqueado||v.iniciado?'dia-fechado':v.disponibles===0?'dia-lotado':v.disponibles<=9?'dia-poucas':'dia-livre')+(d===date?' dia-selecionado':''));b.append(node('strong',i),node('small',v?v.disponibles:'—'));b.disabled=d<hoje()||!!hold||busy;b.onclick=()=>{date=d;refresh()};a.append(b)}let v=day();msg('dataTitulo',date.split('-').reverse().join('/'));el('kpis').replaceChildren();for(let [t,k] of [['Reservados','confirmados'],['Pagos','pagos'],['Liberados','liberados'],['Saldo pendente','saldo_pendente'],['Temporários','temporarios'],['Disponíveis','disponibles'],['Revisão','pendentes_revisao']]){let x=node('div',t,'indicador');x.append(node('strong',v?.[k]??'—'));el('kpis').append(x)}el('barra').replaceChildren();if(v&&v.capacidad>0){let used=0;for(let [k,c] of [['pagos','#21884b'],['saldo_pendente','#e4b54d'],['pendentes_revisao','#b43b3b'],['temporarios','#4388d6'],['disponibles','#c4ceca']]){let z=Math.min(100-used,Math.max(0,100*Number(v[k]||0)/v.capacidad));let x=node('div');x.style.width=z+'%';x.style.background=c;el('barra').append(x);used+=z}let x=node('div');x.style.width=(100-used)+'%';x.style.background='#52666d';el('barra').append(x)}msg('situacao',v?(v.bloqueado?'Saída bloqueada':v.iniciado?'Horário encerrado':v.estado_saida)+' · Verde: pagos · Amarelo: saldo · Vermelho: revisão · Azul: temporários · Cinza: vagas / bloqueio':'');renderList();renderControls()}
+function origin(r){return r.origen==='vendedor'?'Vendido por: '+(r.vendedor_nombre||'Vendedor não identificado'):({directa:'Reserva online',administrador:'Administração',caixa:'Venda direta — Caixa'}[r.origen]||r.origen)}
+function renderList(){let f=el('filtro');options('filtro',[['','Todas as vendas'],['directa','Online'],['administrador','Administração'],['caixa','Caixa'],['vendedor','Todos os vendedores'],...Array.from(new Map(rows.filter(r=>r.vendedor_id).map(r=>[r.vendedor_id,r.vendedor_nombre||'Vendedor'])),([id,n])=>['v:'+id,n])]);let q=el('busca').value.trim().toLowerCase(),a=el('lista');a.replaceChildren();let list=rows.filter(r=>(!f.value||f.value===r.origen||f.value==='v:'+r.vendedor_id)&&[r.cliente,r.id,r.vendedor_nombre].some(x=>String(x||'').toLowerCase().includes(q))).sort((a,b)=>Number(a.pagamento_valido)-Number(b.pagamento_valido));for(let r of list){let c=node('article',null,'cartao');c.append(node('h3',r.cliente),node('p',origin(r),'nota'),node('p',r.pasajeros+' passageiros · Total '+moeda(r.precio_total)+' · Sinal '+moeda(r.senia)),node('p',({liberado:'Liberado',pago:'Pago',revisao:'Revisão necessária',saldo_pendente:'Saldo pendente'}[r.estado_financeiro]||'Revisão necessária')+' · '+moeda(r.saldo),'status'),node('p',r.id,'codigo'));if(r.pagamento_valido)c.append(node('p','Pagamento: '+(r.metodo==='Cartao'?'Cartão':r.metodo),'verde'));if(r.estado_financeiro==='saldo_pendente'&&r.financeiro_valido&&Number(r.saldo)>0&&!r.pagamento_registrado&&!r.saldo_cobrado){let b=node('button','Receber saldo');b.disabled=!ready||busy||!!hold||!day()||day().bloqueado||day().iniciado||day().estado_saida!=='programada';b.onclick=()=>receive(r,c,b);c.append(b)}a.append(c)}if(!list.length)a.append(node('p',ready?'Nenhuma reserva encontrada.':'Aguardando consulta.','nota'))}
+el('busca').oninput=renderList;el('filtro').onchange=renderList;
+function renderControls(){let p=tour(),v=day(),q=Number(el('q').value);el('barco').disabled=busy||!!hold||!ctx?.administrador;for(let id of ['passeio','prev','next','q','cliente','telefone'])el(id).disabled=busy||!!hold;el('iniciar').disabled=!ready||busy||!!hold||!p||!v||v.bloqueado||v.iniciado||!v.financeiro_activo||!Number.isInteger(q)||q<1||q>Math.min(45,v.disponibles);msg('total',p?'Total estimado: '+moeda(q*Number(p.precio)):'Selecione um passeio');el('hold').hidden=!hold;if(hold){msg('holdInfo',hold.id?hold.args.p_fecha+' · '+hold.args.p_pasajeros+' passageiros · '+moeda(hold.total):'Solicitação pendente de resposta.');el('confirmar').textContent=hold.id?'Confirmar pagamento recebido':'Recuperar solicitação';el('confirmar').disabled=busy;el('cancelar').disabled=busy||!hold.id;el('metodo').disabled=busy||!!hold.payment;el('metodo').value=hold.payment?.p_metodo||el('metodo').value;tick()}}
+el('q').oninput=renderControls;
+function tick(){if(!hold)return;let n=Math.max(0,Math.ceil((Date.parse(hold.vence_en)-Date.now())/1000));msg('prazo',hold.id?(n>0?'Tempo restante: '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):'Prazo encerrado. Não receba novos pagamentos.'): 'Recupere a solicitação antes de receber.');if(hold.id&&!hold.payment&&!(n>0))el('confirmar').disabled=true}
+async function action(fn){if(busy||!ctx)return;busy=true;renderControls();renderList();try{await fn()}catch(e){msg('vmsg','Atenção: '+e.message+' Verifique antes de repetir ou receber dinheiro.')}finally{busy=false;if(ctx){renderControls();await refresh()}}}
+async function recover(){let r=await rpc('caixa_reservar_direta',hold.args);if(!r?.sucesso)throw Error('Resposta inválida');if(r.estado==='confirmada'&&r.saldo_cobrado){hold=null;store();msg('vmsg','Venda já confirmada.');return}hold={...hold,id:r.id,total:r.total,vence_en:r.vence_en};if(!hold.id||!hold.vence_en||!Number.isFinite(Number(hold.total)))throw Error('Resposta incompleta');store();msg('vmsg','Confira o valor e receba o pagamento antes do prazo.')}
+el('venda').onsubmit=e=>{e.preventDefault();if(el('iniciar').disabled)return;action(async()=>{let nome=el('cliente').value.trim(),tel=el('telefone').value.trim();if(date>hoje()&&(!nome||!tel))throw Error('Informe nome e WhatsApp');hold={args:{p_paseo_id:Number(tour().id),p_fecha:date,p_pasajeros:Number(el('q').value),p_solicitud_id:uuid(),p_nombre:nome||null,p_whatsapp:tel||null}};store();await recover()})};
+el('confirmar').onclick=()=>action(async()=>{if(!hold.id){await recover();return}if(!hold.payment){let m=el('metodo').value;if(!m)throw Error('Selecione a forma de pagamento');if(Date.parse(hold.vence_en)<=Date.now())throw Error('Prazo encerrado');if(!confirm('Confirma que recebeu '+moeda(hold.total)+'?'))return;hold.payment={p_reserva_id:hold.id,p_metodo:m,p_solicitud_id:uuid()};store()}let r=await rpc('caixa_confirmar_direta',hold.payment);if(!r?.sucesso||r.anulado)throw Error('Pagamento não confirmado ou anulado');hold=null;store();el('venda').reset();msg('vmsg','Venda confirmada. Confira a lista de reservas.')});
+el('cancelar').onclick=()=>action(async()=>{if(hold.payment)throw Error('Pagamento em verificação. Consulte a administração.');if(!confirm('Cancelar reserva sem pagamento?'))return;let r=await rpc('caixa_cancelar_direta',{p_reserva_id:hold.id});if(!r?.sucesso)throw Error('Cancelamento não confirmado');hold=null;store();msg('vmsg','Reserva cancelada.')});
+async function receive(r,c,b){let k='magia-caixa-saldo:'+ctx.usuario_id+':'+r.id,old;try{old=JSON.parse(localStorage.getItem(k)||'null')}catch{}let s=node('select');s.append(new Option('Selecione',''),new Option('PIX','PIX'),new Option('Cartão','Cartao'),new Option('Dinheiro','Dinheiro'));if(old){s.value=old.p_metodo;s.disabled=true}let ok=node('button',old?'Verificar pagamento anterior':'Confirmar recebimento','confirmar');b.replaceWith(s,ok);ok.onclick=async()=>{if(busy||!ready||hold)return;if(!s.value)return;if(!old&&!confirm('Confirma recebimento de '+moeda(r.saldo)+'?'))return;busy=true;renderControls();ok.disabled=true;try{let a=old||{p_reserva_id:r.id,p_metodo:s.value,p_solicitud_id:uuid()};localStorage.setItem(k,JSON.stringify(a));let z=await rpc('caixa_receber_saldo',a);if(!z?.sucesso||z.anulado||z.saldo_cobrado!==true)throw Error('Pagamento não confirmado. Consulte administração.');localStorage.removeItem(k);msg('rmsg','Pagamento registrado.')}catch(e){msg('rmsg',e.message+' Não cobre novamente sem verificar.')}finally{busy=false;await refresh()}}}
+setInterval(tick,1000);setInterval(()=>{if(ctx&&!busy&&!loading&&!document.hidden&&!document.querySelector('#lista select'))refresh()},20000);db.auth.getSession().then(({data})=>{if(data.session)access()});
+</script></body></html>
