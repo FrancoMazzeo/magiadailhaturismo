@@ -412,7 +412,7 @@ footer {
 .seller-tour-cards button{margin:0;background:#fff;color:#075c68;border:1px solid #ccd5d8;padding:12px 5px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere;font-size:13px}
 .seller-tour-cards button[aria-pressed=true]{background:#075c68;color:white;border-color:#075c68}
 .seller-tour-cards small{font-size:10px;font-weight:400}
-.seller-tour-cards svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}</style></head>
+.seller-tour-cards svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}</style><style>.quick-sale h3{font-size:15px;margin:18px 0 10px}.quick-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.quick-week button{min-width:0;margin:0;padding:9px 1px;background:white;color:#075c68;border:1px solid #ccd5d8;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:72px}.quick-week button[aria-pressed=true]{background:#075c68;color:white}.quick-week small{font-size:11px}.quick-week strong{font-size:18px}.quick-vagas{text-align:center;font-size:23px;font-weight:800;color:#075c68;padding:20px 0 12px}.quick-sale .home-cta{min-height:52px;margin:0 0 10px}.quick-sale .quiet{display:block;margin:auto;min-height:44px}.quick-extra{padding:12px;color:#60767c;font-size:13px}.quick-extra summary{cursor:pointer;padding:8px}.quick-extra .home-heading{margin-top:12px}.quick-sale .seller-tour-cards button{min-height:94px}.quick-sale .seller-tour-cards{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:849px){#panel>section:first-child{padding:16px;margin-bottom:12px}.quick-sale{padding:12px}.quick-sale h2{font-size:18px}.quick-sale .seller-tour-cards button{font-size:12px}.tabs button{min-height:48px}}</style></head>
 
 <body>
 
@@ -3207,7 +3207,7 @@ verificarAcesso();
             Acompanhe suas vendas e comissões.
         </p>
 
-        <label for="vfPeriodo">Período da venda</label>
+        <label for="vfPeriodo">Período da confirmação / criação</label>
 
         <select id="vfPeriodo">
 
@@ -3381,7 +3381,9 @@ verificarAcesso();
 
     // CONSULTAR DADOS FINANCEIROS
 
+    let financeiroRepetir = false;
     async function carregarFinanceiro() {
+        if (autorizado && financeiroLoading) { financeiroRepetir = true; return; }
 
         if (
             !autorizado ||
@@ -3464,6 +3466,7 @@ verificarAcesso();
                 el("vfAtualizar").disabled = false;
 
                 renderFinanceiroVendedor();
+                if (financeiroRepetir) { financeiroRepetir = false; void carregarFinanceiro(); }
 
             }
 
@@ -3539,7 +3542,7 @@ verificarAcesso();
 
         if (periodo === "all") return true;
 
-        const dia = diaVenda(r.creada_en);
+        const dia = diaVenda(r.estado === "confirmada" ? r.confirmada_en : r.creada_en);
 
         const atual = hoje();
 
@@ -3699,7 +3702,7 @@ verificarAcesso();
 
         }
 
-        const lista = registrosFiltrados().filter(noDesempenho);
+        const lista = registrosFiltrados();
 
         const confirmadas = lista.filter(
             r => estadoReal(r) === "confirmada"
@@ -4238,6 +4241,7 @@ verificarAcesso();
     limparPainel = function () {
 
         financeiroSeq++;
+        financeiroRepetir = false;
 
         financeiroReady = false;
         financeiroLoading = false;
@@ -4272,10 +4276,7 @@ verificarAcesso();
     const home = criar("div");
     home.id = "areaInicio";
     home.hidden = true;
-    home.innerHTML = `<div class="home-heading"><div><small>VISÃO GERAL</small><h2>Meu desempenho</h2></div><select id="homePeriodo" aria-label="Período"><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></div>
-    <div class="home-grid">${[["wallet","Comissões recebidas","homeRecebidas"],["clock","Comissões pendentes","homePendentes"],["users","Passageiros vendidos","homePax"],["ticket","Reservas confirmadas","homeReservas"]].map(([i,t,id])=>`<article class="home-kpi"><i data-icon="${i}"></i><span>${t}</span><strong id="${id}">—</strong></article>`).join("")}</div>
-    <section class="home-chart"><div class="home-heading"><div><h2>Evolução diária</h2><p class="nota">Resultados por data de confirmação</p></div><select id="homeMetrica" aria-label="Métrica"><option value="comissao">Comissões (R$)</option><option value="pax">Passageiros</option></select></div><div id="homeGrafico" class="home-plot"></div><p id="homeNota" class="nota" role="status"></p></section>
-    <section><div class="home-heading"><h2>Disponibilidade de hoje</h2><button id="homeAgenda" class="quiet">Ver agenda</button></div><div id="homeVagas"></div></section><button id="homeVender" class="home-cta">+ Nova reserva</button>`;
+    home.innerHTML = `<section class="quick-sale"><h2>Selecione o passeio</h2><div id="homeTours" class="seller-tour-cards"></div><h3>Próximos 7 dias</h3><div id="homeWeek" class="quick-week"></div><div id="homeVagas" class="quick-vagas" role="status">Consultando vagas...</div><button id="homeVender" class="home-cta" disabled>+ Nova reserva</button><button id="homeAgenda" class="quiet">Ver calendário completo</button></section><details class="quick-extra"><summary>Meu desempenho</summary><div class="home-heading"><h2>Evolução diária</h2><select id="homePeriodo"><option value="7">7 dias</option><option value="30">30 dias</option></select></div><select id="homeMetrica"><option value="comissao">Comissões (R$)</option><option value="pax">Passageiros</option></select><div id="homeGrafico"></div><p id="homeNota" class="nota"></p><div hidden><span id="homeRecebidas"></span><span id="homePendentes"></span><span id="homePax"></span><span id="homeReservas"></span></div></details>`;
     painel.before(home);
     const nav = document.querySelector(".tabs");
     const inicio = criar("button", "Início"); inicio.id="tabInicio"; inicio.type="button"; inicio.setAttribute("aria-pressed","false"); nav.prepend(inicio);
@@ -4286,9 +4287,20 @@ verificarAcesso();
     const oldSummary=el("resumoStatus").closest("section"); oldSummary.hidden=true;
     const previousTab=abrirAba;
     abrirAba=function(aba){previousTab(aba);home.hidden=aba!=="inicio";inicio.setAttribute("aria-pressed",String(aba==="inicio"));if(aba==="inicio"){renderHome();carregarFinanceiro();loadToday();}};
-    inicio.onclick=()=>abrirAba("inicio");el("homeAgenda").onclick=()=>el("tabCalendario").click();el("homeVender").onclick=()=>el("tabNova").click();
-    let todaySeq=0;
-    async function loadToday(){if(!autorizado||home.hidden)return;const seq=++todaySeq, session=geracao, date=hoje();const area=el("homeVagas");try{const {data,error}=await db.rpc("calendario_paseos",{p_desde:date,p_hasta:date});if(session!==geracao||seq!==todaySeq||!autorizado)return;if(error)throw error;area.replaceChildren();for(const p of data||[]){const row=criar("div",null,"home-tour");const info=criar("div");info.append(criar("strong",p.nombre),criar("small",String(p.hora_inicio).slice(0,5)+" – "+String(p.hora_fin).slice(0,5)));const open=passeioAberto(p),v=Number(p.disponibles||0);const bar=criar("div",null,"barra"),fill=criar("div");fill.style.width=(open?Math.max(0,Math.min(100,100*v/Math.max(1,Number(p.capacidad)))):0)+"%";bar.append(fill);info.append(bar);row.append(info,criar("strong",!open?"Encerrado":v+" vagas",open&&v>0?"verde":"amarelo"));area.append(row);}if(!area.children.length)area.textContent="Nenhum passeio hoje.";}catch(e){if(session===geracao&&seq===todaySeq)area.textContent="Disponibilidade indisponível. Tente novamente na agenda.";}}
+    inicio.onclick=()=>abrirAba("inicio");el("homeAgenda").onclick=()=>el("tabCalendario").click();
+    let todaySeq=0, quickRows=[], quickTour="", quickDate="", quickReady=false;
+    const weekDates=()=>Array.from({length:7},(_,i)=>{const d=new Date(hoje()+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)});
+    function renderQuick(){
+        const dates=weekDates(), tours=[...new Map(quickRows.map(r=>[String(r.paseo_id),r])).values()];
+        if(!tours.some(p=>String(p.paseo_id)===quickTour))quickTour=String(tours[0]?.paseo_id||"");
+        if(!dates.includes(quickDate))quickDate=dates[0];
+        const area=el("homeTours"), week=el("homeWeek");area.replaceChildren();week.replaceChildren();
+        for(const p of tours){const b=criar("button"),name=p.nombre;b.type="button";b.setAttribute("aria-pressed",String(String(p.paseo_id)===quickTour));const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");path.setAttribute("d",/amanecer|amanhecer|nascer/i.test(name)?"M2 18h20 M5 15a7 7 0 0 1 14 0 M12 2v7 M9 5l3 -3 3 3":/atardecer|entardecer|pôr do sol|sunset/i.test(name)?"M2 18h20 M5 15a7 7 0 0 1 14 0 M12 2v7 M9 6l3 3 3 -3":"M3 14l9-4 9 4-3 5H6z M7 12V5h10v7 M12 5V2 M2 22q3-3 6 0 4-3 8 0 3-3 6 0");svg.append(path);b.append(svg,criar("span",name),criar("small",String(p.hora_inicio).slice(0,5)+" – "+String(p.hora_fin).slice(0,5)));b.onclick=()=>{quickTour=String(p.paseo_id);renderQuick()};area.append(b);}
+        for(const date of dates){const r=quickRows.find(p=>String(p.paseo_id)===quickTour&&p.fecha===date), open=quickReady&&r&&passeioAberto(r), b=criar("button");b.type="button";b.setAttribute("aria-pressed",String(date===quickDate));b.append(criar("small",new Date(date+"T12:00:00Z").toLocaleDateString("pt-BR",{weekday:"short",timeZone:"UTC"})),criar("strong",date.slice(8)),criar("small",open?String(r.disponibles):"—"));b.onclick=()=>{quickDate=date;renderQuick()};week.append(b);}
+        const r=quickRows.find(p=>String(p.paseo_id)===quickTour&&p.fecha===quickDate), open=quickReady&&r&&passeioAberto(r), vagas=open?Number(r.disponibles):0;el("homeVagas").textContent=!quickReady?"Consultando vagas...":!r?"Nenhum passeio disponível":!open?"Passeio indisponível":vagas+" vagas disponíveis";el("homeVender").disabled=!open||vagas<=0||ocupado||!passeios.some(p=>String(p.id)===quickTour);
+    }
+    el("homeVender").onclick=()=>{if(!el("homeVender").disabled)abrirNovaReserva(quickTour,quickDate)};
+    async function loadToday(){if(!autorizado||home.hidden)return;const seq=++todaySeq,session=geracao,dates=weekDates();quickReady=false;renderQuick();try{const {data,error}=await db.rpc("calendario_paseos",{p_desde:dates[0],p_hasta:dates[6]});if(session!==geracao||seq!==todaySeq||!autorizado)return;if(error||!Array.isArray(data))throw error||new Error("Resposta inválida");quickRows=data;quickReady=true;renderQuick();}catch(e){if(session===geracao&&seq===todaySeq){el("homeVagas").textContent="Não foi possível consultar vagas. Abra a agenda para tentar novamente.";el("homeVender").disabled=true;}}}
     const metaDiaria = 200;
     const festas = new Set();
     function renderHome(){
@@ -4325,7 +4337,7 @@ verificarAcesso();
     el("homePeriodo").onchange=renderHome;el("homeMetrica").onchange=renderHome;
     const previousRender=renderFinanceiroVendedor;renderFinanceiroVendedor=function(){previousRender();renderHome();};
     const previousLoad=carregarPainel;carregarPainel=async function(){await previousLoad();if(autorizado){await carregarFinanceiro();if(!home.hidden)loadToday();}};
-    const previousClear=limparPainel;limparPainel=function(){todaySeq++;previousClear();home.hidden=true;el("homeVagas").replaceChildren();renderHome();};
+    const previousClear=limparPainel;limparPainel=function(){todaySeq++;quickRows=[];quickTour="";quickDate="";quickReady=false;el("homeTours").replaceChildren();el("homeWeek").replaceChildren();el("homeVender").disabled=true;previousClear();home.hidden=true;el("homeVagas").replaceChildren();renderHome();};
     document.querySelector("header").innerHTML='<div class="brand-mark">≈</div><div><h1>MAGIA DA ILHA</h1><p>T U R I S M O</p></div><span class="brand-area">Área do vendedor</span>';
 })();
 
