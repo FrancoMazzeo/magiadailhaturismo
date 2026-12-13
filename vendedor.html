@@ -396,19 +396,10 @@ footer {
 
 }
 
+.seller-tour-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px}.seller-tour-cards button{margin:0;background:#fff;color:#075c68;border:1px solid #ccd5d8;padding:12px 5px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere;font-size:13px}.seller-tour-cards button[aria-pressed=true]{background:#075c68;color:white;border-color:#075c68}.seller-tour-cards small{font-size:10px;font-weight:400}.seller-tour-cards svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-:root{--petroleo:#075c68;--turquesa:#168f91;--areia:#e7d6b8;--fundo:#f5f8f8;--texto:#18343d}body{font-family:Inter,Arial,sans-serif;background:var(--fundo);color:var(--texto)}header{display:flex;align-items:center;gap:14px;text-align:left;padding:18px 26px;background:var(--petroleo)}header h1{font-size:19px;letter-spacing:.04em}header p{font-size:10px;color:var(--areia);margin:5px 0 0}.brand-mark{font-size:42px;color:var(--areia);line-height:1}.brand-area{margin-left:auto;font-size:12px;color:#d5e9ea}main{max-width:1200px}section,.home-kpi{border:1px solid #e1e9e9;box-shadow:0 3px 14px #18343d06;border-radius:16px}h2{font-size:20px;letter-spacing:-.035em}button,input,select{font-family:inherit}input,select{background:white;color:var(--texto)}button{transition:background .15s}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #168f91;outline-offset:2px}.perfil{color:white}.perfil h2{font-size:24px}.perfil .estado{background:#ffffff20;color:white}.perfil .sair{background:#ffffff20}#panel>section:first-child{background:linear-gradient(115deg,#075c68,#168f91);border:0;padding:25px}.home-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.home-heading h2{margin:0}.home-heading small{font-size:10px;font-weight:700;letter-spacing:.12em;color:#168f91}.home-heading select{width:auto;max-width:48%;font-size:12px;padding:10px}.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}.home-kpi{background:white;padding:17px;display:flex;flex-direction:column;gap:10px;min-width:0}.home-kpi i{color:#168f91;background:#e8f5f3;border-radius:10px;padding:8px;width:max-content;display:flex}.home-kpi:nth-child(2) i{color:#a97818;background:#fbf1df}.home-kpi span{font-size:12px;color:#60767c}.home-kpi strong{font-size:clamp(18px,3vw,29px);letter-spacing:-.04em;color:#075c68;overflow-wrap:anywhere}.home-bars{height:180px;display:grid;gap:5px;background:repeating-linear-gradient(to top,#dce7e7 0 1px,transparent 1px 25%);border-bottom:1px solid #dce7e7}.home-barcol{height:100%;display:flex;align-items:flex-end;justify-content:center}.home-bar{background:#168f91;width:75%;border-radius:5px 5px 0 0}.home-labels{display:flex;justify-content:space-between;font-size:10px;color:#60767c;margin-top:8px}.home-tour{display:flex;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid #e7eeee;font-size:13px}.home-tour>div{flex:1;min-width:0}.home-tour small{display:block;color:#60767c;margin-top:5px}.home-tour .barra{margin:8px 0 0;height:5px}.home-tour .barra div{background:#168f91}.quiet{width:auto;background:#e8f5f3;color:#075c68;margin:0;font-size:12px}.home-cta{margin:0 0 18px;padding:16px}.tabs button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}.tabs button[aria-pressed=false]{background:transparent;color:#60767c}.tabs button[aria-pressed=true]{background:#e0f2ef;color:#075c68}.indicador{background:#f0f7f6}.cartao{border-radius:14px}.vfin-grid{gap:12px}#login{padding:32px}#login h2{font-size:25px}#areaInicio{min-width:0}
-@media(min-width:850px){#panel{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:start}#panel>section:first-child{grid-column:2;margin:0}#panel>.tabs{grid-column:1;grid-row:1 / span 3;position:sticky;top:20px;display:flex;flex-direction:column;flex-wrap:nowrap;background:white;border:1px solid #e1e9e9;border-radius:16px;padding:12px;gap:8px}#panel>.tabs button{justify-content:flex-start;padding:14px;flex:none}#panel>section:not(:first-child),#areaInicio{grid-column:2}.home-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:849px){body:has(#panel:not([hidden])){padding-bottom:85px}.tabs{position:fixed;bottom:0;left:0;right:0;z-index:100;background:white;border-top:1px solid #dce7e7;margin:0;padding:8px 5px calc(8px + env(safe-area-inset-bottom));flex-wrap:nowrap;gap:2px;box-shadow:0 -4px 20px #18343d0a}.tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:5px;font-size:10px;padding:9px 2px}.brand-area{display:none}header{padding:15px}main{padding:12px}.home-heading h2{font-size:18px}.home-kpi{padding:14px}.home-bars{height:150px}.perfil h2{font-size:20px}}
-</style>
-<style>
-.historico-comissao{font-size:12px;color:#fff1d4;margin:0 0 10px;font-weight:600}
-.meta-chart{display:block;width:100%;height:auto;overflow:visible}.meta-chart text{font-family:Inter,Arial,sans-serif}.meta-box{position:relative;overflow:hidden;background:#edf6f5;border-radius:12px;padding:14px;margin-top:14px;color:#075c68}.meta-box.atingida{background:#fbf1d9;color:#805700}.meta-box strong{display:block;font-size:22px;margin:5px 0}.meta-progress{height:7px;background:#dce7e7;border-radius:8px;overflow:hidden;margin:8px 0}.meta-progress div{height:100%;background:#168f91}.atingida .meta-progress div{background:#c59a3e}.meta-confete{position:absolute;top:-12px;width:7px;height:12px;pointer-events:none;animation:meta-festa 2.8s ease-in forwards}@keyframes meta-festa{to{transform:translate(var(--drift),190px) rotate(650deg);opacity:0}}@media(prefers-reduced-motion:reduce){.meta-confete{display:none}}
-</style>
-<style>.ddi-row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:center}.ddi-row select,.ddi-row input{width:100%;min-width:0;margin:0;box-sizing:border-box;font-size:16px}.ddi-row select{padding-left:8px;padding-right:4px}</style></head>
+</head>
 
 <body>
 
@@ -499,7 +490,6 @@ footer {
             <div>
 
                 <h2 id="nomeVendedor">Olá!</h2>
-                <p id="comissaoHistorica" class="historico-comissao">Comissões recebidas (desempenho): —</p>
 
                 <span class="estado confirmada">
                     Vendedor ativo
@@ -652,9 +642,10 @@ footer {
 
         <form id="formReserva">
 
-            <label for="rPasseio">Passeio</label>
+            <label id="rPasseioLabel">Selecione o passeio</label>
 
-            <select id="rPasseio" required></select>
+            <select id="rPasseio" hidden required></select>
+            <div id="sellerTourCards" class="seller-tour-cards" role="group" aria-labelledby="rPasseioLabel"></div>
 
             <label for="rFecha">Data do passeio</label>
 
@@ -688,7 +679,47 @@ footer {
                 required
             >
 
-            <label for="rWhatsApp">WhatsApp do cliente</label><div class="ddi-row"><select id="rPais" aria-label="País / código internacional"><option value="54" aria-label="Argentina +54">+54</option><option value="55" aria-label="Brasil +55">+55</option><option value="598" aria-label="Uruguai +598">+598</option><option value="56" aria-label="Chile +56">+56</option><option value="595" aria-label="Paraguai +595">+595</option><option value="591" aria-label="Bolívia +591">+591</option><option value="351" aria-label="Portugal +351">+351</option><option value="34" aria-label="Espanha +34">+34</option><option value="1" aria-label="EUA / Canadá +1">+1</option><option value="">Outro</option></select><input id="rWhatsApp" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel-national" aria-label="Número do WhatsApp" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required></div>
+            <label for="rPais">
+                País / código internacional
+            </label>
+
+            <select id="rPais">
+
+                <option value="55">Brasil +55</option>
+
+                <option value="54">Argentina +54</option>
+
+                <option value="598">Uruguai +598</option>
+
+                <option value="56">Chile +56</option>
+
+                <option value="595">Paraguai +595</option>
+
+                <option value="591">Bolívia +591</option>
+
+                <option value="351">Portugal +351</option>
+
+                <option value="34">Espanha +34</option>
+
+                <option value="1">EUA / Canadá +1</option>
+
+                <option value="">
+                    Outro país — número internacional
+                </option>
+
+            </select>
+
+            <label for="rWhatsApp">
+                WhatsApp do cliente
+            </label>
+
+            <input
+                id="rWhatsApp"
+                type="tel"
+                maxlength="30"
+                placeholder="DDD + número"
+                required
+            >
 
             <div id="rValores" class="valores"></div>
 
@@ -971,6 +1002,7 @@ function limparPainel() {
     el("rValores").replaceChildren();
 
     el("formReserva").reset();
+    el("sellerTourCards").replaceChildren();
 
     el("rPasseio").replaceChildren();
 
@@ -1109,7 +1141,7 @@ async function verificarAcesso() {
 
             .from("vendedores")
 
-            .select("id,nombre,estado,activo,desempenho_reiniciado_en")
+            .select("id,nombre,estado,activo")
 
             .eq("id", usuario.id)
 
@@ -1167,7 +1199,6 @@ async function verificarAcesso() {
 
             vendedor?.id !== usuario.id;
 
-        const reinicioMudou = vendedor?.desempenho_reiniciado_en !== perfil.data.desempenho_reiniciado_en;
         vendedor = perfil.data;
 
         autorizado = true;
@@ -1182,14 +1213,9 @@ async function verificarAcesso() {
 
             "Olá, " + vendedor.nombre + "!";
 
-        if (reinicioMudou && !iniciar) {
-            renderResumo();
-            document.dispatchEvent(new Event("desempenho-reiniciado"));
-        }
-
         if (iniciar) {
 
-            abrirAba("inicio");
+            abrirAba("calendario");
 
             await carregarPainel();
 
@@ -1561,21 +1587,6 @@ async function carregarPainel() {
 
 // INDICADORES
 
-// O reinício altera somente os indicadores, nunca as reservas.
-function noDesempenho(r) {
-    const corte = vendedor?.desempenho_reiniciado_en;
-    if (!corte) return true;
-    // Preserva a precisão de microssegundos dos timestamps do PostgreSQL.
-    const chave = valor => {
-        const ms = Date.parse(valor);
-        if (!Number.isFinite(ms)) return null;
-        const frac = String(valor).match(/\.(\d+)/)?.[1] || "";
-        return BigInt(ms) * 1000n + BigInt(frac.padEnd(6, "0").slice(3, 6) || "0");
-    };
-    const inicio = chave(corte), criada = chave(r.creada_en);
-    return inicio !== null && criada !== null && criada >= inicio;
-}
-
 function renderResumo() {
 
     if (!autorizado || !reservasReady) {
@@ -1602,13 +1613,13 @@ function renderResumo() {
 
     const pendentes = reservas.filter(
 
-        r => noDesempenho(r) && estadoReal(r) === "pendiente"
+        r => estadoReal(r) === "pendiente"
 
     );
 
     const confirmadas = reservas.filter(
 
-        r => noDesempenho(r) && r.estado === "confirmada"
+        r => r.estado === "confirmada"
 
     );
 
@@ -1642,6 +1653,8 @@ function renderResumo() {
 
 
 // PREPARAR PASSEIOS
+
+function sellerTourCards(){const a=el('sellerTourCards');a.replaceChildren();for(const p of passeios){const b=criar('button');b.type='button';b.disabled=!autorizado;b.setAttribute('aria-pressed',String(String(p.id)===el('rPasseio').value));const name=String(p.nombre),sunrise=/amanecer|amanhecer|nascer/i.test(name),sunset=/atardecer|entardecer|pôr do sol|sunset/i.test(name);const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',sunrise||sunset?'M2 18h20 M5 15a7 7 0 0 1 14 0 M12 2v7 M9 5l3 '+(sunrise?' -3':' 3')+' 3 '+(sunrise?'3':'-3')+' M3 8l2 2 M21 8l-2 2':'M3 14l9-4 9 4-3 5H6z M7 12V5h10v7 M12 5V2 M2 22q3-3 6 0 4-3 8 0 3-3 6 0');svg.append(path);b.append(svg,criar('span',name),criar('small',String(p.hora_inicio||'').slice(0,5)+' – '+String(p.hora_fin||'').slice(0,5)));b.onclick=()=>{if(ocupado||String(p.id)===el('rPasseio').value)return;el('rPasseio').value=String(p.id);sellerTourCards();consultarVagas()};a.append(b)}}
 
 function prepararPasseios() {
 
@@ -1686,6 +1699,8 @@ function prepararPasseios() {
         el("rPasseio").value = reservaAnterior;
 
     }
+
+    sellerTourCards();
 
     el("calFiltro").value = filtroAnterior;
 
@@ -2218,6 +2233,7 @@ function abrirNovaReserva(passeioId, fecha) {
     if (!autorizado || ocupado) return;
 
     el("rPasseio").value = String(passeioId);
+    sellerTourCards();
 
     el("rFecha").value = fecha;
 
@@ -2287,28 +2303,13 @@ async function consultarVagas() {
 
     }
 
-    el("rVagas").textContent =
-    "Consultando valores...";
+    const total = Number(p.precio) * quantidade;
 
-const { data: cotacao, error: erroCotacao } =
-    await db.rpc("cotizar_reserva", {
-        p_paseo_id: Number(p.id),
-        p_pasajeros: quantidade,
-        p_origen: "vendedor"
-    });
+    const sinal = Math.round(
 
-if (seq !== consultaSeq ||
-    sessao !== geracao ||
-    !autorizado) return;
+        total * Number(p.porcentaje_senia)
 
-if (erroCotacao || !cotacao) {
-    el("rVagas").textContent =
-        "Não foi possível consultar os valores.";
-    return;
-}
-
-const total = Number(cotacao.total);
-const sinal = Number(cotacao.senia);
+    ) / 100;
 
     linha(
 
@@ -2489,7 +2490,7 @@ el("formReserva").addEventListener(
 
             !/^[1-9]\d{7,14}$/.test(telefone) ||
 
-            !raw ||
+            (!prefixo && !raw.startsWith("+")) ||
 
             !Number.isInteger(quantidade) ||
 
@@ -2580,7 +2581,6 @@ el("formReserva").addEventListener(
             el("rNome").value = "";
 
             el("rWhatsApp").value = "";
-            el("rPais").value = "54";
 
             el("rPassageiros").value = 1;
 
@@ -3097,1228 +3097,6 @@ setInterval(() => {
 verificarAcesso();
 
 </script>
-<style>
 
-.tabs {
-    flex-wrap: wrap;
-}
-
-.tabs button {
-    flex: 1 1 20%;
-}
-
-.vfin-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 20px 0;
-}
-
-.vfin-grid .indicador strong {
-    font-size: 24px;
-    overflow-wrap: anywhere;
-}
-
-.vfin-tabela {
-    overflow-x: auto;
-    margin-top: 20px;
-}
-
-.vfin-tabela table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-}
-
-.vfin-tabela th,
-.vfin-tabela td {
-    padding: 12px;
-    border-bottom: 1px solid #d6e0e2;
-    text-align: left;
-}
-
-.vfin-tabela th {
-    background: #edf3f4;
-}
-
-.vfin-grupo {
-    margin: 18px 0;
-}
-
-@media (max-width: 600px) {
-
-    .tabs button {
-        flex: 1 1 45%;
-    }
-
-    .vfin-grid .indicador strong {
-        font-size: 19px;
-    }
-
-    .vfin-tabela th,
-    .vfin-tabela td {
-        padding: 10px;
-    }
-
-}
-
-</style>
-
-<script>
-
-(function () {
-
-    // FINANCEIRO DO VENDEDOR
-
-    let dadosFinanceiros = [];
-    let financeiroReady = false;
-    let financeiroLoading = false;
-    let financeiroSeq = 0;
-
-    const tab = criar("button", "Financeiro");
-
-    tab.id = "tabFinanceiro";
-    tab.type = "button";
-
-    tab.setAttribute("aria-pressed", "false");
-
-    document.querySelector(".tabs").appendChild(tab);
-
-    const painel = criar("section");
-
-    painel.id = "areaFinanceiro";
-    painel.hidden = true;
-
-    painel.innerHTML = `
-
-        <h2>Meu financeiro</h2>
-
-        <p class="nota">
-            Acompanhe suas vendas e comissões.
-        </p>
-
-        <label for="vfPeriodo">Período da venda</label>
-
-        <select id="vfPeriodo">
-
-            <option value="month">Este mês</option>
-            <option value="today">Hoje</option>
-            <option value="week">Esta semana</option>
-            <option value="year">Este ano</option>
-            <option value="all">Todo o período</option>
-
-        </select>
-
-        <label for="vfPasseio">Passeio</label>
-
-        <select id="vfPasseio">
-
-            <option value="">Todos os passeios</option>
-
-        </select>
-
-        <button id="vfAtualizar">
-            Atualizar financeiro
-        </button>
-
-        <p id="vfStatus" class="nota" role="status"></p>
-
-        <div class="vfin-grid">
-
-            <div class="indicador">
-
-                Comissões recebidas
-
-                <strong id="vfRecebidas" class="verde">
-                    —
-                </strong>
-
-            </div>
-
-            <div class="indicador">
-
-                Comissões pendentes
-
-                <strong id="vfPendentes" class="amarelo">
-                    —
-                </strong>
-
-            </div>
-
-            <div class="indicador">
-
-                Total de vendas confirmadas
-
-                <strong id="vfVendas">—</strong>
-
-            </div>
-
-            <div class="indicador">
-
-                Passageiros confirmados
-
-                <strong id="vfPassageiros">—</strong>
-
-            </div>
-
-        </div>
-
-        <p class="nota">
-            Comissões recebidas são contabilizadas
-            conforme a confirmação do sinal.
-            Não representam uma verificação bancária.
-        </p>
-
-        <p id="vfLegado" class="nota"></p>
-
-        <h3>Desempenho por passeio</h3>
-
-        <div id="vfGrupos"></div>
-
-        <h3>Histórico de comissões</h3>
-        <p class="nota">O histórico e a exportação preservam as vendas anteriores ao reinício. Os indicadores acima consideram apenas o desempenho atual.</p>
-
-        <label for="vfEstado">Situação</label>
-
-        <select id="vfEstado">
-
-            <option value="">Todas as situações</option>
-
-            <option value="confirmada">
-                Confirmadas
-            </option>
-
-            <option value="pendiente">
-                Pendentes
-            </option>
-
-            <option value="vencida">
-                Vencidas
-            </option>
-
-            <option value="cancelada">
-                Canceladas
-            </option>
-
-        </select>
-
-        <div class="vfin-tabela">
-
-            <table>
-
-                <thead>
-
-                    <tr>
-
-                        <th>Venda</th>
-                        <th>Passeio</th>
-                        <th>Passageiros</th>
-                        <th>Comissão</th>
-                        <th>Situação</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody id="vfHistorico"></tbody>
-
-            </table>
-
-        </div>
-
-        <button id="vfExportar" class="sair" disabled>
-
-            Exportar relatório CSV
-
-        </button>
-
-    `;
-
-    el("panel").appendChild(painel);
-
-
-    // NAVEGAÇÃO
-
-    const abrirAbaOriginal = abrirAba;
-
-    abrirAba = function (aba) {
-
-        painel.hidden = aba !== "financeiro";
-
-        tab.setAttribute(
-            "aria-pressed",
-            String(aba === "financeiro")
-        );
-
-        abrirAbaOriginal(aba);
-
-        if (aba === "financeiro") {
-
-            carregarFinanceiro();
-
-        }
-
-    };
-
-    tab.onclick = () => {
-
-        if (!autorizado) return;
-
-        abrirAba("financeiro");
-
-    };
-
-
-    // CONSULTAR DADOS FINANCEIROS
-
-    async function carregarFinanceiro() {
-
-        if (
-            !autorizado ||
-            financeiroLoading
-        ) return;
-
-        const sessao = geracao;
-        const vendedorId = vendedor?.id;
-        const seq = ++financeiroSeq;
-
-        financeiroLoading = true;
-        financeiroReady = false;
-
-        el("vfAtualizar").disabled = true;
-
-        renderFinanceiroVendedor();
-
-        el("vfStatus").textContent =
-            "Consultando financeiro...";
-
-        try {
-
-            const { data, error } = await db.rpc(
-                "vendedor_financeiro"
-            );
-
-            if (
-                !autorizado ||
-                sessao !== geracao ||
-                seq !== financeiroSeq ||
-                vendedor?.id !== vendedorId
-            ) return;
-
-            if (error) throw error;
-
-            if (!Array.isArray(data)) {
-
-                throw new Error("Resposta inválida");
-
-            }
-
-            dadosFinanceiros = data;
-
-            financeiroReady = true;
-
-            prepararFiltroFinanceiro();
-
-            el("vfStatus").textContent =
-                "Atualizado às " +
-
-                new Date().toLocaleTimeString(
-                    "pt-BR",
-                    {
-                        timeZone: "America/Sao_Paulo"
-                    }
-                );
-
-        } catch (error) {
-
-            if (
-                sessao !== geracao ||
-                seq !== financeiroSeq
-            ) return;
-
-            dadosFinanceiros = [];
-            financeiroReady = false;
-
-            el("vfStatus").textContent =
-                "Não foi possível consultar o financeiro.";
-
-        } finally {
-
-            if (
-                sessao === geracao &&
-                seq === financeiroSeq
-            ) {
-
-                financeiroLoading = false;
-
-                el("vfAtualizar").disabled = false;
-
-                renderFinanceiroVendedor();
-
-            }
-
-        }
-
-    }
-
-
-    // FILTRO DE PASSEIOS
-
-    function prepararFiltroFinanceiro() {
-
-        const filtro = el("vfPasseio");
-
-        const anterior = filtro.value;
-
-        const lista = new Map();
-
-        for (const r of dadosFinanceiros) {
-
-            lista.set(
-                String(r.paseo_id),
-                r.paseo || "Passeio #" + r.paseo_id
-            );
-
-        }
-
-        filtro.replaceChildren(
-            new Option("Todos os passeios", "")
-        );
-
-        for (const [id, nome] of lista) {
-
-            filtro.append(new Option(nome, id));
-
-        }
-
-        filtro.value = lista.has(anterior)
-            ? anterior
-            : "";
-
-    }
-
-
-    // FILTRO POR PERÍODO
-
-    function diaVenda(valor) {
-
-        if (!valor) return "";
-
-        const data = new Date(valor);
-
-        if (Number.isNaN(data.getTime())) {
-
-            return "";
-
-        }
-
-        return new Intl.DateTimeFormat("sv-SE", {
-
-            timeZone: "America/Sao_Paulo",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit"
-
-        }).format(data);
-
-    }
-
-    function pertencePeriodo(r) {
-
-        const periodo = el("vfPeriodo").value;
-
-        if (periodo === "all") return true;
-
-        const dia = diaVenda(r.creada_en);
-
-        const atual = hoje();
-
-        if (!dia || dia > atual) return false;
-
-        if (periodo === "today") {
-
-            return dia === atual;
-
-        }
-
-        if (periodo === "month") {
-
-            return dia.slice(0, 7) ===
-                   atual.slice(0, 7);
-
-        }
-
-        if (periodo === "year") {
-
-            return dia.slice(0, 4) ===
-                   atual.slice(0, 4);
-
-        }
-
-        if (periodo === "week") {
-
-            const inicio = new Date(
-                atual + "T00:00:00Z"
-            );
-
-            const deslocamento =
-                (inicio.getUTCDay() + 6) % 7;
-
-            inicio.setUTCDate(
-                inicio.getUTCDate() - deslocamento
-            );
-
-            return dia >=
-                inicio.toISOString().slice(0, 10);
-
-        }
-
-        return false;
-
-    }
-
-    function registrosFiltrados() {
-
-        const passeio = el("vfPasseio").value;
-
-        return dadosFinanceiros.filter(r => {
-
-            return pertencePeriodo(r) &&
-
-                (
-                    !passeio ||
-                    String(r.paseo_id) === passeio
-                );
-
-        });
-
-    }
-
-    function historicoFiltrado() {
-
-        const estado = el("vfEstado").value;
-
-        return registrosFiltrados().filter(r => {
-
-            return !estado ||
-                estadoReal(r) === estado;
-
-        }).sort((a, b) => {
-
-            return new Date(b.creada_en) -
-                   new Date(a.creada_en);
-
-        });
-
-    }
-
-
-    // CÁLCULOS FINANCEIROS
-
-    function possuiComissao(r) {
-
-        return Number(r.modelo_financiero) === 2 &&
-
-            r.comision !== null &&
-
-            r.comision !== undefined &&
-
-            Number.isFinite(Number(r.comision));
-
-    }
-
-    function somarComissoes(lista) {
-
-        return lista.reduce((total, r) => {
-
-            if (!possuiComissao(r)) return total;
-
-            return total +
-
-                Math.round(Number(r.comision) * 100);
-
-        }, 0) / 100;
-
-    }
-
-    function somarVendas(lista) {
-
-        return lista.reduce((total, r) => {
-
-            return total +
-
-                Math.round(
-                    Number(r.precio_total || 0) * 100
-                );
-
-        }, 0) / 100;
-
-    }
-
-
-    // RENDERIZAR FINANCEIRO
-
-    function renderFinanceiroVendedor() {
-
-        const grupos = el("vfGrupos");
-        const historico = el("vfHistorico");
-
-        grupos.replaceChildren();
-        historico.replaceChildren();
-
-        el("vfLegado").textContent = "";
-
-        el("vfExportar").disabled = true;
-
-        if (!autorizado || !financeiroReady) {
-
-            for (const id of [
-
-                "vfRecebidas",
-                "vfPendentes",
-                "vfVendas",
-                "vfPassageiros"
-
-            ]) {
-
-                el(id).textContent = "—";
-
-            }
-
-            return;
-
-        }
-
-        const lista = registrosFiltrados().filter(noDesempenho);
-
-        const confirmadas = lista.filter(
-            r => estadoReal(r) === "confirmada"
-        );
-
-        const pendentes = lista.filter(
-            r => estadoReal(r) === "pendiente"
-        );
-
-        el("vfRecebidas").textContent =
-            moeda(somarComissoes(confirmadas));
-
-        el("vfPendentes").textContent =
-            moeda(somarComissoes(pendentes));
-
-        el("vfVendas").textContent =
-            moeda(somarVendas(confirmadas));
-
-        el("vfPassageiros").textContent =
-
-            confirmadas.reduce(
-
-                (total, r) =>
-                    total + Number(r.pasajeros || 0),
-
-                0
-
-            );
-
-        const antigas = lista.filter(
-
-            r => !possuiComissao(r)
-
-        );
-
-        if (antigas.length) {
-
-            el("vfLegado").textContent =
-
-                antigas.length +
-
-                " reserva(s) sem comissão registrada " +
-
-                "no novo modelo financeiro. " +
-
-                "Esses valores não estão incluídos " +
-
-                "nos totais de comissões.";
-
-        }
-
-        renderGruposFinanceiros(
-            confirmadas,
-            pendentes
-        );
-
-        renderHistoricoFinanceiro();
-
-    }
-
-
-    // DESEMPENHO POR PASSEIO
-
-    function renderGruposFinanceiros(
-        confirmadas,
-        pendentes
-    ) {
-
-        const area = el("vfGrupos");
-
-        const mapa = new Map();
-
-        for (const r of [
-            ...confirmadas,
-            ...pendentes
-        ]) {
-
-            const id = String(r.paseo_id);
-
-            if (!mapa.has(id)) {
-
-                mapa.set(id, {
-
-                    nome: r.paseo ||
-                          "Passeio #" + id,
-
-                    confirmadas: [],
-                    pendentes: []
-
-                });
-
-            }
-
-            const grupo = mapa.get(id);
-
-            if (estadoReal(r) === "confirmada") {
-
-                grupo.confirmadas.push(r);
-
-            } else {
-
-                grupo.pendentes.push(r);
-
-            }
-
-        }
-
-        const lista = [...mapa.values()].sort(
-
-            (a, b) =>
-
-                somarComissoes(b.confirmadas) -
-
-                somarComissoes(a.confirmadas)
-
-        );
-
-        const maior = Math.max(
-
-            1,
-
-            ...lista.map(
-                g => somarComissoes(g.confirmadas)
-            )
-
-        );
-
-        for (const g of lista) {
-
-            const card = criar(
-                "article",
-                null,
-                "cartao vfin-grupo"
-            );
-
-            card.append(
-                criar("h3", g.nome)
-            );
-
-            const recebidas =
-                somarComissoes(g.confirmadas);
-
-            linha(
-                card,
-                "Comissões recebidas",
-                moeda(recebidas)
-            );
-
-            linha(
-                card,
-                "Comissões pendentes",
-                moeda(somarComissoes(g.pendentes))
-            );
-
-            linha(
-                card,
-                "Vendas confirmadas",
-                moeda(somarVendas(g.confirmadas))
-            );
-
-            linha(
-                card,
-                "Reservas confirmadas",
-                g.confirmadas.length
-            );
-
-            const barra = criar(
-                "div",
-                null,
-                "barra"
-            );
-
-            const progresso = criar("div");
-
-            progresso.style.width =
-
-                Math.max(
-                    0,
-                    Math.min(
-                        100,
-                        recebidas / maior * 100
-                    )
-                ) + "%";
-
-            barra.append(progresso);
-
-            card.append(barra);
-
-            area.append(card);
-
-        }
-
-        if (!lista.length) {
-
-            area.append(
-
-                criar(
-                    "p",
-                    "Nenhuma venda ativa neste período.",
-                    "nota"
-                )
-
-            );
-
-        }
-
-    }
-
-
-    // HISTÓRICO
-
-    function situacaoComissao(r) {
-
-        const estado = estadoReal(r);
-
-        if (estado === "cancelada") {
-
-            return "Cancelada";
-
-        }
-
-        if (estado === "vencida") {
-
-            return "Vencida";
-
-        }
-
-        if (!possuiComissao(r)) {
-
-            return "Sem comissão registrada";
-
-        }
-
-        if (estado === "confirmada") {
-
-            return "Recebida";
-
-        }
-
-        if (estado === "pendiente") {
-
-            return "Pendente";
-
-        }
-
-        return estado;
-
-    }
-
-    function valorComissao(r) {
-
-        if (!possuiComissao(r)) return "—";
-
-        if (
-            estadoReal(r) === "cancelada" ||
-            estadoReal(r) === "vencida"
-        ) return "—";
-
-        return moeda(r.comision);
-
-    }
-
-    function renderHistoricoFinanceiro() {
-
-        const area = el("vfHistorico");
-
-        const lista = historicoFiltrado();
-
-        for (const r of lista) {
-
-            const tr = criar("tr");
-
-            const estado = estadoReal(r);
-
-            tr.append(
-
-                criar(
-                    "td",
-                    dataBR(diaVenda(r.creada_en))
-                ),
-
-                criar(
-                    "td",
-                    r.paseo || "Passeio #" + r.paseo_id
-                ),
-
-                criar("td", r.pasajeros),
-
-                criar("td", valorComissao(r)),
-
-                criar(
-
-                    "td",
-
-                    situacaoComissao(r),
-
-                    estado === "confirmada" &&
-                    possuiComissao(r)
-
-                        ? "verde"
-
-                        : estado === "pendiente"
-
-                            ? "amarelo"
-
-                            : ""
-
-                )
-
-            );
-
-            area.append(tr);
-
-        }
-
-        if (!lista.length) {
-
-            const tr = criar("tr");
-
-            const td = criar(
-                "td",
-                "Nenhuma reserva encontrada."
-            );
-
-            td.colSpan = 5;
-
-            tr.append(td);
-
-            area.append(tr);
-
-        }
-
-        el("vfExportar").disabled =
-            lista.length === 0;
-
-    }
-
-
-    // EXPORTAR RELATÓRIO CSV
-
-    function campoCSV(valor) {
-
-        let texto = String(valor ?? "");
-
-        if (/^[\s]*[=+\-@]/.test(texto)) {
-
-            texto = "'" + texto;
-
-        }
-
-        return '"' +
-
-            texto.replace(/"/g, '""') +
-
-            '"';
-
-    }
-
-    function exportarFinanceiro() {
-
-        if (
-            !autorizado ||
-            !financeiroReady
-        ) return;
-
-        const lista = historicoFiltrado();
-
-        if (!lista.length) return;
-
-        const linhas = [
-
-            [
-
-                "Data da venda",
-                "Data do passeio",
-                "Passeio",
-                "Passageiros",
-                "Valor da venda",
-                "Comissão",
-                "Situação",
-                "Código da reserva"
-
-            ]
-
-        ];
-
-        for (const r of lista) {
-
-            const estado = estadoReal(r);
-
-            const comissao =
-
-                possuiComissao(r) &&
-
-                (
-                    estado === "confirmada" ||
-                    estado === "pendiente"
-                )
-
-                ? Number(r.comision)
-                    .toFixed(2)
-                    .replace(".", ",")
-
-                : "";
-
-            linhas.push([
-
-                diaVenda(r.creada_en),
-
-                r.fecha,
-
-                r.paseo,
-
-                r.pasajeros,
-
-                Number(r.precio_total || 0)
-                    .toFixed(2)
-                    .replace(".", ","),
-
-                comissao,
-
-                situacaoComissao(r),
-
-                r.id
-
-            ]);
-
-        }
-
-        const csv = "\uFEFF" +
-
-            linhas.map(
-
-                l => l.map(campoCSV).join(";")
-
-            ).join("\r\n");
-
-        const blob = new Blob(
-
-            [csv],
-
-            {
-                type: "text/csv;charset=utf-8;"
-            }
-
-        );
-
-        const url = URL.createObjectURL(blob);
-
-        const link = criar("a");
-
-        link.href = url;
-
-        link.download =
-            "meu-financeiro-" + hoje() + ".csv";
-
-        document.body.append(link);
-
-        link.click();
-
-        link.remove();
-
-        setTimeout(
-            () => URL.revokeObjectURL(url),
-            1000
-        );
-
-    }
-
-
-    // EVENTOS
-
-    el("vfPeriodo").onchange =
-        renderFinanceiroVendedor;
-
-    el("vfPasseio").onchange =
-        renderFinanceiroVendedor;
-
-    el("vfEstado").onchange =
-        renderFinanceiroVendedor;
-
-    el("vfAtualizar").onclick =
-        carregarFinanceiro;
-
-    el("vfExportar").onclick =
-        exportarFinanceiro;
-
-
-    // ATUALIZAÇÃO AUTOMÁTICA
-
-    setInterval(async () => {
-
-        if (
-            !autorizado ||
-            painel.hidden ||
-            financeiroLoading ||
-            ocupado ||
-            verificando
-        ) return;
-
-        const sessao = geracao;
-
-        await verificarAcesso();
-
-        if (
-            autorizado &&
-            sessao === geracao &&
-            !painel.hidden
-        ) {
-
-            await carregarFinanceiro();
-
-        }
-
-    }, 30000);
-
-    setInterval(() => {
-
-        if (
-            autorizado &&
-            !painel.hidden &&
-            financeiroReady
-        ) {
-
-            renderFinanceiroVendedor();
-
-        }
-
-    }, 15000);
-
-
-    // LIMPAR DADOS AO SAIR
-
-    const limparPainelOriginal = limparPainel;
-
-    limparPainel = function () {
-
-        financeiroSeq++;
-
-        financeiroReady = false;
-        financeiroLoading = false;
-
-        dadosFinanceiros = [];
-
-        painel.hidden = true;
-
-        tab.setAttribute("aria-pressed", "false");
-
-        el("vfPeriodo").value = "month";
-
-        el("vfEstado").value = "";
-
-        el("vfPasseio").replaceChildren(
-
-            new Option("Todos os passeios", "")
-
-        );
-
-        el("vfStatus").textContent = "";
-
-        el("vfAtualizar").disabled = false;
-
-        limparPainelOriginal();
-
-        renderFinanceiroVendedor();
-
-    };
-
-    // Painel visual — início
-    const home = criar("div");
-    home.id = "areaInicio";
-    home.hidden = true;
-    home.innerHTML = `<div class="home-heading"><div><small>VISÃO GERAL</small><h2>Meu desempenho</h2></div><select id="homePeriodo" aria-label="Período"><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></div>
-    <div class="home-grid">${[["wallet","Comissões recebidas","homeRecebidas"],["clock","Comissões pendentes","homePendentes"],["users","Passageiros vendidos","homePax"],["ticket","Reservas confirmadas","homeReservas"]].map(([i,t,id])=>`<article class="home-kpi"><i data-icon="${i}"></i><span>${t}</span><strong id="${id}">—</strong></article>`).join("")}</div>
-    <section class="home-chart"><div class="home-heading"><div><h2>Evolução diária</h2><p class="nota">Resultados por data de confirmação</p></div><select id="homeMetrica" aria-label="Métrica"><option value="comissao">Comissões (R$)</option><option value="pax">Passageiros</option></select></div><div id="homeGrafico" class="home-plot"></div><p id="homeNota" class="nota" role="status"></p></section>
-    <section><div class="home-heading"><h2>Disponibilidade de hoje</h2><button id="homeAgenda" class="quiet">Ver agenda</button></div><div id="homeVagas"></div></section><button id="homeVender" class="home-cta">+ Nova reserva</button>`;
-    painel.before(home);
-    const nav = document.querySelector(".tabs");
-    const inicio = criar("button", "Início"); inicio.id="tabInicio"; inicio.type="button"; inicio.setAttribute("aria-pressed","false"); nav.prepend(inicio);
-    const icons = {home:'<path d="m3 10 9-7 9 7v10H3z M9 20v-7h6v7"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>',ticket:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h8m-4-4v8"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6v5h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 6"/>'};
-    const icon = k=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>`;
-    for(const [id,label,k] of [["tabInicio","Início","home"],["tabCalendario","Agenda","calendar"],["tabNova","Vender","plus"],["tabReservas","Reservas","ticket"],["tabFinanceiro","Ganhos","wallet"]]) {el(id).innerHTML=icon(k)+`<span>${label}</span>`;}
-    home.querySelectorAll("[data-icon]").forEach(n=>n.innerHTML=icon(n.dataset.icon));
-    const oldSummary=el("resumoStatus").closest("section"); oldSummary.hidden=true;
-    const previousTab=abrirAba;
-    abrirAba=function(aba){previousTab(aba);home.hidden=aba!=="inicio";inicio.setAttribute("aria-pressed",String(aba==="inicio"));if(aba==="inicio"){renderHome();carregarFinanceiro();loadToday();}};
-    inicio.onclick=()=>abrirAba("inicio");el("homeAgenda").onclick=()=>el("tabCalendario").click();el("homeVender").onclick=()=>el("tabNova").click();
-    let todaySeq=0;
-    async function loadToday(){if(!autorizado||home.hidden)return;const seq=++todaySeq, session=geracao, date=hoje();const area=el("homeVagas");try{const {data,error}=await db.rpc("calendario_paseos",{p_desde:date,p_hasta:date});if(session!==geracao||seq!==todaySeq||!autorizado)return;if(error)throw error;area.replaceChildren();for(const p of data||[]){const row=criar("div",null,"home-tour");const info=criar("div");info.append(criar("strong",p.nombre),criar("small",String(p.hora_inicio).slice(0,5)+" – "+String(p.hora_fin).slice(0,5)));const open=passeioAberto(p),v=Number(p.disponibles||0);const bar=criar("div",null,"barra"),fill=criar("div");fill.style.width=(open?Math.max(0,Math.min(100,100*v/Math.max(1,Number(p.capacidad)))):0)+"%";bar.append(fill);info.append(bar);row.append(info,criar("strong",!open?"Encerrado":v+" vagas",open&&v>0?"verde":"amarelo"));area.append(row);}if(!area.children.length)area.textContent="Nenhum passeio hoje.";}catch(e){if(session===geracao&&seq===todaySeq)area.textContent="Disponibilidade indisponível. Tente novamente na agenda.";}}
-    const metaDiaria = 200;
-    const festas = new Set();
-    function renderHome(){
-        const historico=el("comissaoHistorica"), plot=el("homeGrafico");
-        if(!autorizado||!financeiroReady){
-            if(!autorizado||!financeiroLoading) historico.textContent="Comissões recebidas (desempenho): —";
-            for(const id of ["homeRecebidas","homePendentes","homePax","homeReservas"])el(id).textContent="—";
-            plot.textContent="Dados financeiros indisponíveis ou em atualização.";el("homeNota").textContent="";return;
-        }
-        const todas=dadosFinanceiros.filter(r=>noDesempenho(r)&&r.estado==="confirmada");
-        historico.textContent="Comissões recebidas (desempenho): "+moeda(somarComissoes(todas))+(vendedor.desempenho_reiniciado_en?" · Desde "+dataHora(vendedor.desempenho_reiniciado_en):"");
-        const n=Number(el("homePeriodo").value), atual=hoje(), end=new Date(atual+"T12:00:00Z");
-        const days=Array.from({length:n},(_,i)=>{const d=new Date(end);d.setUTCDate(d.getUTCDate()-n+1+i);return d.toISOString().slice(0,10);});
-        const conf=todas.filter(r=>days.includes(diaVenda(r.confirmada_en)));
-        const pend=dadosFinanceiros.filter(r=>noDesempenho(r)&&estadoReal(r)==="pendiente"&&days.includes(diaVenda(r.creada_en)));
-        const pax=a=>a.reduce((t,r)=>t+Number(r.pasajeros||0),0);
-        el("homeRecebidas").textContent=moeda(somarComissoes(conf));el("homePendentes").textContent=moeda(somarComissoes(pend));el("homePax").textContent=pax(conf);el("homeReservas").textContent=conf.length;
-        const money=el("homeMetrica").value==="comissao";
-        const values=days.map(d=>{const a=conf.filter(r=>diaVenda(r.confirmada_en)===d);return money?somarComissoes(a):pax(a);});
-        const peak=Math.max(0,...values), step=money?Math.max(50,Math.ceil(peak/6/50)*50):Math.max(1,Math.ceil(peak/5));
-        const max=money?Math.max(300,Math.ceil(peak/step)*step):Math.max(5,Math.ceil(peak/step)*step);
-        const W=360,H=230,L=43,R=350,T=23,B=192, dx=(R-L)/n, y=v=>B-v/max*(B-T);
-        const ns="http://www.w3.org/2000/svg", svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("class","meta-chart");svg.setAttribute("role","img");svg.setAttribute("aria-label",money?"Comissões diárias em reais":"Passageiros por dia");
-        function shape(tag,attrs,txt){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;svg.append(e);return e;}
-        for(let v=0;v<=max;v+=step){shape("line",{x1:L,x2:R,y1:y(v),y2:y(v),stroke:"#dce7e7"});shape("text",{x:L-5,y:y(v)+3,"text-anchor":"end","font-size":10,fill:"#60767c"},v);}
-        if(money){shape("line",{x1:L,x2:R,y1:y(metaDiaria),y2:y(metaDiaria),stroke:"#b68a35","stroke-dasharray":"5 3","stroke-width":1.5});}
-        days.forEach((d,i)=>{const v=values[i],x=L+dx*(i+.5),gold=money&&v>=metaDiaria,w=Math.min(29,dx*.72);const bar=shape("rect",{x:x-w/2,y:y(v),width:w,height:Math.max(0,B-y(v)),rx:3,fill:gold?"#cda64f":"#168f91"});const title=document.createElementNS(ns,"title");title.textContent=dataBR(d)+": "+(money?moeda(v):v);bar.append(title);if(n===7&&v>0)shape("text",{x,y:y(v)-5,"text-anchor":"middle","font-size":10,fill:gold?"#805700":"#075c68"},v);if(gold&&n===7)shape("text",{x,y:y(v)-16,"text-anchor":"middle","font-size":12},"★");if(n===7||[0,7,14,21,29].includes(i))shape("text",{x,y:B+17,"text-anchor":"middle","font-size":9,fill:"#60767c"},d.slice(8)+"/"+d.slice(5,7));});
-        plot.replaceChildren(svg);
-        if(money){const valor=somarComissoes(todas.filter(r=>diaVenda(r.confirmada_en)===atual)), atingida=valor>=metaDiaria;const box=criar("div",null,"meta-box"+(atingida?" atingida":""));box.append(criar("span",atingida?"🏆 Parabéns! Meta diária alcançada!":"Meta de hoje · "+moeda(metaDiaria)),criar("strong",moeda(valor)));const progress=criar("div",null,"meta-progress"),fill=criar("div");fill.style.width=Math.min(100,valor/metaDiaria*100)+"%";progress.append(fill);box.append(progress,criar("small",atingida?(valor>metaDiaria?"Você superou a meta em "+moeda(valor-metaDiaria):"100% da meta diária!"):"Faltam "+moeda(metaDiaria-valor)+" para alcançar sua meta."));plot.append(box);
-        const key="magia-meta-"+vendedor.id+"-"+atual+"-"+(vendedor.desempenho_reiniciado_en||"original");let vista=festas.has(key);try{vista=vista||localStorage.getItem(key)==="1";}catch{}if(atingida&&!vista&&!home.hidden){festas.add(key);try{localStorage.setItem(key,"1");}catch{}for(let i=0;i<32;i++){const c=criar("i",null,"meta-confete");c.setAttribute("aria-hidden","true");c.style.left=(i*37%100)+"%";c.style.background=["#cda64f","#168f91","#e7d6b8"][i%3];c.style.setProperty("--drift",(i%2?35:-35)+"px");c.style.animationDelay=(i%8*.07)+"s";box.append(c);setTimeout(()=>c.remove(),3500);}}}
-        const missing=[...conf,...pend].filter(r=>!possuiComissao(r)).length;el("homeNota").textContent=(money?"Total confirmado: "+moeda(somarComissoes(conf))+" · Meta diária: R$ 200":"Total: "+pax(conf)+" passageiros")+(missing?" · "+missing+" reserva(s) sem comissão registrada; valores não incluídos.":"");
-    }
-    document.addEventListener("desempenho-reiniciado",()=>renderFinanceiroVendedor());
-    el("homePeriodo").onchange=renderHome;el("homeMetrica").onchange=renderHome;
-    const previousRender=renderFinanceiroVendedor;renderFinanceiroVendedor=function(){previousRender();renderHome();};
-    const previousLoad=carregarPainel;carregarPainel=async function(){await previousLoad();if(autorizado){await carregarFinanceiro();if(!home.hidden)loadToday();}};
-    const previousClear=limparPainel;limparPainel=function(){todaySeq++;previousClear();home.hidden=true;el("homeVagas").replaceChildren();renderHome();};
-    document.querySelector("header").innerHTML='<div class="brand-mark">≈</div><div><h1>MAGIA DA ILHA</h1><p>T U R I S M O</p></div><span class="brand-area">Área do vendedor</span>';
-})();
-
-</script>
 </body>
 </html>
