@@ -7234,5 +7234,46 @@ body:has(#panel[hidden]) main {position:relative;width:var(--scene-width);paddin
 @media(max-width:600px){main{padding:12px;}#panel>.tabs button{flex-basis:120px;font-size:13px;}#panel section{padding:16px;}}
 </style>
 
+
+<style>
+body:not(:has(#panel[hidden])) {background-size:auto 100vh;background-position:center top;}
+@media(max-width:600px){body:not(:has(#panel[hidden])){background-size:100% auto;}}
+#lemeEmpresas .empresa-card{border:1px solid #ccd5d8;border-radius:12px;padding:16px;margin:12px 0;}
+#lemeEmpresas details{margin:12px 0;} #lemeEmpresas summary{cursor:pointer;font-weight:bold;}
+</style>
+<script>
+(() => {
+ const nav=document.querySelector('#panel > .tabs');
+ const tab=crearElemento('button','Empresas'); tab.type='button'; tab.id='tabLemeEmpresas'; tab.setAttribute('aria-pressed','false'); nav.prepend(tab);
+ const area=crearElemento('section'); area.id='lemeEmpresas'; area.hidden=true;
+ area.innerHTML=`<h2>Empresas e embarcações</h2><p>Cadastro comercial por embarcação. Novos cadastros começam inativos.</p>
+ <details><summary>Cadastrar nova empresa</summary><form id="leCreate"><label>Nome comercial<input name="nome" required minlength="2" maxlength="120"></label><label>Nome abreviado<input name="abreviado" required minlength="2" maxlength="60"></label><label>Identificador (slug)<input name="slug" required minlength="3" maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*"></label><label>Capacidade máxima<input name="cap" type="number" min="1" max="2147483647" step="1" required></label><button type="submit">Cadastrar empresa</button></form></details>
+ <button type="button" id="leRefresh">Atualizar empresas</button><p id="leStatus" role="status" aria-live="polite"></p><div id="leList"></div>`;
+ nav.after(area);
+ let busy=false, seq=0;
+ const status=el('leStatus'), list=el('leList');
+ function lock(v){busy=v;area.querySelectorAll('button,input,select').forEach(x=>x.disabled=v);}
+ async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+ function close(){area.hidden=true;tab.setAttribute('aria-pressed','false');}
+ const oldOpen=abrirAba; abrirAba=function(fin){close();return oldOpen(fin);};
+ nav.addEventListener('click',e=>{if(e.target.closest('button')!==tab)close();},true);
+ const oldHide=ocultarPanel; ocultarPanel=function(){seq++;close();list.replaceChildren();el('leCreate').reset();status.textContent='';lock(false);return oldHide();};
+ function field(form,label,name,value,type='text'){const l=crearElemento('label',label);const input=document.createElement('input');input.name=name;input.type=type;input.value=value??'';input.required=true;l.append(input);form.append(l);return input;}
+ function action(parent,label,fn){const b=crearElemento('button',label);b.type='button';b.onclick=fn;parent.append(b);return b;}
+ function formIn(parent,title){const d=crearElemento('details');d.append(crearElemento('summary',title));const f=document.createElement('form');d.append(f);parent.append(d);return f;}
+ function submit(f,label,fn){const b=crearElemento('button',label);b.type='submit';f.append(b);f.onsubmit=e=>{e.preventDefault();if(!busy&&autorizado)fn(new FormData(f));};}
+ async function run(name,args,reset){if(busy||!autorizado)return;const g=generacion;lock(true);status.textContent='Salvando...';try{const result=await rpc(name,args);if(g!==generacion||!autorizado)return;if(result?.sucesso!==true)throw Error('Resposta não confirmada.');if(reset)reset();await load(true);if(g===generacion&&autorizado)status.textContent='Operação concluída.';}catch(e){if(g===generacion)status.textContent='Confira o cadastro antes de repetir: '+e.message;}finally{if(g===generacion)lock(false);}}
+ function render(boats,owners){list.replaceChildren();for(const b of boats){const card=crearElemento('article',null,'empresa-card');card.append(crearElemento('h3',b.nome_comercial||b.nombre));agregarLinea(card,'Identificador',b.slug||'—');agregarLinea(card,'Capacidade máxima',b.capacidade_maxima);agregarLinea(card,'Estado',b.activo?'Ativa':'Inativa');for(const o of owners.filter(o=>String(o.embarcacao_id)===String(b.id)))agregarLinea(card,'Proprietário',o.nombre+' · '+(o.activo?'Ativo':'Inativo'));
+ const identity=formIn(card,'Editar identidade');field(identity,'Nome comercial','nome',b.nome_comercial).maxLength=120;field(identity,'Nome abreviado','abreviado',b.nome_abreviado).maxLength=60;field(identity,'Identificador','slug',b.slug).pattern='[a-z0-9]+(-[a-z0-9]+)*';submit(identity,'Salvar identidade',d=>run('admin_configurar_identidade',{p_embarcacao_id:b.id,p_nome_comercial:d.get('nome'),p_nome_abreviado:d.get('abreviado'),p_slug:d.get('slug')}));
+ const capacity=formIn(card,'Editar capacidade');const c=field(capacity,'Capacidade máxima','cap',b.capacidade_maxima,'number');c.min=1;c.max=2147483647;c.step=1;submit(capacity,'Salvar capacidade',d=>run('admin_configurar_capacidade',{p_embarcacao_id:b.id,p_capacidade_maxima:Number(d.get('cap'))}));
+ action(card,b.activo?'Desativar empresa':'Ativar empresa',()=>{if(confirm((b.activo?'Desativar ':'Ativar ')+(b.nome_comercial||b.nombre)+'?'))run('admin_estado_embarcacao',{p_embarcacao_id:b.id,p_activo:!b.activo});});
+ const owner=formIn(card,'Vincular ou editar proprietário existente');const uid=field(owner,'UUID do usuário (Supabase Authentication)','uid','');uid.pattern='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';field(owner,'Nome','nome','').maxLength=120;const w=field(owner,'WhatsApp','whatsapp','','tel');w.required=false;const l=crearElemento('label','Acesso ativo');const check=document.createElement('input');check.type='checkbox';check.name='active';l.append(check);owner.append(l);for(const o of owners.filter(o=>String(o.embarcacao_id)===String(b.id)))action(owner,'Editar '+o.nombre,()=>{uid.value=o.id;owner.elements.nome.value=o.nombre;w.value=o.whatsapp||'';check.checked=o.activo;});submit(owner,'Salvar proprietário',d=>{if(confirm('Confirmar vínculo e estado de acesso do proprietário?'))run('admin_configurar_proprietario',{p_usuario_id:d.get('uid'),p_embarcacao_id:b.id,p_nombre:d.get('nome'),p_whatsapp:d.get('whatsapp'),p_activo:d.has('active')});});
+ const tours=crearElemento('details');tours.append(crearElemento('summary','Passeios desta embarcação'));const out=crearElemento('div');tours.append(out);card.append(tours);action(tours,'Consultar passeios',async()=>{const g=generacion;out.textContent='Carregando...';try{const rows=await rpc('admin_passeios_embarcacao',{p_embarcacao_id:b.id});if(g!==generacion||!autorizado)return;out.replaceChildren();if(!Array.isArray(rows)){out.textContent='Formato de resposta não reconhecido.';return;}for(const p of rows)out.append(crearElemento('p',String(p.nombre||p.nome||p.passeio||('Passeio #'+p.id))));if(!rows.length)out.textContent='Nenhum passeio.';}catch(e){if(g===generacion)out.textContent=e.message;}});list.append(card);}if(!boats.length)list.textContent='Nenhuma empresa cadastrada.';}
+ async function load(internal=false){if(!autorizado||(!internal&&busy))return;const g=generacion,n=++seq;lock(true);status.textContent='Carregando empresas...';try{const [boats,owners]=await Promise.all([rpc('admin_embarcacoes'),rpc('admin_proprietarios')]);if(g!==generacion||n!==seq||!autorizado)return;if(!Array.isArray(boats)||!Array.isArray(owners))throw Error('Resposta inesperada.');render(boats,owners);status.textContent=boats.length+' empresa(s) cadastrada(s).';}catch(e){if(g===generacion&&n===seq){list.replaceChildren();status.textContent=e.message;}if(internal)throw e;}finally{if(g===generacion&&n===seq&&!internal)lock(false);}}
+ el('leCreate').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);run('admin_criar_embarcacao',{p_nome_comercial:d.get('nome'),p_nome_abreviado:d.get('abreviado'),p_slug:d.get('slug'),p_capacidade_maxima:Number(d.get('cap'))},()=>e.target.reset());};
+ el('leRefresh').onclick=()=>load();tab.onclick=()=>{if(!autorizado)return;abrirAba(false);el('areaReservas').hidden=true;el('financeiro').hidden=true;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));area.hidden=false;tab.setAttribute('aria-pressed','true');load();};
+})();
+</script>
+
 </body>
 </html>
