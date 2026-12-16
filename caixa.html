@@ -454,7 +454,7 @@ body:has(#panel[hidden]) main{width:auto;padding:24px 16px;}
 </style></head><body><header><div><h1 id="companyName">LEME</h1><p>Seu barco. Seu comando.</p><p id="areaTitulo">Área operacional</p></div></header><main>
 <section id="login"><h2>Acesso operacional</h2><p id="loginMensagem" role="status">Verificando sua sessão...</p><a href="leme.html">Voltar ao acesso LEME</a><button id="logoutLogin" type="button">Sair da conta</button></section>
 <div id="panel" hidden><section><div class="perfil"><div><h2 id="nome"></h2><span id="perfil"></span></div><button id="sair" class="sair">Sair</button></div></section>
-<nav id="ownerTabs" class="owner-tabs" hidden aria-label="Áreas do proprietário"><button id="ownerReservas" type="button" aria-pressed="true">Reservas</button><button id="ownerCheckin" type="button" aria-pressed="false">Check-in</button></nav><section id="ownerArea" hidden><h2>Reservas</h2><div id="ownerTourWrap"><label>Selecione o passeio</label><select id="ownerTour" hidden></select><div id="ownerTourCards" class="owner-tour-cards" role="group" aria-label="Selecione o passeio"></div></div><h3>Próximos 7 dias</h3><div id="ownerWeek" class="calendario"></div><details id="ownerMonthDetails"><summary>Calendário completo</summary><div class="mes-nav"><button id="ownerPrev" type="button">‹</button><strong id="ownerMonthTitle"></strong><button id="ownerNext" type="button">›</button></div><div id="ownerMonthGrid" class="calendario"></div></details><h3 id="ownerDateTitle"></h3><div id="ownerCounts" class="owner-counts"></div><div id="ownerBar" class="barra"></div><p id="ownerStatus" role="status" class="nota"></p><label for="ownerQty" style="text-align:center">Passageiros</label><div class="pax-stepper"><button id="ownerMinus" type="button" aria-label="Diminuir passageiros">−</button><input id="ownerQty" type="number" value="1" min="1" readonly aria-label="Passageiros"><button id="ownerPlus" type="button" aria-label="Aumentar passageiros">+</button></div><button id="ownerConfirm" type="button" class="confirmar" disabled>Confirmar reserva</button><button id="ownerFreeze" type="button" style="background:#e6f2f8;color:#075c68;border:1px solid #aacbdc" disabled>Congelar vagas</button><button id="ownerRetry" type="button" hidden>Verificar solicitação anterior</button><p id="ownerActionStatus" role="status" class="status"></p><details id="ownerDaily"><summary style="cursor:pointer;font-weight:bold;padding:15px 0">Reservas do dia</summary><div id="ownerDailyList"></div><p id="ownerDailyStatus" role="status"></p><button id="ownerDailyRetry" hidden type="button">Verificar operação anterior</button></details><details id="ownerSellers"><summary style="cursor:pointer;font-weight:bold;padding:15px 0">Gerenciar vendedores</summary><div class="cartao"><h3>Convite para novos vendedores</h3><button id="sellerInvite" type="button">Gerar / consultar link</button><input id="sellerLink" readonly hidden aria-label="Link de cadastro"><button id="sellerCopy" type="button" hidden>Copiar link de cadastro</button><button id="sellerRenew" type="button" class="sair">Renovar convite</button></div><button id="sellerRefresh" type="button">Atualizar vendedores</button><div id="sellerList"></div><p id="sellerStatus" role="status"></p></details><button id="ownerRefresh" type="button">Atualizar</button></section><section class="checkin-area"><h2>Calendário de saídas</h2><label for="barco">Embarcação</label><select id="barco"></select><label for="passeio">Passeio</label><select id="passeio"></select><div class="mes-nav"><button id="prev">‹</button><strong id="mes"></strong><button id="next">›</button></div><div id="dias" class="calendario"></div><p class="nota">Número de vagas disponíveis por dia.</p><button id="refresh">Atualizar</button><p id="status" role="status"></p><h3 id="dataTitulo"></h3><div id="kpis" class="kpis"></div><div id="barra" class="barra"></div><p id="situacao" class="nota"></p></section>
+<nav id="ownerTabs" class="owner-tabs" hidden aria-label="Áreas do proprietário"><button id="ownerReservas" type="button" aria-pressed="true">Reservas</button><button id="ownerCheckin" type="button" aria-pressed="false">Check-in</button></nav><section id="ownerArea" hidden><h2>Reservas</h2><div id="ownerTourWrap"><label>Selecione o passeio</label><select id="ownerTour" hidden></select><div id="ownerTourCards" class="owner-tour-cards" role="group" aria-label="Selecione o passeio"></div></div><h3>Próximos 7 dias</h3><div id="ownerWeek" class="calendario"></div><details id="ownerMonthDetails"><summary>Calendário completo</summary><div class="mes-nav"><button id="ownerPrev" type="button">‹</button><strong id="ownerMonthTitle"></strong><button id="ownerNext" type="button">›</button></div><div id="ownerMonthGrid" class="calendario"></div></details><h3 id="ownerDateTitle"></h3><div id="ownerCounts" class="owner-counts"></div><div id="ownerBar" class="barra"></div><p id="ownerStatus" role="status" class="nota"></p><label for="ownerQty" style="text-align:center">Passageiros</label><div class="pax-stepper"><button id="ownerMinus" type="button" aria-label="Diminuir passageiros">−</button><input id="ownerQty" type="number" value="1" min="1" step="1" inputmode="numeric" aria-label="Passageiros" aria-describedby="ownerQtyHint"><button id="ownerPlus" type="button" aria-label="Aumentar passageiros">+</button></div><p id="ownerQtyHint" class="nota" role="status" aria-live="polite" hidden></p><button id="ownerConfirm" type="button" class="confirmar" disabled>Confirmar reserva</button><button id="ownerFreeze" type="button" style="background:#e6f2f8;color:#075c68;border:1px solid #aacbdc" disabled>Congelar vagas</button><button id="ownerRetry" type="button" hidden>Verificar solicitação anterior</button><p id="ownerActionStatus" role="status" class="status"></p><details id="ownerDaily"><summary style="cursor:pointer;font-weight:bold;padding:15px 0">Reservas do dia</summary><div id="ownerDailyList"></div><p id="ownerDailyStatus" role="status"></p><button id="ownerDailyRetry" hidden type="button">Verificar operação anterior</button></details><details id="ownerSellers"><summary style="cursor:pointer;font-weight:bold;padding:15px 0">Gerenciar vendedores</summary><div class="cartao"><h3>Convite para novos vendedores</h3><p class="nota">Convite individual de uso único, válido por 72 horas. Gere um novo somente depois que o anterior for utilizado ou se quiser revogá-lo.</p><button id="sellerInvite" type="button">Gerar convite de vendedor</button><p id="sellerInviteInfo" class="nota" role="status" aria-live="polite" hidden></p><input id="sellerLink" readonly hidden aria-label="Link de cadastro" autocomplete="off"><button id="sellerCopy" type="button" hidden>Copiar link de cadastro</button></div><button id="sellerRefresh" type="button">Atualizar vendedores</button><div id="sellerList"></div><p id="sellerStatus" role="status"></p></details><button id="ownerRefresh" type="button">Atualizar</button></section><section class="checkin-area"><h2>Calendário de saídas</h2><label for="barco">Embarcação</label><select id="barco"></select><label for="passeio">Passeio</label><select id="passeio"></select><div class="mes-nav"><button id="prev">‹</button><strong id="mes"></strong><button id="next">›</button></div><div id="dias" class="calendario"></div><p class="nota">Número de vagas disponíveis por dia.</p><button id="refresh">Atualizar</button><p id="status" role="status"></p><h3 id="dataTitulo"></h3><div id="kpis" class="kpis"></div><div id="barra" class="barra"></div><p id="situacao" class="nota"></p></section>
 <section class="checkin-area"><h2>Venda direta</h2><form id="venda"><label for="q">Passageiros</label><div class="pax-stepper"><button type="button" id="qMinus" aria-label="Diminuir passageiros">−</button><input id="q" type="number" min="1"  value="1" readonly aria-label="Quantidade de passageiros" inputmode="none"><button type="button" id="qPlus" aria-label="Aumentar passageiros">+</button></div><label for="cliente">Nome do cliente</label><input id="cliente" maxlength="120"><label for="telefone">WhatsApp do cliente</label><div class="ddi-row"><select id="telefonePais" aria-label="País / código internacional"><option value="54" aria-label="Argentina +54">+54</option><option value="55" aria-label="Brasil +55">+55</option><option value="598" aria-label="Uruguai +598">+598</option><option value="56" aria-label="Chile +56">+56</option><option value="595" aria-label="Paraguai +595">+595</option><option value="591" aria-label="Bolívia +591">+591</option><option value="351" aria-label="Portugal +351">+351</option><option value="34" aria-label="Espanha +34">+34</option><option value="1" aria-label="EUA / Canadá +1">+1</option><option value="">Outro</option></select><input id="telefone" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel-national" aria-label="Número do WhatsApp" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div><p class="nota">Nome e WhatsApp obrigatórios para datas futuras.</p><div class="valores" id="total"></div><button id="iniciar">Iniciar venda</button></form><div id="hold" class="cartao" hidden><h3>Venda em andamento</h3><p id="holdInfo"></p><p id="prazo"></p><fieldset id="metodo" class="payment-options"><legend>Forma de pagamento</legend><label><input type="radio" name="metodo-direta" value="PIX"> PIX</label><label><input type="radio" name="metodo-direta" value="Cartao"> Cartão</label><label><input type="radio" name="metodo-direta" value="Dinheiro"> Dinheiro</label></fieldset><button id="confirmar" class="confirmar">Confirmar pagamento recebido</button><button id="cancelar" class="sair">Cancelar venda</button></div><p id="vmsg" role="status"></p></section>
 <section class="checkin-area"><h2>Reservas</h2><label for="busca">Buscar reserva</label><input id="busca" type="search" placeholder="Cliente, vendedor ou código"><label for="filtro">Origem / vendedor</label><select id="filtro"></select><div id="ownerCheckinSummary" class="cartao" hidden></div><div id="lista"></div><p id="rmsg" role="status"></p></section></div></main><footer>LEME — Caixa</footer><script>
 const db=window.supabase.createClient("https://sdojltyaccolilpmwktc.supabase.co","sb_publishable_nFVPJZvIdyXGQvOt70BK3Q_X-rUY-y_");
@@ -521,26 +521,38 @@ el('ownerPrev').onclick=()=>ownerMove(-1);el('ownerNext').onclick=()=>ownerMove(
 
 function ownerKey(){return 'magia-owner-request:'+ctx.usuario_id}
 function ownerPending(){if(ctx?.perfil!=='proprietario')return null;return JSON.parse(localStorage.getItem(ownerKey())||'null')}
+function ownerQuantidade(input,limit){
+ const n=input.valueAsNumber;
+ return Number.isSafeInteger(n)&&n>=1&&n<=limit?n:null;
+}
 function ownerControls(){
  const v=ownerDays.find(x=>x.fecha===ownerDate), q=el('ownerQty');
- const limit=v&&!v.bloqueado&&!v.iniciado&&ownerDate>=hoje()?Math.max(0,Number(v.disponibles)||0):0;
+ const limit=v&&!v.bloqueado&&!v.iniciado&&ownerDate>=hoje()?Math.max(0,Math.floor(Number(v.disponibles)||0)):0;
  let pending=null, storageError=false;try{pending=ownerPending()}catch{storageError=true}
- if(limit>0&&Number(q.value)>limit)q.value=limit;
  const locked=busy||!!hold||!!pending||storageError||ctx?.perfil!=='proprietario';
- el('ownerMinus').disabled=locked||limit===0||Number(q.value)<=1;
- el('ownerPlus').disabled=locked||Number(q.value)>=limit;
- for(const id of ['ownerConfirm','ownerFreeze'])el(id).disabled=locked||limit===0||Number(q.value)<1||Number(q.value)>limit;
+ const unavailable=locked||limit===0;
+ const n=ownerQuantidade(q,limit);
+ q.max=String(limit);q.disabled=unavailable;
+ const invalid=!unavailable&&n===null;
+ q.setAttribute('aria-invalid',String(invalid));
+ const hint=el('ownerQtyHint');hint.hidden=!invalid;
+ hint.textContent=invalid?'Informe uma quantidade inteira de 1 a '+limit+' passageiros.':'';
+ el('ownerMinus').disabled=unavailable||n===null||n<=1;
+ el('ownerPlus').disabled=unavailable||n===null||n>=limit;
+ for(const id of ['ownerConfirm','ownerFreeze'])el(id).disabled=unavailable||n===null;
  el('ownerRetry').hidden=!pending;el('ownerRetry').disabled=busy||!!hold;
  el('ownerTour').disabled=busy;el('ownerNext').disabled=busy;el('ownerPrev').disabled=busy||ownerMonth<=hoje().slice(0,7);el('ownerRefresh').disabled=busy;
  if(pending&&!busy)msg('ownerActionStatus','Solicitação anterior pendente: '+pending.p_fecha+' · '+pending.p_pasajeros+' passageiros · '+pending.p_estado+'. Verifique antes de criar outra.');
  if(storageError)msg('ownerActionStatus','Armazenamento indisponível. Não é possível registrar com segurança.');
 }
+el('ownerQty').oninput=ownerControls;
+el('ownerQty').onchange=ownerControls;
 el('ownerMinus').onclick=()=>{if(!el('ownerMinus').disabled){el('ownerQty').value=Number(el('ownerQty').value)-1;ownerControls()}};
 el('ownerPlus').onclick=()=>{if(!el('ownerPlus').disabled){el('ownerQty').value=Number(el('ownerQty').value)+1;ownerControls()}};
 async function ownerSubmit(state){
  if(busy||hold||ctx?.perfil!=='proprietario'||el('ownerArea').hidden)return;
  let a,k,g=generation;
- try{k=ownerKey();a=ownerPending();if(state){if(a||el(state==='confirmada'?'ownerConfirm':'ownerFreeze').disabled)return; a={p_paseo_id:Number(el('ownerTour').value),p_fecha:ownerDate,p_pasajeros:Number(el('ownerQty').value),p_estado:state,p_solicitud_id:uuid()};localStorage.setItem(k,JSON.stringify(a))}else if(!a)return;}catch(e){msg('ownerActionStatus',e.message);return}
+ try{k=ownerKey();a=ownerPending();if(state){ownerControls();if(a||el(state==='confirmada'?'ownerConfirm':'ownerFreeze').disabled)return; a={p_paseo_id:Number(el('ownerTour').value),p_fecha:ownerDate,p_pasajeros:Number(el('ownerQty').value),p_estado:state,p_solicitud_id:uuid()};localStorage.setItem(k,JSON.stringify(a))}else if(!a)return;}catch(e){msg('ownerActionStatus',e.message);return}
  busy=true;ownerRender();renderControls();msg('ownerActionStatus','Registrando…');
  let resultMessage='';
  try{const {data,error}=await db.rpc('proprietario_criar_reserva',a);if(error){if(error.code==='P0001'&&['Vagas insuficientes','Acesso não autorizado','Dados inválidos','Passeio não encontrado','Embarcação indisponível'].includes(error.message))localStorage.removeItem(k);throw Error(error.message)}if(data?.sucesso!==true||data.reserva_id!==a.p_solicitud_id)throw Error('Resposta não confirmada');localStorage.removeItem(k);resultMessage=a.p_estado==='confirmada'?'Reserva confirmada.':'Vagas congeladas.';if(g===generation)el('ownerQty').value=1;}catch(e){resultMessage='Atenção: '+e.message+'. Confira antes de repetir.'}finally{busy=false;if(g===generation&&ctx){renderControls();await ownerRefresh();ownerControls();msg('ownerActionStatus',resultMessage);}}
@@ -560,20 +572,69 @@ function ownerDailyRender(){
  const locked=busy||!!hold||!!pending||failed||!v;
  function btn(t,fn,disabled,cl){const b=node('button',t,cl);b.type='button';b.disabled=disabled;b.onclick=fn;c.append(b);return b}
  if(r.estado==='confirmada')btn('Cancelar reserva',()=>dailyAction(r,'cancelar',r.pasajeros),locked||v?.iniciado,'sair');
- else{let q=Number(r.pasajeros);const step=node('div',null,'pax-stepper'),minus=node('button','−'),plus=node('button','+'),count=node('input');count.type='number';count.readOnly=true;count.setAttribute('aria-label','Quantidade de vagas');minus.type=plus.type='button';step.append(minus,count,plus);c.append(step);const yes=btn('',()=>dailyAction(r,'confirmar',q),locked||v?.iniciado||v?.bloqueado,'confirmar'),no=btn('',()=>dailyAction(r,'liberar',q),locked,'sair');function draw(){count.value=q;minus.disabled=locked||q<=1;plus.disabled=locked||q>=r.pasajeros;yes.textContent='Confirmar '+q+' vagas';no.textContent='Liberar '+q+' vagas'}minus.onclick=()=>{q--;draw()};plus.onclick=()=>{q++;draw()};draw()}
+ else{
+   const limit=Number(r.pasajeros),step=node('div',null,'pax-stepper'),minus=node('button','−'),plus=node('button','+'),count=node('input');
+   count.type='number';count.min='1';count.max=String(limit);count.step='1';count.inputMode='numeric';count.value=String(limit);count.disabled=locked;
+   count.setAttribute('aria-label','Quantidade de vagas congeladas');minus.type=plus.type='button';minus.setAttribute('aria-label','Diminuir vagas');plus.setAttribute('aria-label','Aumentar vagas');
+   step.append(minus,count,plus);c.append(step);
+   const hint=node('p',null,'nota');hint.setAttribute('role','status');hint.setAttribute('aria-live','polite');c.append(hint);
+   const yes=btn('',()=>{const q=ownerQuantidade(count,limit);if(!yes.disabled&&q!==null)dailyAction(r,'confirmar',q)},locked||v?.iniciado||v?.bloqueado,'confirmar');
+   const no=btn('',()=>{const q=ownerQuantidade(count,limit);if(!no.disabled&&q!==null)dailyAction(r,'liberar',q)},locked,'sair');
+   function draw(){
+    const q=ownerQuantidade(count,limit),invalid=!locked&&q===null;
+    count.setAttribute('aria-invalid',String(invalid));hint.hidden=!invalid;hint.textContent=invalid?'Informe uma quantidade inteira de 1 a '+limit+' vagas.':'';
+    minus.disabled=locked||q===null||q<=1;plus.disabled=locked||q===null||q>=limit;
+    yes.disabled=locked||!!v?.iniciado||!!v?.bloqueado||q===null;no.disabled=locked||q===null;
+    yes.textContent=q===null?'Confirmar vagas':'Confirmar '+q+' vagas';no.textContent=q===null?'Liberar vagas':'Liberar '+q+' vagas';
+   }
+   count.oninput=count.onchange=draw;
+   minus.onclick=()=>{const q=ownerQuantidade(count,limit);if(!minus.disabled&&q!==null){count.value=String(q-1);draw()}};
+   plus.onclick=()=>{const q=ownerQuantidade(count,limit);if(!plus.disabled&&q!==null){count.value=String(q+1);draw()}};
+   draw();
+  }
  a.append(c)}
 }
-async function dailyAction(r,acao,q){if(busy||hold||ctx?.perfil!=='proprietario'||el('ownerArea').hidden)return;let k,a;try{k=dailyKey();a=dailyPending();if(r){if(a||ownerPending())return;if(!confirm(acao+' '+q+' passageiros?'))return;a={acao,args:acao==='cancelar'?{p_reserva_id:r.id}:{p_reserva_id:r.id,p_pasajeros:q,p_acao:acao,p_solicitud_id:uuid()}};localStorage.setItem(k,JSON.stringify(a))}if(!a)return}catch(e){msg('ownerDailyStatus',e.message);return}
+async function dailyAction(r,acao,q){if(busy||hold||ctx?.perfil!=='proprietario'||el('ownerArea').hidden)return;let k,a;try{k=dailyKey();a=dailyPending();if(r){if(a||ownerPending())return;if(!Number.isSafeInteger(q)||q<1||q>Number(r.pasajeros))throw Error('Quantidade de passageiros inválida.');if(!confirm(acao+' '+q+' passageiros?'))return;a={acao,args:acao==='cancelar'?{p_reserva_id:r.id}:{p_reserva_id:r.id,p_pasajeros:q,p_acao:acao,p_solicitud_id:uuid()}};localStorage.setItem(k,JSON.stringify(a))}if(!a)return}catch(e){msg('ownerDailyStatus',e.message);return}
  busy=true;const g=generation;ownerRender();ownerDailyRender();renderControls();let result='';try{const {data,error}=await db.rpc(a.acao==='cancelar'?'proprietario_cancelar_reserva':'proprietario_gerenciar_congelamento',a.args);if(error){if(error.code==='P0001'&&error.message==='Solicitação já utilizada. Atualize a página'){localStorage.removeItem(k);result='Solicitação já utilizada. Confira a lista atualizada.';}else{if(error.code==='P0001')localStorage.removeItem(k);throw Error(error.message)}}else{if(data?.sucesso!==true)throw Error('Resposta não confirmada');localStorage.removeItem(k);result='Operação concluída.'}}catch(e){result='Atenção: '+e.message+' Confira a lista antes de repetir.'}finally{busy=false;if(g===generation&&ctx){renderControls();await ownerRefresh();msg('ownerDailyStatus',result)}}}
 el('ownerDailyRetry').onclick=()=>dailyAction(null);
 
-function sellerReset(){el('ownerSellers').open=false;el('sellerList').replaceChildren();el('sellerLink').value='';el('sellerLink').hidden=true;el('sellerCopy').hidden=true;msg('sellerStatus','');}
+function sellerReset(){el('ownerSellers').open=false;el('sellerList').replaceChildren();el('sellerLink').value='';el('sellerLink').hidden=true;el('sellerCopy').hidden=true;el('sellerCopy').textContent='Copiar link de cadastro';el('sellerInviteInfo').hidden=true;msg('sellerInviteInfo','');msg('sellerStatus','');}
 function sellerAllowed(){return ctx?.perfil==='proprietario'&&!ctx.administrador&&!el('ownerArea').hidden&&!busy&&!hold}
 function sellerLock(v){for(const b of el('ownerSellers').querySelectorAll('button'))b.disabled=v;}
 async function sellerTask(fn){if(!sellerAllowed())return;const g=generation;busy=true;sellerLock(true);renderControls();ownerRender();ownerDailyRender();try{await fn(g)}catch(e){if(g===generation)msg('sellerStatus','Atenção: '+e.message+'. Atualize antes de repetir.')}finally{busy=false;if(g===generation&&ctx){sellerLock(false);renderControls();ownerRender();ownerDailyRender()}}}
 async function sellerLoad(g){const list=await rpc('proprietario_vendedores');if(g!==generation)return;if(!Array.isArray(list))throw Error('Resposta inválida');const a=el('sellerList');a.replaceChildren();for(const r of list){const c=node('article',null,'cartao');c.append(node('h3',r.nombre),node('p',({pendente:'Aguardando aprovação',ativo:'Ativo',bloqueado:'Bloqueado',recusado:'Recusado'})[r.estado]||r.estado,r.estado==='ativo'?'verde':'nota'));if(r.bloqueio_administrativo)c.append(node('p','Bloqueado pela administração.','vermelho'));for(const [action,label] of [['aprovar','Aprovar'],['recusar','Recusar'],['bloquear','Bloquear'],['reativar','Reativar']]){if(r['pode_'+action]!==true||r.bloqueio_administrativo)continue;const b=node('button',label,action==='aprovar'||action==='reativar'?'confirmar':'sair');b.type='button';b.onclick=()=>{if(!sellerAllowed()||!confirm(label+' '+r.nombre+'?'))return;sellerTask(async g=>{a.replaceChildren();const z=await rpc('proprietario_gerenciar_vendedor',{p_vendedor_id:r.id,p_acao:action});if(z?.sucesso!==true)throw Error('Operação não confirmada');if(g!==generation)return;await sellerLoad(g);msg('sellerStatus','Vendedor atualizado.')})};c.append(b)}a.append(c)}if(!list.length)a.append(node('p','Nenhum vendedor cadastrado.','nota'));}
 el('ownerSellers').ontoggle=()=>{if(el('ownerSellers').open&&sellerAllowed())sellerTask(async g=>{el('sellerList').replaceChildren();await sellerLoad(g);msg('sellerStatus','Vendedores atualizados.')})};
 el('sellerRefresh').onclick=()=>sellerTask(async g=>{el('sellerList').replaceChildren();await sellerLoad(g);msg('sellerStatus','Vendedores atualizados.')});
-function sellerInvite(renew){if(!sellerAllowed())return;if(renew&&!confirm('Renovar o convite? O link anterior deixará de funcionar.'))return;sellerTask(async g=>{el('sellerLink').value='';el('sellerLink').hidden=true;el('sellerCopy').hidden=true;const z=await rpc(renew?'renovar_convite_vendedores':'gerar_convite_vendedores',{p_embarcacao_id:Number(ctx.embarcacao_id)});if(g!==generation)return;if(z?.sucesso!==true||!/^registro\.html\?convite=[0-9a-f-]{36}$/i.test(z.link_relativo))throw Error('Convite não confirmado');el('sellerLink').value=new URL(z.link_relativo,location.href).href;el('sellerLink').hidden=false;el('sellerCopy').hidden=false;msg('sellerStatus','Convite disponível.')})}
-el('sellerInvite').onclick=()=>sellerInvite(false);el('sellerRenew').onclick=()=>sellerInvite(true);el('sellerCopy').onclick=async()=>{if(!sellerAllowed())return;try{await navigator.clipboard.writeText(el('sellerLink').value);msg('sellerStatus','Link copiado.')}catch{el('sellerLink').select();msg('sellerStatus','Copie o link selecionado manualmente.')}};
+async function sellerInvite(){
+ if(!sellerAllowed())return;
+ if(!confirm('Gerar um convite de vendedor? Qualquer convite anterior de vendedor ainda não utilizado será revogado.'))return;
+ await sellerTask(async g=>{
+  const barco=Number(ctx.embarcacao_id);
+  if(!Number.isSafeInteger(barco)||barco<1)throw Error('Embarcação indisponível.');
+  el('sellerLink').value='';el('sellerLink').hidden=true;el('sellerCopy').hidden=true;el('sellerCopy').textContent='Copiar link de cadastro';
+  el('sellerInviteInfo').hidden=true;msg('sellerInviteInfo','');msg('sellerStatus','Gerando convite…');
+  const z=await rpc('gerar_convite_equipe',{p_embarcacao_id:barco,p_perfil:'vendedor'});
+  if(g!==generation||!ctx||String(ctx.embarcacao_id)!==String(barco))return;
+  const uuidValido=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(z?.convite_id||'');
+  const expira=new Date(z?.expira_en??'');
+  if(z?.sucesso!==true||z.perfil!=='vendedor'||String(z.embarcacao_id)!==String(barco)||!uuidValido||!Number.isFinite(expira.getTime())||expira.getTime()<=Date.now())throw Error('Convite não confirmado.');
+  const link=new URL('https://useleme.app.br/registro-vendedor.html');
+  link.searchParams.set('convite',z.convite_id);
+  el('sellerLink').value=link.href;el('sellerLink').hidden=false;el('sellerCopy').hidden=false;
+  msg('sellerInviteInfo','Válido até '+expira.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+' (horário de Brasília).');
+  el('sellerInviteInfo').hidden=false;
+  msg('sellerStatus','Convite de uso único disponível.');
+ });
+}
+el('sellerInvite').onclick=sellerInvite;
+el('sellerCopy').onclick=async()=>{
+ if(!sellerAllowed()||el('sellerLink').hidden||!el('sellerLink').value)return;
+ const g=generation,value=el('sellerLink').value;
+ try{
+  await navigator.clipboard.writeText(value);
+  if(g===generation&&sellerAllowed()&&el('sellerLink').value===value){el('sellerCopy').textContent='Link copiado';msg('sellerStatus','Link copiado.');}
+ }catch{
+  if(g===generation&&sellerAllowed()&&el('sellerLink').value===value){el('sellerLink').focus();el('sellerLink').select();msg('sellerStatus','Copie o link selecionado manualmente.');}
+ }
+};
 </script></body></html>
