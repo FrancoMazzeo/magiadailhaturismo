@@ -326,7 +326,53 @@ el('tabFinanceiro').onclick=()=>{if(!autorizado)return;el('lemeEmpresas').hidden
  submit(f,p?'Salvar passeio':'Cadastrar passeio',d=>{if(!confirm('Confirmar configuração do passeio?'))return;const a={};for(const [,k,t] of fields)a['p_'+k]=t==='number'?Number(d.get(k)):d.get(k);if(p){a.p_id=p.id;a.p_activo=d.has('ativo');}else a.p_embarcacao_id=b.id;run(p?'admin_configurar_paseo':'admin_criar_paseo',a,null,true);});
  if(p&&!p.financeiro_activo)action(wrap,'Ativar financeiro do passeio',()=>{if(confirm('Ativar configuração financeira deste passeio?'))run('admin_ativar_financeiro',{p_paseo_id:p.id},null,true);});return wrap;
  }
- function render(boats,owners){list.replaceChildren();for(const b of boats){const card=crearElemento('article',null,'empresa-card');card.append(crearElemento('h3',b.nome_comercial||b.nombre));agregarLinea(card,'Identificador',b.slug||'—');agregarLinea(card,'Capacidade máxima',b.capacidade_maxima);agregarLinea(card,'Estado',b.activo?'Ativa':'Inativa');for(const o of owners.filter(o=>String(o.embarcacao_id)===String(b.id)))agregarLinea(card,'Proprietário',o.nombre+' · '+(o.activo?'Ativo':'Inativo'));
+ async function alterarAcessoCapitao(c,b){
+  if(busy||!autorizado||typeof c.activo!=='boolean')return;
+  const ativar=!c.activo;
+  if(ativar&&b.activo!==true)return;
+  if(!confirm((ativar?'Ativar':'Desativar')+' o acesso de '+c.nombre+' em '+(b.nome_comercial||b.nombre)+'?'))return;
+  const g=generacion,n=seq;
+  lock(true);status.textContent='Verificando cadastro do capitão...';
+  try{
+   const atuais=await rpc('admin_capitaes');
+   if(g!==generacion||n!==seq||!autorizado)return;
+   if(!Array.isArray(atuais))throw Error('Lista de capitães indisponível.');
+   const atual=atuais.find(x=>x.id===c.id);
+   if(!atual||String(atual.embarcacao_id)!==String(b.id)||atual.activo!==c.activo)throw Error('Cadastro alterado. Atualize a lista de empresas.');
+   if(ativar&&atual.embarcacao_activa!==true)throw Error('Embarcação indisponível.');
+   status.textContent='Salvando acesso do capitão...';
+   const r=await rpc('admin_configurar_capitao',{p_usuario_id:atual.id,p_embarcacao_id:atual.embarcacao_id,p_nombre:atual.nombre,p_whatsapp:atual.whatsapp??null,p_activo:ativar});
+   if(g!==generacion||!autorizado)return;
+   if(r?.sucesso!==true||r.capitao?.id!==atual.id||String(r.capitao?.embarcacao_id)!==String(b.id)||r.capitao?.activo!==ativar)throw Error('Resposta não confirmada.');
+   await load(true);
+   if(g===generacion&&autorizado)status.textContent=ativar?'Acesso do capitão ativado.':'Acesso do capitão desativado.';
+  }catch(e){if(g===generacion&&autorizado)status.textContent='Erro: '+(e.message||'Não foi possível confirmar a operação.')+' — confira a lista antes de repetir.';}
+  finally{if(g===generacion){lock(false);status.scrollIntoView({block:'nearest'});}}
+ }
+ function renderCapitaes(card,b,capitaes){
+  const d=crearElemento('details');d.append(crearElemento('summary','Capitães'));card.append(d);
+  if(!Array.isArray(capitaes)){
+   d.append(crearElemento('p','Não foi possível consultar os capitães. Use Atualizar empresas.'));
+   return;
+  }
+  const rows=capitaes.filter(c=>String(c.embarcacao_id)===String(b.id));
+  if(!rows.length){d.append(crearElemento('p','Nenhum capitão cadastrado.'));return;}
+  d.open=rows.some(c=>c.activo===false);
+  for(const c of rows){
+   const box=crearElemento('div',null,'reserva');d.append(box);
+   box.append(crearElemento('h3',c.nombre));
+   agregarLinea(box,'WhatsApp',c.whatsapp||'—');
+   agregarLinea(box,'Acesso',c.activo===true?'Ativo':c.activo===false?'Inativo':'Não confirmado');
+   if(c.activo===true){
+    const btn=action(box,'Desativar acesso',()=>alterarAcessoCapitao(c,b));btn.className='cancelar';
+   }else if(c.activo===false&&b.activo===true){
+    const btn=action(box,'Ativar acesso',()=>alterarAcessoCapitao(c,b));btn.className='confirmar';
+   }else if(c.activo===false){
+    box.append(crearElemento('p','Ative a empresa antes de liberar o acesso.'));
+   }
+  }
+ }
+ function render(boats,owners,capitaes){list.replaceChildren();for(const b of boats){const card=crearElemento('article',null,'empresa-card');card.append(crearElemento('h3',b.nome_comercial||b.nombre));agregarLinea(card,'Identificador',b.slug||'—');agregarLinea(card,'Capacidade máxima',b.capacidade_maxima);agregarLinea(card,'Estado',b.activo?'Ativa':'Inativa');for(const o of owners.filter(o=>String(o.embarcacao_id)===String(b.id)))agregarLinea(card,'Proprietário',o.nombre+' · '+(o.activo?'Ativo':'Inativo'));
  const identity=formIn(card,'Editar identidade');field(identity,'Nome comercial','nome',b.nome_comercial).maxLength=120;field(identity,'Nome abreviado','abreviado',b.nome_abreviado).maxLength=60;field(identity,'Identificador','slug',b.slug).pattern='[a-z0-9]+(-[a-z0-9]+)*';submit(identity,'Salvar identidade',d=>run('admin_configurar_identidade',{p_embarcacao_id:b.id,p_nome_comercial:d.get('nome'),p_nome_abreviado:d.get('abreviado'),p_slug:d.get('slug')}));
  const capacity=formIn(card,'Editar capacidade');const c=field(capacity,'Capacidade máxima','cap',b.capacidade_maxima,'number');c.min=1;c.max=2147483647;c.step=1;submit(capacity,'Salvar capacidade',d=>run('admin_configurar_capacidade',{p_embarcacao_id:b.id,p_capacidade_maxima:Number(d.get('cap'))}));
  action(card,b.activo?'Desativar empresa':'Ativar empresa',()=>{if(confirm((b.activo?'Desativar ':'Ativar ')+(b.nome_comercial||b.nombre)+'?'))run('admin_estado_embarcacao',{p_embarcacao_id:b.id,p_activo:!b.activo});});
@@ -375,9 +421,10 @@ el('tabFinanceiro').onclick=()=>{if(!autorizado)return;el('lemeEmpresas').hidden
       }
     });captainCopy.hidden=true;
   }
+ renderCapitaes(card,b,capitaes);
  const owner=formIn(card,'Vincular ou editar proprietário existente');const uid=field(owner,'UUID do usuário (Supabase Authentication)','uid','');uid.pattern='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';field(owner,'Nome','nome','').maxLength=120;const w=field(owner,'WhatsApp','whatsapp','','tel');w.required=false;const l=crearElemento('label','Acesso ativo');const check=document.createElement('input');check.type='checkbox';check.name='active';l.append(check);owner.append(l);for(const o of owners.filter(o=>String(o.embarcacao_id)===String(b.id)))action(owner,'Editar '+o.nombre,()=>{uid.value=o.id;owner.elements.nome.value=o.nombre;w.value=o.whatsapp||'';check.checked=o.activo;});submit(owner,'Salvar proprietário',d=>{if(confirm('Confirmar vínculo e estado de acesso do proprietário?'))run('admin_configurar_proprietario',{p_usuario_id:d.get('uid'),p_embarcacao_id:b.id,p_nombre:d.get('nome'),p_whatsapp:d.get('whatsapp'),p_activo:d.has('active')});});
  const tours=crearElemento('details');tours.append(crearElemento('summary','Passeios desta embarcação'));const out=crearElemento('div');tours.append(out);card.append(tours);action(tours,'Consultar passeios',async()=>{const g=generacion;out.textContent='Carregando...';try{const rows=await rpc('admin_passeios_embarcacao',{p_embarcacao_id:b.id});if(g!==generacion||!autorizado)return;out.replaceChildren();if(!Array.isArray(rows)){out.textContent='Formato de resposta não reconhecido.';return;}for(const p of rows)out.append(tourEditor(p,b,()=>out.querySelector('form')?.scrollIntoView({block:'nearest'})));out.append(tourEditor(null,b));}catch(e){if(g===generacion)out.textContent=e.message;}});list.append(card);}if(!boats.length)list.textContent='Nenhuma empresa cadastrada.';}
- async function load(internal=false){if(!autorizado||(!internal&&busy))return;const g=generacion,n=++seq;lock(true);status.textContent='Carregando empresas...';try{const [boats,owners]=await Promise.all([rpc('admin_embarcacoes'),rpc('admin_proprietarios')]);if(g!==generacion||n!==seq||!autorizado)return;if(!Array.isArray(boats)||!Array.isArray(owners))throw Error('Resposta inesperada.');render(boats,owners);status.textContent=boats.length+' empresa(s) cadastrada(s).';}catch(e){if(g===generacion&&n===seq){list.replaceChildren();status.textContent=e.message;}if(internal)throw e;}finally{if(g===generacion&&n===seq&&!internal)lock(false);}}
+ async function load(internal=false){if(!autorizado||(!internal&&busy))return;const g=generacion,n=++seq;lock(true);status.textContent='Carregando empresas...';try{const [boats,owners,capitaes]=await Promise.all([rpc('admin_embarcacoes'),rpc('admin_proprietarios'),rpc('admin_capitaes').catch(()=>null)]);if(g!==generacion||n!==seq||!autorizado)return;if(!Array.isArray(boats)||!Array.isArray(owners))throw Error('Resposta inesperada.');render(boats,owners,capitaes);status.textContent=boats.length+' empresa(s) cadastrada(s).';}catch(e){if(g===generacion&&n===seq){list.replaceChildren();status.textContent=e.message;}if(internal)throw e;}finally{if(g===generacion&&n===seq&&!internal)lock(false);}}
  el('leCreate').onsubmit=e=>{e.preventDefault();if(busy||!autorizado)return;const d=new FormData(e.target);run('admin_criar_embarcacao',{p_nome_comercial:d.get('nome'),p_nome_abreviado:d.get('abreviado'),p_slug:d.get('slug'),p_capacidade_maxima:Number(d.get('cap'))},()=>e.target.reset());};
  el('leRefresh').onclick=()=>load();tab.onclick=()=>{if(!autorizado)return;el('financeiro').hidden=true;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));area.hidden=false;tab.setAttribute('aria-pressed','true');load();};
 })();
