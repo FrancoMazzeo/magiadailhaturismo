@@ -42,7 +42,7 @@ export default {
     const ip = request.headers.get("CF-Connecting-IP");
     const secret = env.LEME_INTERNAL_SECRET;
 
-    console.log("LEME_DIAGNOSTICO", {
+    console.log("LEME_01_CONFIG", {
       ip_presente: Boolean(ip),
       secret_presente: Boolean(secret),
       secret_longitud: typeof secret === "string"
@@ -57,6 +57,8 @@ export default {
       );
     }
 
+    let etapa = "importar_chave";
+
     try {
       const encoder = new TextEncoder();
 
@@ -67,6 +69,10 @@ export default {
         false,
         ["sign"]
       );
+
+      console.log("LEME_02_CHAVE_OK");
+
+      etapa = "gerar_assinatura";
 
       const signature = await crypto.subtle.sign(
         "HMAC",
@@ -79,6 +85,12 @@ export default {
         b => b.toString(16).padStart(2, "0")
       ).join("");
 
+      console.log("LEME_03_HMAC_OK");
+
+      etapa = "conectar_supabase";
+
+      console.log("LEME_04_FETCH_INICIO");
+
       const upstream = await fetch(LOGIN_URL, {
         method: "POST",
         headers: {
@@ -90,6 +102,12 @@ export default {
         redirect: "error"
       });
 
+      console.log("LEME_05_FETCH_RESPOSTA", {
+        status: upstream.status
+      });
+
+      etapa = "retornar_resposta";
+
       return new Response(upstream.body, {
         status: upstream.status,
         headers: {
@@ -98,7 +116,15 @@ export default {
         }
       });
 
-    } catch {
+    } catch (error) {
+
+      console.error("LEME_06_ERRO", {
+        etapa,
+        tipo: error instanceof Error
+          ? error.name
+          : "UnknownError"
+      });
+
       return resposta(
         503,
         "Serviço temporariamente indisponível."
