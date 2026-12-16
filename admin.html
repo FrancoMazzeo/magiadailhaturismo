@@ -344,6 +344,37 @@ el('tabFinanceiro').onclick=()=>{if(!autorizado)return;el('lemeEmpresas').hidden
  }catch(e){if(g===generacion&&n===seq)inviteStatus.textContent='Não foi possível confirmar o convite. Verifique antes de gerar novamente. '+(e.message||'');}finally{if(g===generacion&&n===seq)lock(false);}
  });invite.append(inviteStatus,inviteLink);
  const copy=action(invite,'Copiar link',async()=>{if(busy||!autorizado||!inviteLink.value)return;try{await navigator.clipboard.writeText(inviteLink.value);if(inviteLink.isConnected)copy.textContent='Link copiado';}catch{inviteLink.focus();inviteLink.select();inviteStatus.textContent='Copie manualmente o link selecionado.';}});copy.hidden=true;
+  const captainInvite=crearElemento('details');captainInvite.append(crearElemento('summary','Convite de capitão'));card.append(captainInvite);
+  if(!b.activo){
+    captainInvite.append(crearElemento('p','Ative a empresa antes de gerar um convite.'));
+  }else{
+    const captainStatus=crearElemento('p');captainStatus.setAttribute('role','status');captainStatus.setAttribute('aria-live','polite');
+    const captainLink=document.createElement('input');captainLink.type='text';captainLink.readOnly=true;captainLink.hidden=true;captainLink.setAttribute('aria-label','Link do convite de capitão');captainLink.autocomplete='off';
+    action(captainInvite,'Gerar convite de capitão',async()=>{
+      if(busy||!autorizado)return;
+      if(!confirm('Gerar convite de capitão para '+(b.nome_comercial||b.nombre)+'? Convites anteriores de capitão não utilizados serão revogados.'))return;
+      const g=generacion,n=seq;lock(true);captainLink.value='';captainLink.hidden=true;captainCopy.hidden=true;captainCopy.textContent='Copiar link';captainStatus.textContent='Gerando convite...';
+      try{
+        const r=await rpc('gerar_convite_equipe',{p_embarcacao_id:b.id,p_perfil:'capitao'});
+        if(g!==generacion||n!==seq||!autorizado)return;
+        if(r?.sucesso!==true||r.perfil!=='capitao'||String(r.embarcacao_id)!==String(b.id)||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.convite_id||'')))throw Error('Resposta não confirmada.');
+        const url=new URL('https://useleme.app.br/registro-equipe.html');url.searchParams.set('convite',r.convite_id);captainLink.value=url.href;captainLink.hidden=false;captainCopy.hidden=false;
+        const expires=new Date(r.expira_en);captainStatus.textContent='Convite de uso único. '+(Number.isFinite(expires.getTime())?'Válido até '+expires.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+' (horário de Brasília).':'Confira a validade antes de enviar.')+' O acesso depende da autorização administrativa.';
+      }catch(e){if(g===generacion&&n===seq&&autorizado)captainStatus.textContent='Não foi possível confirmar o convite. Verifique antes de gerar novamente.';}
+      finally{if(g===generacion&&n===seq)lock(false);}
+    });
+    captainInvite.append(captainStatus,captainLink);
+    const captainCopy=action(captainInvite,'Copiar link',async()=>{
+      if(busy||!autorizado||!captainLink.value)return;
+      const g=generacion,n=seq,value=captainLink.value;
+      try{
+        await navigator.clipboard.writeText(value);
+        if(g===generacion&&n===seq&&autorizado&&captainLink.value===value&&captainCopy.isConnected)captainCopy.textContent='Link copiado';
+      }catch{
+        if(g===generacion&&n===seq&&autorizado&&captainLink.value===value&&captainLink.isConnected){captainLink.focus();captainLink.select();captainStatus.textContent='Copie manualmente o link selecionado.';}
+      }
+    });captainCopy.hidden=true;
+  }
  const owner=formIn(card,'Vincular ou editar proprietário existente');const uid=field(owner,'UUID do usuário (Supabase Authentication)','uid','');uid.pattern='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';field(owner,'Nome','nome','').maxLength=120;const w=field(owner,'WhatsApp','whatsapp','','tel');w.required=false;const l=crearElemento('label','Acesso ativo');const check=document.createElement('input');check.type='checkbox';check.name='active';l.append(check);owner.append(l);for(const o of owners.filter(o=>String(o.embarcacao_id)===String(b.id)))action(owner,'Editar '+o.nombre,()=>{uid.value=o.id;owner.elements.nome.value=o.nombre;w.value=o.whatsapp||'';check.checked=o.activo;});submit(owner,'Salvar proprietário',d=>{if(confirm('Confirmar vínculo e estado de acesso do proprietário?'))run('admin_configurar_proprietario',{p_usuario_id:d.get('uid'),p_embarcacao_id:b.id,p_nombre:d.get('nome'),p_whatsapp:d.get('whatsapp'),p_activo:d.has('active')});});
  const tours=crearElemento('details');tours.append(crearElemento('summary','Passeios desta embarcação'));const out=crearElemento('div');tours.append(out);card.append(tours);action(tours,'Consultar passeios',async()=>{const g=generacion;out.textContent='Carregando...';try{const rows=await rpc('admin_passeios_embarcacao',{p_embarcacao_id:b.id});if(g!==generacion||!autorizado)return;out.replaceChildren();if(!Array.isArray(rows)){out.textContent='Formato de resposta não reconhecido.';return;}for(const p of rows)out.append(tourEditor(p,b,()=>out.querySelector('form')?.scrollIntoView({block:'nearest'})));out.append(tourEditor(null,b));}catch(e){if(g===generacion)out.textContent=e.message;}});list.append(card);}if(!boats.length)list.textContent='Nenhuma empresa cadastrada.';}
  async function load(internal=false){if(!autorizado||(!internal&&busy))return;const g=generacion,n=++seq;lock(true);status.textContent='Carregando empresas...';try{const [boats,owners]=await Promise.all([rpc('admin_embarcacoes'),rpc('admin_proprietarios')]);if(g!==generacion||n!==seq||!autorizado)return;if(!Array.isArray(boats)||!Array.isArray(owners))throw Error('Resposta inesperada.');render(boats,owners);status.textContent=boats.length+' empresa(s) cadastrada(s).';}catch(e){if(g===generacion&&n===seq){list.replaceChildren();status.textContent=e.message;}if(internal)throw e;}finally{if(g===generacion&&n===seq&&!internal)lock(false);}}
