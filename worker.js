@@ -42,6 +42,14 @@ export default {
     const ip = request.headers.get("CF-Connecting-IP");
     const secret = env.LEME_INTERNAL_SECRET;
 
+    console.log("LEME_DIAGNOSTICO", {
+      ip_presente: Boolean(ip),
+      secret_presente: Boolean(secret),
+      secret_longitud: typeof secret === "string"
+        ? secret.trim().length
+        : 0
+    });
+
     if (!ip || !secret) {
       return resposta(
         503,
