@@ -1,6 +1,9 @@
 const LOGIN_URL =
   "https://sdojltyaccolilpmwktc.supabase.co/functions/v1/leme-login";
 
+const REGISTRO_PROPRIETARIO_URL =
+  "https://sdojltyaccolilpmwktc.supabase.co/functions/v1/leme-registro-proprietario";
+
 function resposta(status, mensagem) {
   return new Response(
     JSON.stringify({
@@ -21,7 +24,20 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname !== "/api/login") {
+    let destino;
+    let operacao;
+
+    if (url.pathname === "/api/login") {
+      destino = LOGIN_URL;
+      operacao = "LOGIN";
+
+    } else if (
+      url.pathname === "/api/registro-proprietario"
+    ) {
+      destino = REGISTRO_PROPRIETARIO_URL;
+      operacao = "REGISTRO_PROPRIETARIO";
+
+    } else {
       return env.ASSETS.fetch(request);
     }
 
@@ -35,7 +51,10 @@ export default {
 
     const origin = request.headers.get("Origin");
 
-    if (origin && origin !== "https://useleme.app.br") {
+    if (
+      origin &&
+      origin !== "https://useleme.app.br"
+    ) {
       return resposta(403, "Origem não autorizada.");
     }
 
@@ -54,8 +73,6 @@ export default {
       );
     }
 
-    console.log("LEME_SECRET_FORMATO_OK");
-
     if (!ip) {
       console.error("LEME_IP_INDISPONIVEL");
 
@@ -66,13 +83,45 @@ export default {
     }
 
     let etapa = "ler_corpo";
-    let ipHash = "";
 
     try {
-      const body = await request.text();
       const encoder = new TextEncoder();
+      const decoder = new TextDecoder();
 
-      if (!body || encoder.encode(body).byteLength > 4096) {
+      const reader = request.body?.getReader();
+
+      if (!reader) {
+        return resposta(400, "Solicitação inválida.");
+      }
+
+      let body = "";
+      let bytes = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+
+        if (done) break;
+
+        bytes += value.byteLength;
+
+        if (bytes > 4096) {
+          await reader.cancel();
+
+          return resposta(
+            413,
+            "Solicitação muito grande."
+          );
+        }
+
+        body += decoder.decode(
+          value,
+          { stream: true }
+        );
+      }
+
+      body += decoder.decode();
+
+      if (!body) {
         return resposta(400, "Solicitação inválida.");
       }
 
@@ -81,8 +130,6 @@ export default {
       } catch {
         return resposta(400, "Solicitação inválida.");
       }
-
-      console.log("LEME_01_CORPO_OK");
 
       etapa = "importar_chave";
 
@@ -102,18 +149,14 @@ export default {
         encoder.encode(ip)
       );
 
-      ipHash = Array.from(
+      const ipHash = Array.from(
         new Uint8Array(signature),
         b => b.toString(16).padStart(2, "0")
       ).join("");
 
-      console.log("LEME_03_HMAC_OK");
-
       etapa = "conectar_supabase";
 
-      console.log("LEME_04_FETCH_INICIO");
-
-      const upstream = await fetch(LOGIN_URL, {
+      const upstream = await fetch(destino, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -124,8 +167,12 @@ export default {
         redirect: "manual"
       });
 
-      if (upstream.status >= 300 && upstream.status < 400) {
+      if (
+        upstream.status >= 300 &&
+        upstream.status < 400
+      ) {
         console.error("LEME_REDIRECT_BLOQUEADO", {
+          operacao,
           status: upstream.status
         });
 
@@ -135,7 +182,8 @@ export default {
         );
       }
 
-      console.log("LEME_05_FETCH_RESPOSTA", {
+      console.log("LEME_API_RESPOSTA", {
+        operacao,
         status: upstream.status
       });
 
@@ -150,27 +198,12 @@ export default {
       });
 
     } catch (error) {
-      let detalhe = "Erro desconhecido";
-
-      if (error instanceof Error) {
-        detalhe = error.message
-          .replaceAll(secret.trim(), "[REDACTED]")
-          .replaceAll(ip, "[REDACTED]");
-
-        if (ipHash) {
-          detalhe = detalhe.replaceAll(
-            ipHash,
-            "[REDACTED]"
-          );
-        }
-      }
-
-      console.error("LEME_06_ERRO", {
+      console.error("LEME_API_ERRO", {
+        operacao,
         etapa,
         tipo: error instanceof Error
           ? error.name
-          : "UnknownError",
-        detalhe: detalhe.slice(0, 500)
+          : "UnknownError"
       });
 
       return resposta(
