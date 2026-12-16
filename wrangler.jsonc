@@ -13,5 +13,12 @@
     "directory": "./",
     "binding": "ASSETS",
     "html_handling": "none"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
   }
 }
