@@ -121,8 +121,19 @@ export default {
           "X-LEME-IP": ipHash
         },
         body: body,
-        redirect: "error"
+        redirect: "manual"
       });
+
+      if (upstream.status >= 300 && upstream.status < 400) {
+        console.error("LEME_REDIRECT_BLOQUEADO", {
+          status: upstream.status
+        });
+
+        return resposta(
+          503,
+          "Serviço temporariamente indisponível."
+        );
+      }
 
       console.log("LEME_05_FETCH_RESPOSTA", {
         status: upstream.status
@@ -139,15 +150,15 @@ export default {
       });
 
     } catch (error) {
-      let detalle = "Erro desconhecido";
+      let detalhe = "Erro desconhecido";
 
       if (error instanceof Error) {
-        detalle = error.message
+        detalhe = error.message
           .replaceAll(secret.trim(), "[REDACTED]")
           .replaceAll(ip, "[REDACTED]");
 
         if (ipHash) {
-          detalle = detalle.replaceAll(
+          detalhe = detalhe.replaceAll(
             ipHash,
             "[REDACTED]"
           );
@@ -159,7 +170,7 @@ export default {
         tipo: error instanceof Error
           ? error.name
           : "UnknownError",
-        detalle: detalle
+        detalhe: detalhe.slice(0, 500)
       });
 
       return resposta(
