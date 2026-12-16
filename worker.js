@@ -41,21 +41,24 @@ export default {
 
     const ip = request.headers.get("CF-Connecting-IP");
     const secret = env.LEME_INTERNAL_SECRET;
+
     if (
-  typeof secret !== "string" ||
-  !/^[a-f0-9]{64}$/.test(secret.trim())
-) {
-  console.error("LEME_SECRET_FORMATO_INVALIDO");
+      typeof secret !== "string" ||
+      !/^[a-f0-9]{64}$/.test(secret.trim())
+    ) {
+      console.error("LEME_SECRET_FORMATO_INVALIDO");
 
-  return resposta(
-    503,
-    "Serviço temporariamente indisponível."
-  );
-}
+      return resposta(
+        503,
+        "Serviço temporariamente indisponível."
+      );
+    }
 
-console.log("LEME_SECRET_FORMATO_OK");
+    console.log("LEME_SECRET_FORMATO_OK");
 
-    if (!ip || typeof secret !== "string" || !secret.trim()) {
+    if (!ip) {
+      console.error("LEME_IP_INDISPONIVEL");
+
       return resposta(
         503,
         "Serviço temporariamente indisponível."
@@ -63,11 +66,13 @@ console.log("LEME_SECRET_FORMATO_OK");
     }
 
     let etapa = "ler_corpo";
+    let ipHash = "";
 
     try {
       const body = await request.text();
+      const encoder = new TextEncoder();
 
-      if (!body || body.length > 4096) {
+      if (!body || encoder.encode(body).byteLength > 4096) {
         return resposta(400, "Solicitação inválida.");
       }
 
@@ -80,8 +85,6 @@ console.log("LEME_SECRET_FORMATO_OK");
       console.log("LEME_01_CORPO_OK");
 
       etapa = "importar_chave";
-
-      const encoder = new TextEncoder();
 
       const key = await crypto.subtle.importKey(
         "raw",
@@ -99,7 +102,7 @@ console.log("LEME_SECRET_FORMATO_OK");
         encoder.encode(ip)
       );
 
-      const ipHash = Array.from(
+      ipHash = Array.from(
         new Uint8Array(signature),
         b => b.toString(16).padStart(2, "0")
       ).join("");
@@ -136,12 +139,27 @@ console.log("LEME_SECRET_FORMATO_OK");
       });
 
     } catch (error) {
+      let detalle = "Erro desconhecido";
+
+      if (error instanceof Error) {
+        detalle = error.message
+          .replaceAll(secret.trim(), "[REDACTED]")
+          .replaceAll(ip, "[REDACTED]");
+
+        if (ipHash) {
+          detalle = detalle.replaceAll(
+            ipHash,
+            "[REDACTED]"
+          );
+        }
+      }
 
       console.error("LEME_06_ERRO", {
         etapa,
         tipo: error instanceof Error
           ? error.name
-          : "UnknownError"
+          : "UnknownError",
+        detalle: detalle
       });
 
       return resposta(
