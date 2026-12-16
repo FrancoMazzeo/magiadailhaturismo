@@ -4,6 +4,9 @@ const LOGIN_URL =
 const REGISTRO_PROPRIETARIO_URL =
   "https://sdojltyaccolilpmwktc.supabase.co/functions/v1/leme-registro-proprietario";
 
+const REGISTRO_EQUIPE_URL =
+  "https://sdojltyaccolilpmwktc.supabase.co/functions/v1/leme-registro-equipe";
+
 function resposta(status, mensagem) {
   return new Response(
     JSON.stringify({
@@ -36,6 +39,12 @@ export default {
     ) {
       destino = REGISTRO_PROPRIETARIO_URL;
       operacao = "REGISTRO_PROPRIETARIO";
+
+    } else if (
+      url.pathname === "/api/registro-equipe"
+    ) {
+      destino = REGISTRO_EQUIPE_URL;
+      operacao = "REGISTRO_EQUIPE";
 
     } else {
       return env.ASSETS.fetch(request);
