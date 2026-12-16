@@ -41,6 +41,19 @@ export default {
 
     const ip = request.headers.get("CF-Connecting-IP");
     const secret = env.LEME_INTERNAL_SECRET;
+    if (
+  typeof secret !== "string" ||
+  !/^[a-f0-9]{64}$/.test(secret.trim())
+) {
+  console.error("LEME_SECRET_FORMATO_INVALIDO");
+
+  return resposta(
+    503,
+    "Serviço temporariamente indisponível."
+  );
+}
+
+console.log("LEME_SECRET_FORMATO_OK");
 
     if (!ip || typeof secret !== "string" || !secret.trim()) {
       return resposta(
