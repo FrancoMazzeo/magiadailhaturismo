@@ -42,24 +42,32 @@ export default {
     const ip = request.headers.get("CF-Connecting-IP");
     const secret = env.LEME_INTERNAL_SECRET;
 
-    console.log("LEME_01_CONFIG", {
-      ip_presente: Boolean(ip),
-      secret_presente: Boolean(secret),
-      secret_longitud: typeof secret === "string"
-        ? secret.trim().length
-        : 0
-    });
-
-    if (!ip || !secret) {
+    if (!ip || typeof secret !== "string" || !secret.trim()) {
       return resposta(
         503,
         "Serviço temporariamente indisponível."
       );
     }
 
-    let etapa = "importar_chave";
+    let etapa = "ler_corpo";
 
     try {
+      const body = await request.text();
+
+      if (!body || body.length > 4096) {
+        return resposta(400, "Solicitação inválida.");
+      }
+
+      try {
+        JSON.parse(body);
+      } catch {
+        return resposta(400, "Solicitação inválida.");
+      }
+
+      console.log("LEME_01_CORPO_OK");
+
+      etapa = "importar_chave";
+
       const encoder = new TextEncoder();
 
       const key = await crypto.subtle.importKey(
@@ -69,8 +77,6 @@ export default {
         false,
         ["sign"]
       );
-
-      console.log("LEME_02_CHAVE_OK");
 
       etapa = "gerar_assinatura";
 
@@ -98,7 +104,7 @@ export default {
           "X-LEME-Internal": secret.trim(),
           "X-LEME-IP": ipHash
         },
-        body: request.body,
+        body: body,
         redirect: "error"
       });
 
