@@ -482,6 +482,8 @@ body:has(#panel[hidden]) main{width:auto;padding:24px 16px;}
 .owner-notif-foot>*{flex:1;min-width:0}
 .owner-notif-foot a{display:block;text-align:center;text-decoration:none;font-size:13px;font-weight:700;border-radius:8px;padding:12px;background:#327849;color:white}
 .owner-notif-foot a:hover{background:#246638}
+#ownerNotifPanel .owner-notif-contact{background:#327849;color:#fff;border-color:#327849;min-height:42px;font-weight:700}
+#ownerNotifPanel .owner-notif-contact:hover:not(:disabled){background:#246638}
 .owner-notif-foot a[aria-disabled=true]{pointer-events:none;opacity:.5}
 .owner-notif-foot .nota{text-align:center;margin:0}
 @media(max-width:430px){#ownerTabs button{font-size:12px;padding:12px 3px}#ownerNotifBell{gap:3px}#ownerNotifBell svg{width:15px;height:15px}.owner-notif-foot{gap:5px}.owner-notif-foot a,#ownerNotifPanel .owner-notif-foot button{padding:10px 6px;font-size:12px}}
@@ -691,6 +693,7 @@ const ownerNotif = (() => {
   let version=0, viewVersion=0, timer=null, running=false, pending=false,
       baseline=null, unread=0, latestCode=null, available=false,
       sound=false, audio=null, errorText='';
+  let contactWindow=null, preparedContact=null;
   let past=false, cursor=null, dates=[], moreDates=false, selected=null,
       itemCursor=null, items=[], moreItems=false, autoToday=true, loaded=false, today=null;
   const get=s=>el('ownerNotif'+s);
@@ -731,23 +734,86 @@ const ownerNotif = (() => {
   function actionButton(label,fn,key){
     const b=node('button',label);b.type='button';b.dataset.notifFocus=key;b.onclick=fn;return b;
   }
-  function contact(r){
-    if(r.estado_reserva!=='confirmada'||typeof r.whatsapp!=='string'||!/^\+[1-9]\d{7,14}$/.test(r.whatsapp)||!isDate(r.fecha)||r.fecha<(today||hoje()))return null;
+  const saldoValido=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isFinite(Number(v))&&Number(v)>=0;
+  const contatoValido=r=>Boolean(r&&r.estado_reserva==='confirmada'&&typeof r.whatsapp==='string'&&/^\+[1-9]\d{7,14}$/.test(r.whatsapp)&&isCode(r.codigo)&&isDate(r.fecha)&&r.fecha>=hoje());
+  function urlContato(r){
+    if(!contatoValido(r))throw Error('Contato indisponível para esta reserva.');
     const cliente=String(r.nome_cliente||'').trim();
-    const text=[
+    const pax=String(r.pasajeros);
+    const linhas=[
       'Olá'+(cliente?', '+cliente:'')+'! Tudo bem?',
       '',
-      'Aqui é da '+String(r.nome_empresa||'empresa responsável pelo passeio')+'. Estamos confirmando sua reserva '+codeText(r.codigo)+' para o passeio '+String(r.nome_passeio||'')+', dia '+dateText(r.fecha)+', às '+fmtTime(r.hora_inicio)+', para '+String(r.pasajeros)+' passageiro(s).',
+      'Aqui é da '+String(r.nome_empresa||'empresa responsável pelo passeio')+'.',
       '',
-      'Podemos confirmar sua presença? Caso não possa comparecer, pedimos que nos avise com antecedência.',
-      '',
-      'Obrigado!'
-    ].join('\n');
-    const url=new URL('https://wa.me/'+r.whatsapp.slice(1));url.searchParams.set('text',text);
-    const a=node('a','Falar com cliente');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';
-    a.dataset.notifFocus='contact-'+r.codigo;
-    a.onclick=e=>{if(running||!visible())e.preventDefault();};
+      'Sua reserva *'+codeText(r.codigo)+'* para o passeio '+String(r.nome_passeio||'')+', no dia '+dateText(r.fecha)+', às '+fmtTime(r.hora_inicio)+', para '+pax+' '+(Number(r.pasajeros)===1?'passageiro':'passageiros')+', está confirmada. ✅',
+      ''
+    ];
+    if(saldoValido(r.saldo_restante)&&Number(r.saldo_restante)>0){
+      linhas.push('*Saldo restante: '+moeda(r.saldo_restante)+'.*','','Para agilizar o seu embarque, você prefere realizar o pagamento antecipadamente de forma online ou pagar no momento do embarque?');
+    }else if(saldoValido(r.saldo_restante)&&Number(r.saldo_restante)===0){
+      linhas.push('Sua reserva não possui saldo pendente. Para agilizar o embarque, pedimos que chegue com 30 minutos de antecedência.');
+    }else{
+      // Se o saldo não for verificável, não solicitar pagamento nem afirmar quitação.
+      linhas.push('Para agilizar o embarque, pedimos que chegue com 30 minutos de antecedência.');
+    }
+    linhas.push('','Agradecemos pela preferência!');
+    const url=new URL('https://wa.me/'+r.whatsapp.slice(1));url.searchParams.set('text',linhas.join('\n'));
+    return url.href;
+  }
+  function fecharContatoPendente(){
+    if(contactWindow){try{if(!contactWindow.closed)contactWindow.close();}catch{}contactWindow=null;}
+    preparedContact=null;
+  }
+  function contact(r){
+    if(!contatoValido(r))return null;
+    const b=actionButton('Falar com cliente',()=>abrirContato(r),'contact-'+r.codigo);
+    b.className='owner-notif-contact';
+    return b;
+  }
+  function fallbackContact(r){
+    const prepared=preparedContact;
+    if(!prepared||prepared.codigo!==String(r.codigo)||!validView(prepared.v,prepared.w)||Date.now()>prepared.expira)return null;
+    const a=node('a','Abrir WhatsApp');a.href=prepared.url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';
+    a.onclick=e=>{
+      if(preparedContact!==prepared||running||!validView(prepared.v,prepared.w)||Date.now()>prepared.expira){
+        e.preventDefault();preparedContact=null;render();
+      }
+    };
     return a;
+  }
+  async function abrirContato(r){
+    if(running||!visible()||!contatoValido(r))return;
+    const w=viewVersion,codigo=Number(r.codigo),fecha=r.fecha;
+    if(!Number.isSafeInteger(codigo+1))return;
+    fecharContatoPendente();
+    let popup=null;
+    try{
+      popup=window.open('about:blank','_blank');
+      if(popup){popup.opener=null;popup.document.title='LEME — WhatsApp';popup.document.body.textContent='Preparando mensagem…';contactWindow=popup;}
+    }catch{if(popup){try{popup.close();}catch{}}popup=null;contactWindow=null;}
+    return run(async v=>{
+      try{
+        // Ler o valor e o telefone atuais imediatamente antes de abrir o WhatsApp.
+        const z=await rpc('proprietario_notificacoes_dia',{p_fecha:fecha,p_antes_codigo:codigo+1,p_limite:1});
+        if(!validView(v,w)){if(popup&&!popup.closed)popup.close();return;}
+        if(z?.sucesso!==true||z.fecha!==fecha||!Array.isArray(z.notificacoes))throw Error('Resposta inválida');
+        const atual=z.notificacoes.find(x=>String(x.codigo)===String(codigo)&&x.fecha===fecha);
+        if(!atual)throw Error('Reserva indisponível.');
+        items=items.map(x=>String(x.codigo)===String(codigo)?atual:x);
+        const url=urlContato(atual);
+        if(popup&&!popup.closed){
+          popup.location.replace(url);contactWindow=null;
+          errorText=saldoValido(atual.saldo_restante)?'Mensagem preparada. Confira e envie pelo WhatsApp.':'Saldo em revisão. Mensagem preparada sem cobrança.';
+        }else{
+          contactWindow=null;
+          preparedContact={codigo:String(codigo),v,w,url,expira:Date.now()+30000};
+          errorText=saldoValido(atual.saldo_restante)?'Toque em Abrir WhatsApp.':'Saldo em revisão. Toque em Abrir WhatsApp para uma mensagem sem cobrança.';
+        }
+      }catch(e){
+        fecharContatoPendente();
+        if(validView(v,w))errorText='Não foi possível preparar o contato. Confira a reserva e tente novamente.';
+      }
+    });
   }
   function renderItem(r){
     const item=node('article',null,'owner-notif-item'+(r.lida?'':' unread'));
@@ -759,6 +825,7 @@ const ownerNotif = (() => {
     const when=node('time','Venda confirmada: '+stamp(r.confirmada_en));if(r.confirmada_en)when.dateTime=String(r.confirmada_en);item.append(when);
     const foot=node('div',null,'owner-notif-foot');
     const a=contact(r);if(a)foot.append(a);
+    const fallback=fallbackContact(r);if(fallback)foot.append(fallback);
     if(r.lida)foot.append(node('span','Lida','nota'));
     else foot.append(actionButton('Marcar como lida',()=>mark(r.codigo,false),'read-'+r.codigo));
     item.append(foot);return item;
@@ -803,7 +870,7 @@ const ownerNotif = (() => {
       }
     }catch{}
   }
-  function clearItems(){selected=null;itemCursor=null;items=[];moreItems=false;}
+  function clearItems(){fecharContatoPendente();selected=null;itemCursor=null;items=[];moreItems=false;}
   function clearView(){
     viewVersion++;past=false;cursor=null;dates=[];moreDates=false;clearItems();autoToday=true;loaded=false;today=null;
   }
@@ -828,7 +895,7 @@ const ownerNotif = (() => {
     const r=await rpc('proprietario_notificacoes_dia',{p_fecha:day,p_antes_codigo:before,p_limite:PAGE});
     if(!validView(v,w))return;
     if(r?.sucesso!==true||r.fecha!==day||typeof r.tem_mais!=='boolean'||!Array.isArray(r.notificacoes)||r.notificacoes.some(n=>!isCode(n.codigo)||n.fecha!==day||typeof n.lida!=='boolean'))throw Error('Reservas inválidas');
-    items=r.notificacoes;moreItems=r.tem_mais;
+    preparedContact=null;items=r.notificacoes;moreItems=r.tem_mais;
   }
   async function run(fn){
     if(!active()||running)return false;
@@ -864,7 +931,7 @@ const ownerNotif = (() => {
   }
   function changeItems(value){
     if(!visible()||running||!selected)return;
-    viewVersion++;itemCursor=value;items=[];moreItems=false;render();refreshView();
+    fecharContatoPendente();viewVersion++;itemCursor=value;items=[];moreItems=false;render();refreshView();
   }
   function mark(code,all){
     if(!visible()||!available||!isCode(code))return;
