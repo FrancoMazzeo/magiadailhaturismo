@@ -452,34 +452,53 @@ body:has(#panel[hidden]) main{width:auto;padding:24px 16px;}
 #login a{color:white;} #panel section{background:rgba(255,255,255,.96);} #panel>section:first-child{background:rgba(4,62,71,.91);}
 @media(max-width:600px){body,body:has(#panel[hidden]){background-size:100% auto;}header h1{font-size:25px;}}
 </style><style id="leme-notificacoes-estilo">
-.owner-notif-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-#ownerNotifBell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;margin:0;background:#ffffff20;border:1px solid #ffffff65;border-radius:12px;color:white}
-#ownerNotifBell:hover,#ownerNotifBell[aria-expanded=true]{background:#ffffff40}
-#ownerNotifCount{position:absolute;top:-6px;right:-6px;background:#b52d35;color:white;font-size:11px;line-height:1;padding:5px;min-width:20px;border-radius:14px;text-align:center;border:1px solid white}
-#ownerNotifPanel{margin-top:19px;padding:16px;border-radius:12px;background:#f8fbfb;color:#18343d;text-align:left;overflow-wrap:anywhere}
-.owner-notif-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.owner-notif-heading h3{font-size:18px;margin:0}
-.owner-notif-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-#ownerNotifPanel button{width:auto;min-height:40px;padding:9px 12px;margin:0;border:1px solid #cddcde;background:white;color:#075c68;font-size:13px}
+#ownerTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#ownerTabs[hidden]{display:none!important}
+#ownerTabs button{min-width:0;padding:12px 5px;font-size:14px;line-height:1.25}
+#ownerNotifBell{position:relative;display:flex;align-items:center;justify-content:center;gap:5px}
+#ownerNotifBell svg{width:19px;height:19px;flex-shrink:0}
+#ownerNotifCount{position:absolute;top:-6px;right:-3px;background:#b52d35;color:white;font-size:11px;line-height:1;padding:5px;min-width:20px;border-radius:14px;text-align:center;border:1px solid white}
+#ownerNotifPanel{text-align:left;overflow-wrap:anywhere}
+#ownerNotifPanel h2{margin:0 0 12px}
+.owner-notif-tools,.owner-notif-filters,.owner-notif-page{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#ownerNotifPanel button{width:auto;min-height:42px;padding:9px 12px;margin:0;border:1px solid #cddcde;background:white;color:#075c68;font-size:13px}
 #ownerNotifPanel button:hover:not(:disabled){background:#e8f5f3}
-#ownerNotifPanel button[aria-pressed=true]{color:#17683b;background:#d9f4e3;border-color:#b8ddc5}
-#ownerNotifAll{margin-left:auto!important}
+#ownerNotifPanel button[aria-pressed=true]{color:#fff;background:#075c68;border-color:#075c68}
+.owner-notif-filters button{flex:1}
 #ownerNotifStatus{margin:8px 0;font-size:13px;color:#52666d}
-#ownerNotifList{max-height:min(55vh,460px);overflow-y:auto;overscroll-behavior:contain}
-.owner-notif-item{padding:13px;margin:0 0 9px;background:#fff;border:1px solid #d6e0e2;border-radius:10px}
+.owner-notif-day{border:1px solid #d6e0e2;border-radius:12px;margin:10px 0;overflow:hidden;background:#fff}
+#ownerNotifPanel .owner-notif-day-toggle{display:flex;align-items:center;text-align:left;gap:10px;border:0;border-radius:0;width:100%;padding:15px;min-height:65px}
+.owner-notif-day-toggle .date-info{flex:1;min-width:0}
+.owner-notif-day-toggle .date-info strong,.owner-notif-day-toggle .date-info small{display:block}
+.owner-notif-day-toggle small{font-weight:400;color:#52666d;font-size:12px;margin-top:4px}
+.owner-notif-day-toggle .day-unread{background:#b52d35;color:white;padding:5px 8px;border-radius:12px;font-size:11px;white-space:nowrap}
+.owner-notif-day-content{padding:0 12px 12px;border-top:1px solid #e3ecec}
+.owner-notif-item{padding:13px;margin:9px 0;background:#fff;border:1px solid #d6e0e2;border-radius:10px}
 .owner-notif-item.unread{background:#e9f6f3;border-left:4px solid #168f91}
-.owner-notif-item h4{font-size:15px;margin:0 0 5px}
+.owner-notif-item h4{font-size:15px;margin:0 0 7px}
 .owner-notif-item p{font-size:13px;line-height:1.5;margin:4px 0}
-.owner-notif-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px}
-.owner-notif-foot time{font-size:12px;color:#52666d}
-.owner-notif-page{display:flex;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
-@media(max-width:420px){.perfil{gap:10px}.owner-notif-actions{gap:5px}.owner-notif-actions #sair{padding:10px}.perfil>div:first-child{min-width:0}.perfil h2{font-size:18px}#ownerNotifPanel{padding:12px}}
+.owner-notif-item time{font-size:12px;color:#52666d;display:block;margin:8px 0}
+.owner-notif-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.owner-notif-foot>*{flex:1;min-width:0}
+.owner-notif-foot a{display:block;text-align:center;text-decoration:none;font-size:13px;font-weight:700;border-radius:8px;padding:12px;background:#327849;color:white}
+.owner-notif-foot a:hover{background:#246638}
+.owner-notif-foot a[aria-disabled=true]{pointer-events:none;opacity:.5}
+.owner-notif-foot .nota{text-align:center;margin:0}
+@media(max-width:430px){#ownerTabs button{font-size:12px;padding:12px 3px}#ownerNotifBell{gap:3px}#ownerNotifBell svg{width:15px;height:15px}.owner-notif-foot{gap:5px}.owner-notif-foot a,#ownerNotifPanel .owner-notif-foot button{padding:10px 6px;font-size:12px}}
 </style>
 </head><body><header><div><h1 id="companyName">LEME</h1><p>Seu barco. Seu comando.</p><p id="areaTitulo">Área operacional</p></div></header><main>
 <section id="login"><h2>Acesso operacional</h2><p id="loginMensagem" role="status">Verificando sua sessão...</p><a href="leme.html">Voltar ao acesso LEME</a><button id="logoutLogin" type="button">Sair da conta</button></section>
-<div id="panel" hidden><section><div class="perfil"><div><h2 id="nome"></h2><span id="perfil"></span></div><div class="owner-notif-actions"><button id="ownerNotifBell" type="button" aria-label="Notificações de vendas" aria-controls="ownerNotifPanel" aria-expanded="false" hidden><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="ownerNotifCount" hidden></span></button><button id="sair" class="sair">Sair</button></div></div>
-<div id="ownerNotifPanel" hidden aria-labelledby="ownerNotifTitle"><div class="owner-notif-heading"><h3 id="ownerNotifTitle">Notificações de vendas</h3><button type="button" id="ownerNotifClose" aria-label="Fechar notificações">Fechar</button></div><div class="owner-notif-tools"><button type="button" id="ownerNotifSound" aria-pressed="false">Ativar som</button><button type="button" id="ownerNotifReload">Atualizar</button><button type="button" id="ownerNotifAll" disabled>Marcar todas como lidas</button></div><p id="ownerNotifStatus" role="status"></p><div id="ownerNotifList"></div><div class="owner-notif-page"><button type="button" id="ownerNotifLatest" hidden>Mais recentes</button><button type="button" id="ownerNotifMore" hidden>Ver anteriores</button></div><p class="nota" style="margin-bottom:0">As vendas são atualizadas automaticamente. Para ouvir os avisos, mantenha o painel aberto e ative o som.</p></div></section>
-<nav id="ownerTabs" class="owner-tabs" hidden aria-label="Áreas do proprietário"><button id="ownerReservas" type="button" aria-pressed="true">Reservas</button><button id="ownerCheckin" type="button" aria-pressed="false">Check-in</button></nav><section id="ownerArea" hidden><h2>Reservas</h2><div id="ownerTourWrap"><label>Selecione o passeio</label><select id="ownerTour" hidden></select><div id="ownerTourCards" class="owner-tour-cards" role="group" aria-label="Selecione o passeio"></div></div><h3>Próximos 7 dias</h3><div id="ownerWeek" class="calendario"></div><details id="ownerMonthDetails"><summary>Calendário completo</summary><div class="mes-nav"><button id="ownerPrev" type="button">‹</button><strong id="ownerMonthTitle"></strong><button id="ownerNext" type="button">›</button></div><div id="ownerMonthGrid" class="calendario"></div></details><h3 id="ownerDateTitle"></h3><div id="ownerCounts" class="owner-counts"></div><div id="ownerBar" class="barra"></div><p id="ownerStatus" role="status" class="nota"></p><label for="ownerQty" style="text-align:center">Passageiros</label><div class="pax-stepper"><button id="ownerMinus" type="button" aria-label="Diminuir passageiros">−</button><input id="ownerQty" type="number" value="1" min="1" step="1" inputmode="numeric" aria-label="Passageiros" aria-describedby="ownerQtyHint"><button id="ownerPlus" type="button" aria-label="Aumentar passageiros">+</button></div><p id="ownerQtyHint" class="nota" role="status" aria-live="polite" hidden></p><button id="ownerConfirm" type="button" class="confirmar" disabled>Confirmar reserva</button><button id="ownerFreeze" type="button" style="background:#e6f2f8;color:#075c68;border:1px solid #aacbdc" disabled>Congelar vagas</button><button id="ownerRetry" type="button" hidden>Verificar solicitação anterior</button><p id="ownerActionStatus" role="status" class="status"></p><details id="ownerDaily"><summary style="cursor:pointer;font-weight:bold;padding:15px 0">Reservas do dia</summary><div id="ownerDailyList"></div><p id="ownerDailyStatus" role="status"></p><button id="ownerDailyRetry" hidden type="button">Verificar operação anterior</button></details><details id="ownerSellers"><summary style="cursor:pointer;font-weight:bold;padding:15px 0">Gerenciar vendedores</summary><div class="cartao"><h3>Convite para novos vendedores</h3><p class="nota">Convite individual de uso único, válido por 72 horas. Gere um novo somente depois que o anterior for utilizado ou se quiser revogá-lo.</p><button id="sellerInvite" type="button">Gerar convite de vendedor</button><p id="sellerInviteInfo" class="nota" role="status" aria-live="polite" hidden></p><input id="sellerLink" readonly hidden aria-label="Link de cadastro" autocomplete="off"><button id="sellerCopy" type="button" hidden>Copiar link de cadastro</button></div><button id="sellerRefresh" type="button">Atualizar vendedores</button><div id="sellerList"></div><p id="sellerStatus" role="status"></p></details><button id="ownerRefresh" type="button">Atualizar</button></section><section class="checkin-area"><h2>Calendário de saídas</h2><label for="barco">Embarcação</label><select id="barco"></select><label for="passeio">Passeio</label><select id="passeio"></select><div class="mes-nav"><button id="prev">‹</button><strong id="mes"></strong><button id="next">›</button></div><div id="dias" class="calendario"></div><p class="nota">Número de vagas disponíveis por dia.</p><button id="refresh">Atualizar</button><p id="status" role="status"></p><h3 id="dataTitulo"></h3><div id="kpis" class="kpis"></div><div id="barra" class="barra"></div><p id="situacao" class="nota"></p></section>
+<div id="panel" hidden><section><div class="perfil"><div><h2 id="nome"></h2><span id="perfil"></span></div><button id="sair" class="sair">Sair</button></div></section>
+<nav id="ownerTabs" class="owner-tabs" hidden aria-label="Áreas do proprietário"><button id="ownerReservas" type="button" aria-pressed="true">Reservas</button><button id="ownerNotifBell" type="button" aria-label="Notificações" aria-controls="ownerNotifPanel" aria-pressed="false" hidden><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span>Notificações</span><span id="ownerNotifCount" hidden></span></button><button id="ownerCheckin" type="button" aria-pressed="false">Check-in</button></nav><section id="ownerNotifPanel" hidden aria-labelledby="ownerNotifTitle">
+<h2 id="ownerNotifTitle">Notificações de vendas</h2>
+<div class="owner-notif-tools"><button type="button" id="ownerNotifSound" aria-pressed="false">Ativar som</button><button type="button" id="ownerNotifReload">Atualizar</button><button type="button" id="ownerNotifAll" disabled>Marcar todas como lidas</button></div>
+<p id="ownerNotifStatus" role="status"></p>
+<div class="owner-notif-filters" role="group" aria-label="Datas dos passeios"><button type="button" id="ownerNotifUpcoming" aria-pressed="true">Próximos passeios</button><button type="button" id="ownerNotifPast" aria-pressed="false">Passeios anteriores</button></div>
+<div id="ownerNotifList"></div>
+<div class="owner-notif-page"><button type="button" id="ownerNotifLatest" hidden>Voltar ao início</button><button type="button" id="ownerNotifMore" hidden>Ver mais datas</button></div>
+<p class="nota" style="margin-bottom:0">Totais de reservas notificadas, não de passageiros liberados. As vendas são atualizadas automaticamente. Ative o som para ouvir novas notificações com o painel aberto.</p>
+</section>
+<section id="ownerArea" hidden><h2>Reservas</h2><div id="ownerTourWrap"><label>Selecione o passeio</label><select id="ownerTour" hidden></select><div id="ownerTourCards" class="owner-tour-cards" role="group" aria-label="Selecione o passeio"></div></div><h3>Próximos 7 dias</h3><div id="ownerWeek" class="calendario"></div><details id="ownerMonthDetails"><summary>Calendário completo</summary><div class="mes-nav"><button id="ownerPrev" type="button">‹</button><strong id="ownerMonthTitle"></strong><button id="ownerNext" type="button">›</button></div><div id="ownerMonthGrid" class="calendario"></div></details><h3 id="ownerDateTitle"></h3><div id="ownerCounts" class="owner-counts"></div><div id="ownerBar" class="barra"></div><p id="ownerStatus" role="status" class="nota"></p><label for="ownerQty" style="text-align:center">Passageiros</label><div class="pax-stepper"><button id="ownerMinus" type="button" aria-label="Diminuir passageiros">−</button><input id="ownerQty" type="number" value="1" min="1" step="1" inputmode="numeric" aria-label="Passageiros" aria-describedby="ownerQtyHint"><button id="ownerPlus" type="button" aria-label="Aumentar passageiros">+</button></div><p id="ownerQtyHint" class="nota" role="status" aria-live="polite" hidden></p><button id="ownerConfirm" type="button" class="confirmar" disabled>Confirmar reserva</button><button id="ownerFreeze" type="button" style="background:#e6f2f8;color:#075c68;border:1px solid #aacbdc" disabled>Congelar vagas</button><button id="ownerRetry" type="button" hidden>Verificar solicitação anterior</button><p id="ownerActionStatus" role="status" class="status"></p><details id="ownerDaily"><summary style="cursor:pointer;font-weight:bold;padding:15px 0">Reservas do dia</summary><div id="ownerDailyList"></div><p id="ownerDailyStatus" role="status"></p><button id="ownerDailyRetry" hidden type="button">Verificar operação anterior</button></details><details id="ownerSellers"><summary style="cursor:pointer;font-weight:bold;padding:15px 0">Gerenciar vendedores</summary><div class="cartao"><h3>Convite para novos vendedores</h3><p class="nota">Convite individual de uso único, válido por 72 horas. Gere um novo somente depois que o anterior for utilizado ou se quiser revogá-lo.</p><button id="sellerInvite" type="button">Gerar convite de vendedor</button><p id="sellerInviteInfo" class="nota" role="status" aria-live="polite" hidden></p><input id="sellerLink" readonly hidden aria-label="Link de cadastro" autocomplete="off"><button id="sellerCopy" type="button" hidden>Copiar link de cadastro</button></div><button id="sellerRefresh" type="button">Atualizar vendedores</button><div id="sellerList"></div><p id="sellerStatus" role="status"></p></details><button id="ownerRefresh" type="button">Atualizar</button></section><section class="checkin-area"><h2>Calendário de saídas</h2><label for="barco">Embarcação</label><select id="barco"></select><label for="passeio">Passeio</label><select id="passeio"></select><div class="mes-nav"><button id="prev">‹</button><strong id="mes"></strong><button id="next">›</button></div><div id="dias" class="calendario"></div><p class="nota">Número de vagas disponíveis por dia.</p><button id="refresh">Atualizar</button><p id="status" role="status"></p><h3 id="dataTitulo"></h3><div id="kpis" class="kpis"></div><div id="barra" class="barra"></div><p id="situacao" class="nota"></p></section>
 <section class="checkin-area"><h2>Venda direta</h2><form id="venda"><label for="q">Passageiros</label><div class="pax-stepper"><button type="button" id="qMinus" aria-label="Diminuir passageiros">−</button><input id="q" type="number" min="1"  value="1" readonly aria-label="Quantidade de passageiros" inputmode="none"><button type="button" id="qPlus" aria-label="Aumentar passageiros">+</button></div><label for="cliente">Nome do cliente</label><input id="cliente" maxlength="120"><label for="telefone">WhatsApp do cliente</label><div class="ddi-row"><select id="telefonePais" aria-label="País / código internacional"><option value="54" aria-label="Argentina +54">+54</option><option value="55" aria-label="Brasil +55">+55</option><option value="598" aria-label="Uruguai +598">+598</option><option value="56" aria-label="Chile +56">+56</option><option value="595" aria-label="Paraguai +595">+595</option><option value="591" aria-label="Bolívia +591">+591</option><option value="351" aria-label="Portugal +351">+351</option><option value="34" aria-label="Espanha +34">+34</option><option value="1" aria-label="EUA / Canadá +1">+1</option><option value="">Outro</option></select><input id="telefone" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel-national" aria-label="Número do WhatsApp" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div><p class="nota">Nome e WhatsApp obrigatórios para datas futuras.</p><div class="valores" id="total"></div><button id="iniciar">Iniciar venda</button></form><div id="hold" class="cartao" hidden><h3>Venda em andamento</h3><p id="holdInfo"></p><p id="prazo"></p><fieldset id="metodo" class="payment-options"><legend>Forma de pagamento</legend><label><input type="radio" name="metodo-direta" value="PIX"> PIX</label><label><input type="radio" name="metodo-direta" value="Cartao"> Cartão</label><label><input type="radio" name="metodo-direta" value="Dinheiro"> Dinheiro</label></fieldset><button id="confirmar" class="confirmar">Confirmar pagamento recebido</button><button id="cancelar" class="sair">Cancelar venda</button></div><p id="vmsg" role="status"></p></section>
 <section class="checkin-area"><h2>Reservas</h2><label for="busca">Buscar reserva</label><input id="busca" type="search" placeholder="Cliente, vendedor ou código"><label for="filtro">Origem / vendedor</label><select id="filtro"></select><div id="ownerCheckinSummary" class="cartao" hidden></div><div id="lista"></div><p id="rmsg" role="status"></p></section></div></main><footer>LEME — Caixa</footer><script>
 const db=window.supabase.createClient("https://sdojltyaccolilpmwktc.supabase.co","sb_publishable_nFVPJZvIdyXGQvOt70BK3Q_X-rUY-y_");
@@ -491,26 +510,30 @@ function options(id,items){let old=el(id).value;el(id).replaceChildren(...items.
 function setTours(){tours=(ctx.embarcacoes||[]).find(b=>String(b.id)===el('barco').value)?.paseos||[];options('passeio',tours.map(p=>[p.id,p.nombre+' · '+String(p.hora_inicio).slice(0,5)]));}
 async function access(){ownerNotif.stop();let g=++generation;try{const user=await db.auth.getUser();if(user.error||!user.data?.user)throw Error('Sessão indisponível. Volte ao acesso LEME.');let c=await rpc('caixa_contexto');const identity=await rpc('leme_identidade');if(g!==generation)return;if(!c||!c.usuario_id)throw Error('Acesso não autorizado');if(identity?.autorizado!==true)throw Error('Acesso não autorizado');const company=(identity.identidades||[]).find(x=>String(x.embarcacao_id)===String(c.embarcacao_id)&&x.perfil===c.perfil);if(!c.administrador&&!company)throw Error('Identidade operacional indisponível');msg('companyName',company?.nome_comercial||'LEME');ctx=c;options('barco',(c.embarcacoes||[]).map(b=>[b.id,b.nombre]));if(!c.administrador)el('barco').value=String(c.embarcacao_id);setTours();try{hold=JSON.parse(localStorage.getItem(key())||'null')}catch{hold=null}msg('nome','Olá, '+c.nombre+'!');configureProfile(c);el('login').hidden=true;el('panel').hidden=false;ownerNotif.start();await refresh();}catch(e){if(g===generation){ownerNotif.stop();ctx=null;el('panel').hidden=true;el('login').hidden=false;msg('loginMensagem',e.message)}}}
 function showOwnerTab(tab){
-    if(ctx?.perfil!=='proprietario')return;
+    if(ctx?.perfil!=='proprietario'||ctx.administrador)return;
     if(busy)return;
     if(hold)tab='checkin';
     el('ownerArea').hidden=tab!=='reservas';
+    el('ownerNotifPanel').hidden=tab!=='notificacoes';
     document.querySelectorAll('.checkin-area').forEach(x=>x.hidden=tab!=='checkin');
     el('ownerReservas').setAttribute('aria-pressed',String(tab==='reservas'));
+    el('ownerNotifBell').setAttribute('aria-pressed',String(tab==='notificacoes'));
     el('ownerCheckin').setAttribute('aria-pressed',String(tab==='checkin'));
+    ownerNotif.tabChanged();
     if(tab==='reservas')ownerRefresh();
-    else {if(!hold){el('passeio').value=el('ownerTour').value;date=ownerDate;month=date.slice(0,7);el('q').value=1;}refresh();}
+    else if(tab==='checkin'){if(!hold){el('passeio').value=el('ownerTour').value;date=ownerDate;month=date.slice(0,7);el('q').value=1;}refresh();}
 }
 function configureProfile(c){
     const owner=c.perfil==='proprietario'&&!c.administrador;
     const title=c.administrador?'Administração':owner?'Painel do Proprietário':'Painel do Caixa';
     msg('perfil',title);msg('areaTitulo',title);
     document.title=title+' — LEME';
-    el('ownerTabs').hidden=!owner;el('ownerArea').hidden=true;
+    el('ownerTabs').hidden=!owner;el('ownerArea').hidden=true;el('ownerNotifPanel').hidden=true;
     document.querySelectorAll('.checkin-area').forEach(x=>x.hidden=false);
     if(owner){ownerInit();showOwnerTab(hold?'checkin':'reservas');}
 }
 el('ownerReservas').onclick=()=>showOwnerTab('reservas');
+el('ownerNotifBell').onclick=()=>showOwnerTab('notificacoes');
 el('ownerCheckin').onclick=()=>showOwnerTab('checkin');
 async function logout(){if(busy)return;ownerNotif.stop();generation++;seq++;ctx=null;hold=null;rows=[];days=[];ready=false;msg('areaTitulo','Área operacional');document.title='Área operacional — LEME';el('lista').replaceChildren();el('panel').hidden=true;el('login').hidden=false;let {error}=await db.auth.signOut({scope:'local'});if(error)msg('loginMensagem',error.message);else location.replace(new URL('leme.html',location.href))}el('sair').onclick=el('logoutLogin').onclick=logout;
 db.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT'){ownerNotif.stop();generation++;seq++;ctx=null;hold=null;ready=false;el('panel').hidden=true;el('login').hidden=false}});
@@ -522,7 +545,7 @@ function render(){let [y,m]=month.split('-').map(Number),a=el('dias');msg('mes',
 function origin(r){return r.origen==='vendedor'?'Vendido por: '+(r.vendedor_nombre||'Vendedor não identificado'):({directa:'Reserva online',administrador:'Administração',caixa:'Venda direta — Caixa'}[r.origen]||r.origen)}
 function renderList(){const summary=el('ownerCheckinSummary'),v=day();summary.hidden=!ready||!v||!Number(v.confirmados_proprietario);summary.replaceChildren();if(!summary.hidden){summary.append(node('h3','Reservas próprias do proprietário'),node('p',String(v.confirmados_proprietario)+' confirmados · '+String(v.liberados_proprietario??'—')+' liberados'),node('p','Sem cobrança de saldo neste painel. Liberação conforme as regras da saída.','nota'));}let f=el('filtro');options('filtro',[['','Todas as vendas'],['directa','Online'],['administrador','Administração'],['caixa','Caixa'],['vendedor','Todos os vendedores'],...Array.from(new Map(rows.filter(r=>r.vendedor_id).map(r=>[r.vendedor_id,r.vendedor_nombre||'Vendedor'])),([id,n])=>['v:'+id,n])]);let q=el('busca').value.trim().toLowerCase(),a=el('lista');a.replaceChildren();let list=rows.filter(r=>(!f.value||f.value===r.origen||f.value==='v:'+r.vendedor_id)&&[r.cliente,r.id,r.vendedor_nombre].some(x=>String(x||'').toLowerCase().includes(q))).sort((a,b)=>Number(a.pagamento_valido)-Number(b.pagamento_valido));for(let r of list){let c=node('article',null,'cartao');c.append(node('h3',r.cliente),node('p',origin(r),'nota'),node('p',r.pasajeros+' passageiros · Total '+moeda(r.precio_total)+' · Sinal '+moeda(r.senia)),node('p',({liberado:'Liberado',pago:'Pago',revisao:'Revisão necessária',saldo_pendente:'Saldo pendente'}[r.estado_financeiro]||'Revisão necessária')+' · '+moeda(r.saldo),'status'),node('p',r.id,'codigo'));if(r.pagamento_valido)c.append(node('p','Pagamento: '+(r.metodo==='Cartao'?'Cartão':r.metodo),'verde'));if(r.estado_financeiro==='saldo_pendente'&&r.financeiro_valido&&Number(r.saldo)>0&&!r.pagamento_registrado&&!r.saldo_cobrado){let b=node('button','Receber saldo');b.disabled=!ready||busy||!!hold||!day()||day().bloqueado||day().iniciado||day().estado_saida!=='programada';b.onclick=()=>receive(r,c,b);c.append(b)}a.append(c)}if(!list.length)a.append(node('p',ready?'Nenhuma reserva encontrada.':'Aguardando consulta.','nota'))}
 el('busca').oninput=renderList;el('filtro').onchange=renderList;
-function renderControls(){el('ownerReservas').disabled=busy||!!hold;el('ownerCheckin').disabled=busy;let p=tour(),v=day(),q=Number(el('q').value);let limit=ready&&v&&!v.bloqueado&&!v.iniciado&&v.financeiro_activo?Math.max(0,Math.min(Number(v.capacidad)||0,Number(v.disponibles)||0)):0;if(ready&&!busy&&!hold&&limit>0&&q>limit){q=limit;el('q').value=q}el('qMinus').disabled=!ready||busy||!!hold||limit===0||q<=1;el('qPlus').disabled=!ready||busy||!!hold||q>=limit;el('barco').disabled=busy||!!hold||!ctx?.administrador;for(let id of ['passeio','prev','next','q','cliente','telefone','telefonePais'])el(id).disabled=busy||!!hold;el('iniciar').disabled=!ready||busy||!!hold||!p||!v||v.bloqueado||v.iniciado||!v.financeiro_activo||!Number.isInteger(q)||q<1||q>Math.min(Number(v.capacidad)||0,Number(v.disponibles)||0);msg('total',p?'Total estimado: '+moeda(q*Number(p.precio)):'Selecione um passeio');el('hold').hidden=!hold;if(hold){msg('holdInfo',hold.id?hold.args.p_fecha+' · '+hold.args.p_pasajeros+' passageiros · '+moeda(hold.total):'Solicitação pendente de resposta.');el('confirmar').textContent=hold.id?'Confirmar pagamento recebido':'Recuperar solicitação';el('confirmar').disabled=busy;el('cancelar').disabled=busy||!hold.id;el('metodo').disabled=busy||!!hold.payment;if(hold.payment)for(const radio of el('metodo').querySelectorAll('input'))radio.checked=radio.value===hold.payment.p_metodo;tick()}}
+function renderControls(){el('ownerReservas').disabled=busy||!!hold;el('ownerNotifBell').disabled=busy||!!hold;el('ownerCheckin').disabled=busy;let p=tour(),v=day(),q=Number(el('q').value);let limit=ready&&v&&!v.bloqueado&&!v.iniciado&&v.financeiro_activo?Math.max(0,Math.min(Number(v.capacidad)||0,Number(v.disponibles)||0)):0;if(ready&&!busy&&!hold&&limit>0&&q>limit){q=limit;el('q').value=q}el('qMinus').disabled=!ready||busy||!!hold||limit===0||q<=1;el('qPlus').disabled=!ready||busy||!!hold||q>=limit;el('barco').disabled=busy||!!hold||!ctx?.administrador;for(let id of ['passeio','prev','next','q','cliente','telefone','telefonePais'])el(id).disabled=busy||!!hold;el('iniciar').disabled=!ready||busy||!!hold||!p||!v||v.bloqueado||v.iniciado||!v.financeiro_activo||!Number.isInteger(q)||q<1||q>Math.min(Number(v.capacidad)||0,Number(v.disponibles)||0);msg('total',p?'Total estimado: '+moeda(q*Number(p.precio)):'Selecione um passeio');el('hold').hidden=!hold;if(hold){msg('holdInfo',hold.id?hold.args.p_fecha+' · '+hold.args.p_pasajeros+' passageiros · '+moeda(hold.total):'Solicitação pendente de resposta.');el('confirmar').textContent=hold.id?'Confirmar pagamento recebido':'Recuperar solicitação';el('confirmar').disabled=busy;el('cancelar').disabled=busy||!hold.id;el('metodo').disabled=busy||!!hold.payment;if(hold.payment)for(const radio of el('metodo').querySelectorAll('input'))radio.checked=radio.value===hold.payment.p_metodo;tick()}}
 el('q').oninput=renderControls;el('qMinus').onclick=()=>{if(el('qMinus').disabled)return;el('q').value=Math.max(1,Number(el('q').value)-1);renderControls()};el('qPlus').onclick=()=>{if(el('qPlus').disabled)return;el('q').value=Math.min(Number(day()?.capacidad||0),Number(day()?.disponibles||0),Number(el('q').value)+1);renderControls()};
 function tick(){if(!hold)return;let n=Math.max(0,Math.ceil((Date.parse(hold.vence_en)-Date.now())/1000));msg('prazo',hold.id?(n>0?'Tempo restante: '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):'Prazo encerrado. Não receba novos pagamentos.'): 'Recupere a solicitação antes de receber.');if(hold.id&&!hold.payment&&!(n>0))el('confirmar').disabled=true}
 async function action(fn){if(busy||!ctx)return;busy=true;renderControls();renderList();try{await fn()}catch(e){msg('vmsg','Atenção: '+e.message+' Verifique antes de repetir ou receber dinheiro.')}finally{busy=false;if(ctx){renderControls();await refresh()}}}
@@ -662,184 +685,229 @@ el('sellerCopy').onclick=async()=>{
   if(g===generation&&sellerAllowed()&&el('sellerLink').value===value){el('sellerLink').focus();el('sellerLink').select();msg('sellerStatus','Copie o link selecionado manualmente.');}
  }
 };
-// Notificações de vendas: acesso somente pelo RPC autorizado do proprietário.
+// Notificações: histórico por data dos passeios, separado do check-in.
 const ownerNotif = (() => {
-  const PAGE_SIZE = 30;
-  let version=0, timer=null, running=false, latest=[], page=[], older=false,
-      hasMore=false, baseline=null, lastCount=0, lastCode=null, audio=null,
-      sound=false, available=false, errorText='';
-  const get = suffix => el('ownerNotif'+suffix);
-  const active = () => Boolean(ctx && ctx.perfil==='proprietario' && !ctx.administrador && !el('panel').hidden && !get('Bell').hidden);
-  const valid = v => v===version && active();
-  const isCode = n => Number.isSafeInteger(Number(n)) && Number(n)>0;
-  const codeText = n => '#'+String(n).padStart(5,'0');
-  const dateText = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d)) ? String(d).split('-').reverse().join('/') : '—';
-  function stamp(value) {
-    const d = new Date(value);
-    if (!Number.isFinite(d.getTime())) return '—';
-    const delta = Date.now()-d.getTime();
-    return delta>=0 && delta<60000 ? 'Agora' : d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});
+  const PAGE=30;
+  let version=0, viewVersion=0, timer=null, running=false, pending=false,
+      baseline=null, unread=0, latestCode=null, available=false,
+      sound=false, audio=null, errorText='';
+  let past=false, cursor=null, dates=[], moreDates=false, selected=null,
+      itemCursor=null, items=[], moreItems=false, autoToday=true, loaded=false, today=null;
+  const get=s=>el('ownerNotif'+s);
+  const active=()=>Boolean(ctx&&ctx.perfil==='proprietario'&&!ctx.administrador&&!el('panel').hidden&&!get('Bell').hidden);
+  const visible=()=>active()&&!get('Panel').hidden;
+  const valid=v=>v===version&&active();
+  const validView=(v,w)=>valid(v)&&visible()&&w===viewVersion;
+  const isCode=n=>Number.isSafeInteger(Number(n))&&Number(n)>0;
+  const isCount=n=>n!==null&&n!==undefined&&Number.isSafeInteger(Number(n))&&Number(n)>=0;
+  const isDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);
+  const codeText=n=>'#'+String(n).padStart(5,'0');
+  const dateText=d=>isDate(d)?d.split('-').reverse().join('/'):'—';
+  const tomorrow=d=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10);};
+  const wordDate=d=>d===today?'Hoje · '+dateText(d):today&&d===tomorrow(today)?'Amanhã · '+dateText(d):dateText(d);
+  const fmtTime=t=>typeof t==='string'&&/^\d{2}:\d{2}/.test(t)?t.slice(0,5):'—';
+  function stamp(t){
+    const d=new Date(t);if(!Number.isFinite(d.getTime()))return '—';
+    const delta=Date.now()-d.getTime();
+    return delta>=0&&delta<60000?'Agora':d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});
   }
-  function updateControls() {
-    const unread=lastCount;
-    get('Count').hidden=!available || !(unread>0);
+  function controls(){
+    get('Count').hidden=!available||unread===0;
     get('Count').textContent=unread>99?'99+':String(unread);
-    get('Bell').setAttribute('aria-label',available?'Notificações de vendas'+(unread?' · '+unread+' não lidas':''):'Notificações de vendas · aguardando atualização');
-    get('All').disabled=running||!available||unread===0||!isCode(lastCode);
+    get('Bell').setAttribute('aria-label',available?'Notificações'+(unread?' · '+unread+' não lidas':''):'Notificações · aguardando atualização');
+    get('All').disabled=running||!available||unread===0||!isCode(latestCode);
     get('Reload').disabled=running;
-    get('Latest').hidden=!older;
-    get('Latest').disabled=running;
-    get('More').hidden=!available||!hasMore||page.length===0;
-    get('More').disabled=running;
+    get('Upcoming').disabled=running;get('Past').disabled=running;
+    get('Upcoming').setAttribute('aria-pressed',String(!past));
+    get('Past').setAttribute('aria-pressed',String(past));
+    get('Latest').hidden=cursor===null;get('Latest').disabled=running;
+    get('More').hidden=!moreDates||!loaded||!dates.length;get('More').disabled=running;
     get('Sound').textContent=sound?'Desativar som':'Ativar som';
     get('Sound').setAttribute('aria-pressed',String(sound));
-    if(errorText)msg('ownerNotifStatus',errorText);
-    else msg('ownerNotifStatus',!available?'Carregando notificações…':unread===1?'1 notificação não lida':unread+' notificações não lidas');
-    for (const b of get('List').querySelectorAll('button')) b.disabled=running||!available;
+    msg('ownerNotifStatus',errorText||(!available?'Carregando notificações…':unread===1?'1 notificação não lida':unread+' notificações não lidas'));
+    for(const b of get('List').querySelectorAll('button'))b.disabled=running;
+    for(const a of get('List').querySelectorAll('a')){a.setAttribute('aria-disabled',String(running));a.tabIndex=running?-1:0;}
   }
-  function render() {
-    const list=get('List');
-    const scroll=list.scrollTop;
-    const focused=document.activeElement;
-    const focusCode=focused?.dataset?.notificationCode;
+  function actionButton(label,fn,key){
+    const b=node('button',label);b.type='button';b.dataset.notifFocus=key;b.onclick=fn;return b;
+  }
+  function contact(r){
+    if(r.estado_reserva!=='confirmada'||typeof r.whatsapp!=='string'||!/^\+[1-9]\d{7,14}$/.test(r.whatsapp)||!isDate(r.fecha)||r.fecha<(today||hoje()))return null;
+    const cliente=String(r.nome_cliente||'').trim();
+    const text=[
+      'Olá'+(cliente?', '+cliente:'')+'! Tudo bem?',
+      '',
+      'Aqui é da '+String(r.nome_empresa||'empresa responsável pelo passeio')+'. Estamos confirmando sua reserva '+codeText(r.codigo)+' para o passeio '+String(r.nome_passeio||'')+', dia '+dateText(r.fecha)+', às '+fmtTime(r.hora_inicio)+', para '+String(r.pasajeros)+' passageiro(s).',
+      '',
+      'Podemos confirmar sua presença? Caso não possa comparecer, pedimos que nos avise com antecedência.',
+      '',
+      'Obrigado!'
+    ].join('\n');
+    const url=new URL('https://wa.me/'+r.whatsapp.slice(1));url.searchParams.set('text',text);
+    const a=node('a','Falar com cliente');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';
+    a.dataset.notifFocus='contact-'+r.codigo;
+    a.onclick=e=>{if(running||!visible())e.preventDefault();};
+    return a;
+  }
+  function renderItem(r){
+    const item=node('article',null,'owner-notif-item'+(r.lida?'':' unread'));
+    item.append(node('h4','Reserva '+codeText(r.codigo)),node('p','Vendedor: '+String(r.nome_vendedor??'—')));
+    if(r.nome_cliente)item.append(node('p','Cliente: '+String(r.nome_cliente)));
+    item.append(node('p','Passeio: '+String(r.nome_passeio??'—')),node('p','Horário: '+fmtTime(r.hora_inicio)),node('p','Passageiros: '+String(r.pasajeros??'—')));
+    if(r.estado_reserva==='cancelada')item.append(node('p','Reserva cancelada','vermelho'));
+    else if(r.estado_reserva!=='confirmada')item.append(node('p','Reserva não disponível para contato','nota'));
+    const when=node('time','Venda confirmada: '+stamp(r.confirmada_en));if(r.confirmada_en)when.dateTime=String(r.confirmada_en);item.append(when);
+    const foot=node('div',null,'owner-notif-foot');
+    const a=contact(r);if(a)foot.append(a);
+    if(r.lida)foot.append(node('span','Lida','nota'));
+    else foot.append(actionButton('Marcar como lida',()=>mark(r.codigo,false),'read-'+r.codigo));
+    item.append(foot);return item;
+  }
+  function render(){
+    const list=get('List'),focusKey=document.activeElement?.dataset?.notifFocus;
     list.replaceChildren();
-    if(available && !page.length) list.append(node('p','Nenhuma venda confirmada neste histórico.','nota'));
-    for (const r of page) {
-      const item=node('article',null,'owner-notif-item'+(r.lida?'':' unread'));
-      item.append(
-        node('h4','Nova reserva confirmada'),
-        node('p','Reserva '+codeText(r.codigo)),
-        node('p','Vendedor: '+String(r.nome_vendedor??'—')),
-        node('p','Passeio: '+String(r.nome_passeio??'—')),
-        node('p','Data: '+dateText(r.fecha)+(r.hora_inicio?' · '+String(r.hora_inicio).slice(0,5):'')),
-        node('p','Passageiros: '+String(r.pasajeros??'—'))
-      );
-      const foot=node('div',null,'owner-notif-foot');
-      const time=node('time',stamp(r.confirmada_en));
-      if(r.confirmada_en)time.dateTime=String(r.confirmada_en);
-      foot.append(time);
-      if(!r.lida){
-        const b=node('button','Marcar como lida');
-        b.type='button';b.dataset.notificationCode=String(r.codigo);
-        b.onclick=()=>mark(r.codigo,false);foot.append(b);
-      } else foot.append(node('span','Lida','nota'));
-      item.append(foot);list.append(item);
+    if(visible()&&loaded&&!dates.length)list.append(node('p',past?'Nenhuma notificação de passeios anteriores.':'Nenhuma venda notificada para os próximos passeios.','nota'));
+    for(const d of dates){
+      const open=selected===d.fecha,group=node('div',null,'owner-notif-day');
+      const toggle=actionButton('',()=>changeDay(d.fecha),'date-'+d.fecha);
+      toggle.className='owner-notif-day-toggle';toggle.setAttribute('aria-expanded',String(open));
+      const info=node('div',null,'date-info');
+      info.append(node('strong',wordDate(d.fecha)),node('small',d.reservas+' reserva(s) · '+d.passageiros+' passageiro(s)'));
+      toggle.append(node('span',open?'▾':'▸'),info);
+      if(Number(d.nao_lidas)>0)toggle.append(node('span',d.nao_lidas+' nova(s)','day-unread'));
+      group.append(toggle);
+      if(open){
+        const detail=node('div',null,'owner-notif-day-content');
+        if(!items.length)detail.append(node('p',running?'Carregando reservas…':'Nenhuma reserva nesta página.','nota'));
+        for(const r of items)detail.append(renderItem(r));
+        const pages=node('div',null,'owner-notif-page');
+        if(itemCursor!==null)pages.append(actionButton('Voltar às recentes',()=>changeItems(null),'items-first'));
+        if(moreItems&&items.length)pages.append(actionButton('Ver mais reservas',()=>changeItems(items[items.length-1].codigo),'items-more'));
+        detail.append(pages);group.append(detail);
+      }
+      list.append(group);
     }
-    list.scrollTop=scroll;
-    if(focusCode){const b=[...list.querySelectorAll('button')].find(x=>x.dataset.notificationCode===focusCode);if(b)b.focus({preventScroll:true});}
-    updateControls();
+    controls();
+    if(focusKey){const target=[...list.querySelectorAll('button, a')].find(x=>x.dataset.notifFocus===focusKey);if(target)target.focus({preventScroll:true});}
   }
-  function beep() {
+  function beep(){
     if(!sound||!audio||audio.state!=='running')return;
-    try {
-      const now=audio.currentTime;
+    try{const now=audio.currentTime;
       for(const [offset,hz] of [[0,660],[0.14,880]]){
         const osc=audio.createOscillator(),gain=audio.createGain();
         osc.type='sine';osc.frequency.value=hz;
         gain.gain.setValueAtTime(0.001,now+offset);
         gain.gain.exponentialRampToValueAtTime(0.10,now+offset+0.02);
         gain.gain.exponentialRampToValueAtTime(0.001,now+offset+0.13);
-        osc.connect(gain);gain.connect(audio.destination);
-        osc.start(now+offset);osc.stop(now+offset+0.15);
+        osc.connect(gain);gain.connect(audio.destination);osc.start(now+offset);osc.stop(now+offset+0.15);
       }
-    } catch {}
+    }catch{}
   }
-  function clearData() {
-    latest=[];page=[];older=false;hasMore=false;lastCount=0;lastCode=null;available=false;
+  function clearItems(){selected=null;itemCursor=null;items=[];moreItems=false;}
+  function clearView(){
+    viewVersion++;past=false;cursor=null;dates=[];moreDates=false;clearItems();autoToday=true;loaded=false;today=null;
   }
-  async function fetchPage(before, v) {
-    const z=await rpc('proprietario_notificacoes',{p_antes_codigo:before,p_limite:PAGE_SIZE});
+  async function globalData(v){
+    const z=await rpc('proprietario_notificacoes',{p_antes_codigo:null,p_limite:PAGE});
     if(!valid(v))return;
-    if(z?.sucesso!==true||!Array.isArray(z.notificacoes)||!Number.isSafeInteger(Number(z.nao_lidas))||Number(z.nao_lidas)<0||z.notificacoes.some(r=>!isCode(r.codigo)||typeof r.lida!=='boolean')||(z.ultimo_codigo!=null&&!isCode(z.ultimo_codigo)))throw Error('Resposta inválida');
-    lastCount=Number(z.nao_lidas);
-    lastCode=z.ultimo_codigo;
-    available=true;errorText='';
-    const records=z.notificacoes;
-    if(before==null) {
-      const current=new Set(records.map(r=>String(r.codigo)));
-      if(baseline && records.some(r=>!r.lida&&!baseline.has(String(r.codigo))))beep();
-      baseline=current;
-      latest=records;
-      if(!older){page=latest;hasMore=page.length===PAGE_SIZE;}
-    } else {
-      page=records;older=true;hasMore=records.length===PAGE_SIZE;
-      get('List').scrollTop=0;
-    }
+    if(z?.sucesso!==true||!isCount(z.nao_lidas)||!Array.isArray(z.notificacoes)||z.notificacoes.some(r=>!isCode(r.codigo)||typeof r.lida!=='boolean')||(z.ultimo_codigo!=null&&!isCode(z.ultimo_codigo)))throw Error('Resposta inválida');
+    const current=new Set(z.notificacoes.map(r=>String(r.codigo)));
+    if(baseline&&z.notificacoes.some(r=>!r.lida&&!baseline.has(String(r.codigo))))beep();
+    baseline=current;unread=Number(z.nao_lidas);latestCode=z.ultimo_codigo;available=true;
   }
-  async function run(fn) {
-    if(!active()||running)return;
-    const v=version;running=true;errorText='';updateControls();
-    try {await fn(v);}
-    catch(e) {
-      if(valid(v)){clearData();errorText='Não foi possível atualizar as notificações. Tente novamente.';}
-    } finally {
-      if(valid(v)){running=false;render();}
-    }
+  async function viewData(v,w){
+    if(!validView(v,w))return;
+    const z=await rpc('proprietario_notificacoes_dias',{p_anteriores:past,p_cursor:cursor,p_limite:PAGE});
+    if(!validView(v,w))return;
+    if(z?.sucesso!==true||!isDate(z.hoje)||typeof z.tem_mais!=='boolean'||!Array.isArray(z.dias)||z.dias.some(d=>!isDate(d.fecha)||!isCount(d.reservas)||!isCount(d.passageiros)||!isCount(d.nao_lidas)))throw Error('Datas inválidas');
+    today=z.hoje;dates=z.dias;moreDates=z.tem_mais;loaded=true;
+    if(selected&&!dates.some(d=>d.fecha===selected))clearItems();
+    if(autoToday){autoToday=false;if(!past&&dates.some(d=>d.fecha===today))selected=today;}
+    if(!selected)return;
+    const day=selected, before=itemCursor;
+    const r=await rpc('proprietario_notificacoes_dia',{p_fecha:day,p_antes_codigo:before,p_limite:PAGE});
+    if(!validView(v,w))return;
+    if(r?.sucesso!==true||r.fecha!==day||typeof r.tem_mais!=='boolean'||!Array.isArray(r.notificacoes)||r.notificacoes.some(n=>!isCode(n.codigo)||n.fecha!==day||typeof n.lida!=='boolean'))throw Error('Reservas inválidas');
+    items=r.notificacoes;moreItems=r.tem_mais;
   }
-  const reload=()=>run(v=>fetchPage(null,v));
-  const previous=()=>run(v=>fetchPage(page[page.length-1].codigo,v));
-  const newest=()=>run(async v=>{older=false;page=latest;get('List').scrollTop=0;await fetchPage(null,v);});
-  function mark(code,all) {
+  async function run(fn){
+    if(!active()||running)return false;
+    const v=version;running=true;errorText='';controls();
+    try{await fn(v);}
+    catch(e){if(valid(v)){available=false;unread=0;latestCode=null;dates=[];moreDates=false;clearItems();loaded=false;errorText='Não foi possível atualizar as notificações. Tente novamente.';}}
+    finally{if(valid(v)){running=false;render();if(pending){pending=false;reload();}}}
+    return true;
+  }
+  function reload(){
+    if(!active())return;
+    if(running){pending=true;return;}
+    return run(async v=>{await globalData(v);const w=viewVersion;if(validView(v,w))await viewData(v,w);});
+  }
+  const refreshView=()=>{
+    if(!visible())return;
+    if(running){pending=true;return;}
+    return run(async v=>{const w=viewVersion;await viewData(v,w);});
+  };
+  function changeRange(value){
+    if(!visible()||running)return;
+    if(past===value)return;
+    viewVersion++;past=value;cursor=null;dates=[];moreDates=false;loaded=false;clearItems();autoToday=!past;render();refreshView();
+  }
+  function changePage(value){
+    if(!visible()||running)return;
+    viewVersion++;cursor=value;dates=[];moreDates=false;loaded=false;clearItems();autoToday=false;render();refreshView();
+  }
+  function changeDay(day){
+    if(!visible()||running)return;
+    viewVersion++;const same=selected===day;clearItems();autoToday=false;
+    if(!same){selected=day;render();refreshView();}else render();
+  }
+  function changeItems(value){
+    if(!visible()||running||!selected)return;
+    viewVersion++;itemCursor=value;items=[];moreItems=false;render();refreshView();
+  }
+  function mark(code,all){
+    if(!visible()||!available||!isCode(code))return;
     return run(async v=>{
-      if(!available||!isCode(code))return;
       const z=await rpc('proprietario_marcar_notificacoes_lidas',{p_codigo:code,p_todas:all});
       if(!valid(v))return;
       if(z?.sucesso!==true)throw Error('Leitura não confirmada');
-      const read=r=>all?Number(r.codigo)<=Number(code):String(r.codigo)===String(code);
-      page=page.map(r=>read(r)?{...r,lida:true}:r);
-      latest=latest.map(r=>read(r)?{...r,lida:true}:r);
-      await fetchPage(null,v);
+      await globalData(v);const w=viewVersion;if(validView(v,w))await viewData(v,w);
     });
   }
-  function toggle(open) {
-    if(!active())return;
-    get('Panel').hidden=!open;
-    get('Bell').setAttribute('aria-expanded',String(open));
-    if(open){render();reload();}
-    else get('Bell').focus();
+  function tabChanged(){
+    clearView();render();
+    if(visible())reload();
   }
-  function stop() {
-    version++;
-    if(timer!==null)clearInterval(timer);
-    timer=null;running=false;baseline=null;errorText='';clearData();
-    sound=false;
-    if(audio){try{audio.close().catch(()=>{});}catch{}audio=null;}
-    get('Panel').hidden=true;get('Bell').hidden=true;
-    get('Bell').setAttribute('aria-expanded','false');
-    render();
+  function stop(){
+    version++;if(timer!==null)clearInterval(timer);timer=null;running=false;pending=false;
+    baseline=null;unread=0;latestCode=null;available=false;errorText='';
+    sound=false;if(audio){try{audio.close().catch(()=>{});}catch{}audio=null;}
+    get('Panel').hidden=true;get('Bell').hidden=true;get('Bell').setAttribute('aria-pressed','false');
+    clearView();render();
   }
-  function start() {
+  function start(){
     stop();
     if(!ctx||ctx.perfil!=='proprietario'||ctx.administrador||el('panel').hidden)return;
-    get('Bell').hidden=false;
-    reload();
-    timer=setInterval(reload,15000);
+    get('Bell').hidden=false;reload();timer=setInterval(reload,15000);
   }
-  get('Bell').onclick=()=>toggle(get('Panel').hidden);
-  get('Close').onclick=()=>toggle(false);
-  get('Reload').onclick=()=>{if(older)newest();else reload();};
-  get('All').onclick=()=>mark(lastCode,true);
-  get('More').onclick=previous;
-  get('Latest').onclick=newest;
+  get('Reload').onclick=reload;
+  get('All').onclick=()=>mark(latestCode,true);
+  get('Upcoming').onclick=()=>changeRange(false);
+  get('Past').onclick=()=>changeRange(true);
+  get('Latest').onclick=()=>changePage(null);
+  get('More').onclick=()=>{if(dates.length)changePage(dates[dates.length-1].fecha);};
   get('Sound').onclick=async()=>{
     if(!active())return;
-    if(sound){sound=false;updateControls();return;}
+    if(sound){sound=false;controls();return;}
     const v=version;
-    try{
-      const AC=window.AudioContext||window.webkitAudioContext;
-      if(!AC)throw Error('Som indisponível');
-      if(!audio||audio.state==='closed')audio=new AC();
-      await audio.resume();
+    try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Som indisponível');
+      if(!audio||audio.state==='closed')audio=new AC();await audio.resume();
       if(!valid(v))return;
-      sound=audio.state==='running';
-      if(!sound)throw Error('Som indisponível');
-      updateControls();beep();
-    }catch{
-      if(valid(v)){sound=false;updateControls();msg('ownerNotifStatus','O navegador não permitiu ativar o som. As notificações continuam funcionando.');}
-    }
+      sound=audio.state==='running';if(!sound)throw Error('Som indisponível');controls();beep();
+    }catch{if(valid(v)){sound=false;controls();msg('ownerNotifStatus','O navegador não permitiu ativar o som. As notificações continuam funcionando.');}}
   };
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&active())reload();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active()&&!get('Panel').hidden)toggle(false);});
-  return {start,stop};
+  return {start,stop,tabChanged};
 })();
 </script></body></html>
