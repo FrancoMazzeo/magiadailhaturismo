@@ -639,10 +639,16 @@ footer {
             <p id="rVagas" class="status"></p>
 
             <label for="rPassageiros">
-                Quantidade de passageiros
+                Quantidade de passageiros pagantes
             </label>
 
             <div class="pax-stepper"><button type="button" id="paxMinus" aria-label="Diminuir passageiros">−</button><input id="rPassageiros" type="number" min="1" value="1" readonly required><button type="button" id="paxPlus" aria-label="Aumentar passageiros">+</button></div>
+
+            <label for="rCriancaGratuita" class="gratuidade-opcao">
+                <input id="rCriancaGratuita" type="checkbox">
+                <span>1 criança até 6 anos — gratuita</span>
+            </label>
+            <p id="rPaxTotal" class="nota gratuidade-total" role="status" aria-live="polite" hidden></p>
 
             <label for="rNome">Nome do cliente</label>
 
@@ -969,8 +975,16 @@ function confirmadoSaldoLabel(c){
     return "Saldo no embarque";
 }
 
+// O total de passageiros inclui todos os ocupantes da embarcação.
+function descricaoPassageiros(r){
+    const total=Number(r.pasajeros);
+    return r.crianca_gratuita===true && Number.isSafeInteger(total) && total>=2
+        ? total+" ("+(total-1)+" pagante"+(total-1===1?"":"s")+" + 1 criança até 6 anos — gratuita)"
+        : String(r.pasajeros);
+}
+
 function comprovanteValido(c){
-    return Boolean(c&&codigoComercial(c)&&typeof c.nome_empresa==="string"&&c.nome_empresa.trim()&&typeof c.nome_passeio==="string"&&c.nome_passeio.trim()&&/^\d{4}-\d{2}-\d{2}$/.test(c.fecha)&&horarioValido(c.hora_inicio)&&Number.isSafeInteger(Number(c.pasajeros))&&Number(c.pasajeros)>0&&valorValido(c.precio_total)&&valorValido(c.senia)&&valorValido(c.saldo_restante)&&valorValido(c.saldo)&&Number(c.saldo_restante)<=Number(c.saldo));
+    return Boolean(c&&codigoComercial(c)&&typeof c.nome_empresa==="string"&&c.nome_empresa.trim()&&typeof c.nome_passeio==="string"&&c.nome_passeio.trim()&&/^\d{4}-\d{2}-\d{2}$/.test(c.fecha)&&horarioValido(c.hora_inicio)&&Number.isSafeInteger(Number(c.pasajeros))&&Number(c.pasajeros)>0&&(c.crianca_gratuita!==true||Number(c.pasajeros)>=2)&&valorValido(c.precio_total)&&valorValido(c.senia)&&valorValido(c.saldo_restante)&&valorValido(c.saldo)&&Number(c.saldo_restante)<=Number(c.saldo));
 }
 
 function urlComprovante(c){
@@ -982,7 +996,7 @@ function urlComprovante(c){
         "Passeio: "+c.nome_passeio,
         "Data: "+dataBR(c.fecha),
         "Horário do passeio: "+c.hora_inicio.slice(0,5),
-        "Passageiros: "+c.pasajeros,
+        "Passageiros: "+descricaoPassageiros(c),
         "",
         "Valor total: "+moeda(c.precio_total),
         "Sinal informado: "+moeda(c.senia),
@@ -1173,6 +1187,9 @@ function limparPainel() {
     el("rValores").replaceChildren();
 
     el("formReserva").reset();
+    el("rPaxTotal").hidden=true;
+    el("rPaxTotal").textContent="";
+    el("rCriancaGratuita").disabled=false;
 
     el("rPasseio").replaceChildren();
     el("sellerTourCards").replaceChildren();
@@ -1602,7 +1619,7 @@ async function carregarPainel() {
 
                     "id,vendedor_id,paseo_id,fecha," +
 
-                    "nombre_cliente,whatsapp,pasajeros," +
+                    "nombre_cliente,whatsapp,pasajeros,crianca_gratuita," +
 
                     "precio_total,senia,saldo,estado," +
 
@@ -2377,6 +2394,7 @@ function abrirNovaReserva(passeioId, fecha) {
     sellerTourCards();
 
     el("rFecha").value = fecha;
+    el("rCriancaGratuita").checked = false;
 
     el("rMensagem").textContent = "";
 
@@ -2391,9 +2409,21 @@ function abrirNovaReserva(passeioId, fecha) {
 }
 
 let limitePassageiros=0;
-function paxControls(){const q=Number(el("rPassageiros").value);el("paxMinus").disabled=ocupado||q<=1;el("paxPlus").disabled=ocupado||q>=limitePassageiros;}
-el("paxMinus").onclick=()=>{if(ocupado)return;el("rPassageiros").value=Math.max(1,Number(el("rPassageiros").value)-1);consultarVagas();};
-el("paxPlus").onclick=()=>{if(ocupado||Number(el("rPassageiros").value)>=limitePassageiros)return;el("rPassageiros").value=Number(el("rPassageiros").value)+1;consultarVagas();};
+function criancaGratuitaSelecionada(){
+    return el("rCriancaGratuita").checked===true;
+}
+function paxControls(){
+    const q=Number(el("rPassageiros").value);
+    const gratuita=criancaGratuitaSelecionada();
+    const total=q+(gratuita?1:0);
+    el("paxMinus").disabled=ocupado||q<=1;
+    el("paxPlus").disabled=ocupado||total>=limitePassageiros;
+    el("rCriancaGratuita").disabled=ocupado;
+    el("rPaxTotal").hidden=!gratuita;
+    el("rPaxTotal").textContent=gratuita?"Total: "+total+" passageiros (incluindo 1 criança gratuita).":"";
+}
+el("paxMinus").onclick=()=>{if(ocupado||el("paxMinus").disabled)return;el("rPassageiros").value=Math.max(1,Number(el("rPassageiros").value)-1);consultarVagas();};
+el("paxPlus").onclick=()=>{if(ocupado||el("paxPlus").disabled||Number(el("rPassageiros").value)+(criancaGratuitaSelecionada()?1:0)>=limitePassageiros)return;el("rPassageiros").value=Number(el("rPassageiros").value)+1;consultarVagas();};
 async function consultarVagas() {
     limitePassageiros=0;paxControls();
 
@@ -2404,6 +2434,7 @@ async function consultarVagas() {
     el("rEnviar").disabled = true;
 
     el("rValores").replaceChildren();
+    el("rVagas").className="status";
 
     if (!autorizado) return;
 
@@ -2421,6 +2452,9 @@ async function consultarVagas() {
 
     );
 
+    const gratuita=criancaGratuitaSelecionada();
+    const quantidadeTotal=quantidade+(gratuita?1:0);
+
     if (!p || !fecha || fecha < hoje()) {
 
         el("rVagas").textContent =
@@ -2435,7 +2469,8 @@ async function consultarVagas() {
     if(seq!==consultaSeq||sessao!==geracao||!autorizado)return;
     if(disponibilidade.error||disponibilidade.data===null){el("rVagas").textContent="Não foi possível consultar vagas.";return;}
     limitePassageiros=Math.max(0,Number(disponibilidade.data)||0);
-    if(limitePassageiros>0&&quantidade>limitePassageiros){el("rPassageiros").value=limitePassageiros;return consultarVagas();}
+    // Não reduzir silenciosamente os pagantes ao marcar a gratuidade.
+    if(!gratuita&&limitePassageiros>0&&quantidade>limitePassageiros){el("rPassageiros").value=limitePassageiros;return consultarVagas();}
     paxControls();
     if (
 
@@ -2443,13 +2478,14 @@ async function consultarVagas() {
 
         quantidade < 1 ||
 
-        quantidade > limitePassageiros
+        quantidadeTotal > limitePassageiros
 
     ) {
 
-        el("rVagas").textContent =
-
-            "Informe uma quantidade válida de passageiros.";
+        el("rVagas").className="status vermelho";
+        el("rVagas").textContent = quantidadeTotal>limitePassageiros
+            ? limitePassageiros+" vagas disponíveis. Reduza os passageiros"+(gratuita?" ou desmarque a gratuidade.":".")
+            : "Informe uma quantidade válida de passageiros.";
 
         return;
 
@@ -2459,17 +2495,23 @@ async function consultarVagas() {
     "Consultando valores...";
 
 const { data: cotacao, error: erroCotacao } =
-    await db.rpc("cotizar_reserva", {
+    await db.rpc("cotizar_reserva_vendedor_gratuidade", {
         p_paseo_id: Number(p.id),
-        p_pasajeros: quantidade,
-        p_origen: "vendedor"
+        p_pasajeros_pagantes: quantidade,
+        p_crianca_gratuita: gratuita
     });
 
 if (seq !== consultaSeq ||
     sessao !== geracao ||
     !autorizado) return;
 
-if (erroCotacao || !cotacao) {
+if (erroCotacao || !cotacao ||
+    Number(cotacao.pasajeros)!==quantidadeTotal ||
+    Number(cotacao.pasajeros_pagantes)!==quantidade ||
+    cotacao.crianca_gratuita!==gratuita ||
+    !valorValido(cotacao.total) ||
+    !valorValido(cotacao.senia) ||
+    !valorValido(cotacao.saldo)) {
     el("rVagas").textContent =
         "Não foi possível consultar os valores.";
     return;
@@ -2553,7 +2595,7 @@ const sinal = Number(cotacao.senia);
 
         el("rVagas").className =
 
-            vagas >= quantidade
+            vagas >= quantidadeTotal
 
                 ? "status verde"
 
@@ -2563,7 +2605,7 @@ const sinal = Number(cotacao.senia);
 
             ocupado ||
 
-            quantidade > vagas;
+            quantidadeTotal > vagas;
 
     } catch {
 
@@ -2591,7 +2633,9 @@ for (const id of [
 
     "rFecha",
 
-    "rPassageiros"
+    "rPassageiros",
+
+    "rCriancaGratuita"
 
 ]) {
 
@@ -2652,6 +2696,9 @@ el("formReserva").addEventListener(
 
         );
 
+        const gratuita=criancaGratuitaSelecionada();
+        const quantidadeTotal=quantidade+(gratuita?1:0);
+
         if (
 
             nome.length < 2 ||
@@ -2664,7 +2711,7 @@ el("formReserva").addEventListener(
 
             quantidade < 1 ||
 
-            quantidade > limitePassageiros
+            quantidadeTotal > limitePassageiros
 
         ) {
 
@@ -2680,13 +2727,14 @@ el("formReserva").addEventListener(
 
             "Criar reserva pendente para " +
 
-            nome + "?"
+            nome + (gratuita?" ("+quantidade+" pagante"+(quantidade===1?"":"s")+" + 1 criança gratuita)":"") + "?"
 
         )) return;
 
         const sessao = geracao;
 
         ocupado = true;
+        paxControls();
 
         el("rEnviar").disabled = true;
 
@@ -2698,7 +2746,7 @@ el("formReserva").addEventListener(
 
             const { data, error } = await db.rpc(
 
-                "reservar_vendedor",
+                "reservar_vendedor_gratuidade",
 
                 {
 
@@ -2718,9 +2766,13 @@ el("formReserva").addEventListener(
 
                         "+" + telefone,
 
-                    p_pasajeros:
+                    p_pasajeros_pagantes:
 
-                        quantidade
+                        quantidade,
+
+                    p_crianca_gratuita:
+
+                        gratuita
 
                 }
 
@@ -2752,6 +2804,8 @@ el("formReserva").addEventListener(
             el("rPais").value = "54";
 
             el("rPassageiros").value = 1;
+            el("rCriancaGratuita").checked = false;
+            paxControls();
 
             el("rMensagem").textContent = "";
 
@@ -2786,6 +2840,7 @@ el("formReserva").addEventListener(
             if (sessao === geracao) {
 
                 ocupado = false;
+                paxControls();
 
                 await carregarPainel();
 
@@ -2917,6 +2972,11 @@ function renderReservas() {
             r.pasajeros
 
         );
+
+        if (r.crianca_gratuita===true) {
+            linha(cartao,"Gratuidade","1 criança até 6 anos");
+            linha(cartao,"Passageiros pagantes",Number(r.pasajeros)-1);
+        }
 
         linha(
 
@@ -4107,7 +4167,7 @@ verificarAcesso();
                     r.paseo || "Passeio #" + r.paseo_id
                 ),
 
-                criar("td", r.pasajeros),
+                criar("td", r.crianca_gratuita===true ? r.pasajeros+" ("+(Number(r.pasajeros)-1)+" pag. + 1 gratuita)" : r.pasajeros),
 
                 criar("td", valorComissao(r)),
 
@@ -4499,6 +4559,11 @@ body:has(#panel[hidden]) main{width:auto;padding:24px 16px;}
 #editarWhatsAppDialog form{margin:0}
 #editarWhatsAppDialog input{font-size:16px}
 #editarWhatsAppDialog .status{color:#52666d}
+</style>
+<style id="vendedor-gratuidade-estilo">
+#formReserva .gratuidade-opcao{display:flex;align-items:center;gap:9px;margin:12px 0 3px;font-size:14px;font-weight:600;line-height:1.4;cursor:pointer;color:#18343d}
+#formReserva .gratuidade-opcao input[type="checkbox"]{width:19px;height:19px;min-width:19px;margin:0;padding:0;flex:0 0 19px;appearance:auto;accent-color:#075c68;cursor:pointer}
+#formReserva .gratuidade-total{margin:4px 0 10px}
 </style>
 </body>
 </html>
