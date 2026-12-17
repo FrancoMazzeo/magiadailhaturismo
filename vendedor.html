@@ -723,6 +723,18 @@ footer {
         <p id="reservasMensagem" class="status" role="status"></p>
 
         <div id="listaReservas"></div>
+<dialog id="editarWhatsAppDialog" aria-labelledby="editarWhatsAppTitulo">
+    <h2 id="editarWhatsAppTitulo">Modificar WhatsApp</h2>
+    <form id="editarWhatsAppForm">
+        <label for="editarWhatsAppNumero">Número completo com código do país</label>
+        <input id="editarWhatsAppNumero" type="tel" inputmode="tel" autocomplete="off" required maxlength="40" placeholder="+55 48 99999-9999">
+        <p class="nota">O número atualizado também ficará disponível para o proprietário.</p>
+        <p id="editarWhatsAppStatus" role="status" class="status"></p>
+        <button type="submit" id="editarWhatsAppSalvar">Salvar WhatsApp</button>
+        <button type="button" class="sair" id="editarWhatsAppCancelar">Cancelar</button>
+    </form>
+</dialog>
+
 
     </section>
 
@@ -902,6 +914,227 @@ function nomePasseio(id) {
 }
 
 
+// Comprovante com código comercial único, consultado no servidor.
+let comprovantesVendedor = new Map();
+let comprovantesSituacao = "idle";
+let edicaoWhatsApp = null;
+const codigoComercial = c => c && /^[1-9]\d*$/.test(String(c.codigo)) ? "#" + String(c.codigo).padStart(5,"0") : "";
+const telefoneInternacional = valor => typeof valor==="string" && /^\+[1-9]\d{7,14}$/.test(valor);
+const valorValido = valor => valor!==null && valor!==undefined && valor!=="" && Number.isFinite(Number(valor)) && Number(valor)>=0;
+const sessaoVendaValida = (sessao,id) => autorizado && sessao===geracao && vendedor?.id===id;
+
+async function consultarComprovantes(ids){
+    if(!ids.length)return [];
+    const {data,error}=await db.rpc("vendedor_comprovantes",{p_reserva_ids:ids});
+    if(error)throw error;
+    if(data?.sucesso!==true||!Array.isArray(data.comprovantes))throw Error("Resposta de comprovantes inválida.");
+    const permitidos=new Set(ids);
+    if(data.comprovantes.some(c=>!c||!permitidos.has(c.reserva_id)||!codigoComercial(c)))throw Error("Resposta de comprovantes inválida.");
+    return data.comprovantes;
+}
+
+async function carregarComprovantesVendedor(todas,sessao,vendedorId){
+    if(!sessaoVendaValida(sessao,vendedorId))return;
+    comprovantesVendedor.clear();
+    comprovantesSituacao="loading";
+    const ids=todas.filter(r=>r.estado==="confirmada").map(r=>r.id);
+    try{
+        const mapa=new Map();
+        for(let i=0;i<ids.length;i+=500){
+            const lote=await consultarComprovantes(ids.slice(i,i+500));
+            if(!sessaoVendaValida(sessao,vendedorId))return;
+            for(const c of lote)mapa.set(c.reserva_id,c);
+        }
+        if(!sessaoVendaValida(sessao,vendedorId))return;
+        comprovantesVendedor=mapa;comprovantesSituacao="ready";
+    }catch{
+        if(sessaoVendaValida(sessao,vendedorId)){
+            comprovantesVendedor.clear();comprovantesSituacao="error";
+        }
+    }
+}
+
+function horarioValido(t){return typeof t==="string"&&/^\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(t);}
+function podeEditarWhatsApp(r){
+    if(!autorizado||!reservasReady||r.vendedor_id!==vendedor?.id||!["pendiente","confirmada"].includes(estadoReal(r)))return false;
+    const passeio=passeios.find(p=>String(p.id)===String(r.paseo_id)&&p.activo===true);
+    if(!passeio||!/^\d{4}-\d{2}-\d{2}$/.test(r.fecha)||!horarioValido(passeio.hora_inicio))return false;
+    const agora=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(new Date());
+    return r.fecha>hoje()||(r.fecha===hoje()&&passeio.hora_inicio.slice(0,8)>agora);
+}
+
+function confirmadoSaldoLabel(c){
+    if(c&&valorValido(c.saldo_restante))return "Saldo restante";
+    if(c)return "Saldo na confirmação";
+    return "Saldo no embarque";
+}
+
+function comprovanteValido(c){
+    return Boolean(c&&codigoComercial(c)&&typeof c.nome_empresa==="string"&&c.nome_empresa.trim()&&typeof c.nome_passeio==="string"&&c.nome_passeio.trim()&&/^\d{4}-\d{2}-\d{2}$/.test(c.fecha)&&horarioValido(c.hora_inicio)&&Number.isSafeInteger(Number(c.pasajeros))&&Number(c.pasajeros)>0&&valorValido(c.precio_total)&&valorValido(c.senia)&&valorValido(c.saldo_restante)&&valorValido(c.saldo)&&Number(c.saldo_restante)<=Number(c.saldo));
+}
+
+function urlComprovante(c){
+    if(!comprovanteValido(c)||!telefoneInternacional(c.whatsapp))throw Error("Comprovante indisponível. Confira os dados e o WhatsApp.");
+    const mensagem=[
+        "*"+c.nome_empresa+"*",
+        "*Comprovante de reserva "+codigoComercial(c)+"*",
+        "",
+        "Passeio: "+c.nome_passeio,
+        "Data: "+dataBR(c.fecha),
+        "Horário do passeio: "+c.hora_inicio.slice(0,5),
+        "Passageiros: "+c.pasajeros,
+        "",
+        "Valor total: "+moeda(c.precio_total),
+        "Sinal informado: "+moeda(c.senia),
+        "Saldo restante: "+moeda(c.saldo_restante),
+        "",
+        "⚠️ Chegue com 30 minutos de antecedência e apresente este comprovante no embarque.",
+        "",
+        "Reserva gerenciada por LEME."
+    ].join("\n");
+    const url=new URL("https://wa.me/"+c.whatsapp.slice(1));
+    url.searchParams.set("text",mensagem);
+    return url.href;
+}
+
+async function enviarComprovante(r,botao,area){
+    if(!autorizado||!reservasReady||ocupado||carregando||r.vendedor_id!==vendedor?.id||estadoReal(r)!=="confirmada")return;
+    const sessao=geracao, vendedorId=vendedor.id;
+    let janela=null;
+    try{
+        janela=window.open("about:blank","_blank");
+        if(janela){
+            janela.opener=null;
+            janela.document.title="LEME — WhatsApp";
+            janela.document.body.textContent="Preparando o comprovante…";
+        }
+    }catch{if(janela){try{janela.close();}catch{}}janela=null;}
+    ocupado=true;botao.disabled=true;botao.textContent="Preparando comprovante…";
+    try{
+        const lista=await consultarComprovantes([r.id]);
+        if(!sessaoVendaValida(sessao,vendedorId)){if(janela&&!janela.closed)janela.close();return;}
+        const c=lista.find(x=>x.reserva_id===r.id);
+        if(!c)throw Error("Comprovante indisponível para esta reserva.");
+        comprovantesVendedor.set(r.id,c);
+        // O telefone e o saldo vêm da consulta feita imediatamente antes do envio.
+        r.whatsapp=c.whatsapp;
+        const url=urlComprovante(c);
+        if(janela&&!janela.closed){
+            janela.location.replace(url);
+            el("reservasMensagem").textContent="Comprovante preparado. Confira e envie pelo WhatsApp.";
+        }else{
+            const link=criar("a","Abrir WhatsApp","whatsapp");
+            link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.referrerPolicy="no-referrer";
+            const expira=Date.now()+30000;
+            link.onclick=e=>{
+                if(!sessaoVendaValida(sessao,vendedorId)||Date.now()>expira||ocupado||carregando){
+                    e.preventDefault();link.remove();el("reservasMensagem").textContent="Prepare o comprovante novamente.";
+                }
+            };
+            area.querySelector(".comprovante-fallback")?.remove();link.classList.add("comprovante-fallback");
+            area.append(link);
+            el("reservasMensagem").textContent="Toque em Abrir WhatsApp para enviar o comprovante.";
+        }
+    }catch(error){
+        if(janela&&!janela.closed)janela.close();
+        if(sessaoVendaValida(sessao,vendedorId))el("reservasMensagem").textContent=error?.message||"Não foi possível preparar o comprovante.";
+    }finally{
+        if(sessaoVendaValida(sessao,vendedorId)){
+            ocupado=false;botao.disabled=false;botao.textContent="Enviar comprovante pelo WhatsApp";
+        }
+    }
+}
+
+function abrirEdicaoWhatsApp(r){
+    if(ocupado||carregando||!podeEditarWhatsApp(r))return;
+    edicaoWhatsApp={id:r.id,sessao:geracao,vendedorId:vendedor.id};
+    el("editarWhatsAppNumero").value=r.whatsapp||"";
+    el("editarWhatsAppStatus").textContent="";
+    el("editarWhatsAppSalvar").disabled=false;el("editarWhatsAppCancelar").disabled=false;
+    const dialog=el("editarWhatsAppDialog");
+    if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}
+    else dialog.setAttribute("open","");
+    el("editarWhatsAppNumero").focus();
+}
+
+function fecharEdicaoWhatsApp(){
+    edicaoWhatsApp=null;
+    const dialog=el("editarWhatsAppDialog");
+    if(dialog.open){
+        if(typeof dialog.close==="function")dialog.close();
+        else dialog.removeAttribute("open");
+    }
+    el("editarWhatsAppNumero").value="";el("editarWhatsAppStatus").textContent="";
+}
+
+async function salvarEdicaoWhatsApp(evento){
+    evento.preventDefault();
+    const atual=edicaoWhatsApp;
+    if(!atual||!sessaoVendaValida(atual.sessao,atual.vendedorId))return;
+    if(ocupado||carregando){el("editarWhatsAppStatus").textContent="Aguarde a atualização e tente novamente.";return;}
+    const reserva=reservas.find(r=>r.id===atual.id);
+    if(!reserva||!podeEditarWhatsApp(reserva)){el("editarWhatsAppStatus").textContent="Esta reserva não permite alterações.";return;}
+    const numero=el("editarWhatsAppNumero").value.trim().replace(/[\s().-]/g,"");
+    if(!telefoneInternacional(numero)){el("editarWhatsAppStatus").textContent="Informe o número completo com + e o código do país.";return;}
+    ocupado=true;
+    el("editarWhatsAppSalvar").disabled=true;el("editarWhatsAppCancelar").disabled=true;
+    el("editarWhatsAppStatus").textContent="Salvando…";
+    let salvo=false;
+    try{
+        const {data,error}=await db.rpc("vendedor_modificar_whatsapp",{p_reserva_id:atual.id,p_whatsapp:numero});
+        if(!sessaoVendaValida(atual.sessao,atual.vendedorId))return;
+        if(error)throw error;
+        if(data?.sucesso!==true||data.reserva_id!==atual.id||data.whatsapp!==numero)throw Error("Alteração não confirmada. Atualize as reservas e confira o número.");
+        const r=reservas.find(x=>x.id===atual.id);if(r)r.whatsapp=data.whatsapp;
+        const c=comprovantesVendedor.get(atual.id);if(c)comprovantesVendedor.set(atual.id,{...c,whatsapp:data.whatsapp});
+        salvo=true;
+        fecharEdicaoWhatsApp();
+        el("reservasMensagem").textContent="WhatsApp atualizado com sucesso!";
+    }catch(error){
+        if(sessaoVendaValida(atual.sessao,atual.vendedorId))el("editarWhatsAppStatus").textContent=error?.message||"Não foi possível confirmar a alteração. Confira o número antes de repetir.";
+    }finally{
+        if(sessaoVendaValida(atual.sessao,atual.vendedorId)){
+            ocupado=false;
+            el("editarWhatsAppSalvar").disabled=false;el("editarWhatsAppCancelar").disabled=false;
+            if(salvo){renderReservas();await carregarPainel();}
+        }
+    }
+}
+
+el("editarWhatsAppForm").onsubmit=salvarEdicaoWhatsApp;
+el("editarWhatsAppCancelar").onclick=()=>{if(!ocupado)fecharEdicaoWhatsApp();};
+el("editarWhatsAppDialog").addEventListener("cancel",e=>{e.preventDefault();if(!ocupado)fecharEdicaoWhatsApp();});
+
+function contatoReserva(cartao,r,situacao){
+    const c=comprovantesVendedor.get(r.id);
+    const confirmado=situacao==="confirmada", tel=String(r.whatsapp||"").replace(/\D/g,"");
+    const controls=criar("div",null,"reserva-contato");
+    if(confirmado&&c){
+        const enviar=criar("button","Enviar comprovante pelo WhatsApp","comprovante-enviar");
+        enviar.type="button";enviar.disabled=ocupado||carregando||!comprovanteValido(c)||!telefoneInternacional(c.whatsapp);
+        enviar.onclick=()=>enviarComprovante(r,enviar,controls);
+        controls.append(enviar);
+        if(!comprovanteValido(c))controls.append(criar("p","Comprovante indisponível: dados financeiros em revisão.","nota"));
+        else if(!telefoneInternacional(c.whatsapp))controls.append(criar("p","Confira o WhatsApp antes de enviar o comprovante.","nota"));
+    }else if(confirmado&&comprovantesSituacao==="error"){
+        controls.append(criar("p","Não foi possível consultar o comprovante. Atualize as reservas.","nota"));
+    }
+    const links=criar("div",null,"reserva-contato-links");
+    if(/^[1-9]\d{7,14}$/.test(tel)){
+        const link=criar("a","Falar com cliente",confirmado&&c?"contato-secundario":"whatsapp");
+        link.href="https://wa.me/"+tel;link.target="_blank";link.rel="noopener noreferrer";link.referrerPolicy="no-referrer";
+        if(confirmado&&c)links.append(link);else controls.append(link);
+    }
+    if(podeEditarWhatsApp(r)){
+        const editar=criar("button","Modificar WhatsApp","editar-whatsapp-link");
+        editar.type="button";editar.disabled=ocupado||carregando;editar.onclick=()=>abrirEdicaoWhatsApp(r);links.append(editar);
+    }
+    if(links.childElementCount)controls.append(links);
+    cartao.append(controls);
+    cartao.append(criar("p",c?"Reserva "+codigoComercial(c):"Código: "+r.id,c?"reserva-comercial":"codigo"));
+}
+
+
 // CONTROLE DE ACESSO
 
 function limparPainel() {
@@ -915,6 +1148,9 @@ function limparPainel() {
     document.querySelector(".compact-brand").textContent="LEME";
 
     reservas = [];
+    comprovantesVendedor.clear();
+    comprovantesSituacao="idle";
+    fecharEdicaoWhatsApp();
     passeios = [];
     calendarioDados = [];
 
@@ -1305,6 +1541,8 @@ async function carregarPainel() {
     const vendedorId = vendedor.id;
 
     carregando = true;
+    comprovantesVendedor.clear();
+    comprovantesSituacao="idle";
 
     el("resumoStatus").textContent =
 
@@ -1409,6 +1647,11 @@ async function carregarPainel() {
         passeios = resultadoPasseios.data;
 
         reservas = todas;
+        // O restante do painel continua funcionando caso a consulta de comprovantes falhe.
+        if(abaAtual==="reservas"){
+            await carregarComprovantesVendedor(todas,sessao,vendedorId);
+            if(sessao!==geracao||!autorizado)return;
+        }
 
         reservasReady = true;
 
@@ -2613,7 +2856,9 @@ function renderReservas() {
 
             r.whatsapp,
 
-            r.id
+            r.id,
+
+            codigoComercial(comprovantesVendedor.get(r.id))
 
         ].join(" ").toLowerCase();
 
@@ -2713,14 +2958,13 @@ function renderReservas() {
 
         );
 
+        const comprovanteAtual=comprovantesVendedor.get(r.id);
         linha(
-
             valores,
-
-            "Saldo no embarque",
-
-            moeda(r.saldo)
-
+            confirmadoSaldoLabel(comprovanteAtual),
+            comprovanteAtual && valorValido(comprovanteAtual.saldo_restante)
+                ? moeda(comprovanteAtual.saldo_restante)
+                : moeda(r.saldo)
         );
 
         cartao.append(valores);
@@ -2785,49 +3029,7 @@ function renderReservas() {
 
         }
 
-        const telefone = String(
-
-            r.whatsapp || ""
-
-        ).replace(/\D/g, "");
-
-        if (/^[1-9]\d{7,14}$/.test(telefone)) {
-
-            const link = criar(
-
-                "a",
-
-                "Falar com cliente",
-
-                "whatsapp"
-
-            );
-
-            link.href =
-
-                "https://wa.me/" + telefone;
-
-            link.target = "_blank";
-
-            link.rel = "noopener noreferrer";
-
-            cartao.append(link);
-
-        }
-
-        cartao.append(
-
-            criar(
-
-                "p",
-
-                "Código: " + r.id,
-
-                "codigo"
-
-            )
-
-        );
+        contatoReserva(cartao,r,situacao);
 
         area.append(cartao);
 
@@ -4284,5 +4486,19 @@ body:has(#panel[hidden]) header>div:not(.brand-mark){display:block;}
 body:has(#panel[hidden]) main{width:auto;padding:24px 16px;}
 #login a{color:white;} #panel section{background:rgba(255,255,255,.96);} #panel>section:first-child{background:rgba(4,62,71,.91);}
 @media(max-width:600px){body,body:has(#panel[hidden]){background-size:100% auto;}header h1{font-size:25px;}}
-</style><style>.pax-stepper{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:12px;align-items:center}.pax-stepper button,.pax-stepper input{height:60px;margin:0;text-align:center;font-size:30px;font-weight:700}.pax-stepper input{appearance:textfield}.pax-stepper input::-webkit-inner-spin-button{appearance:none}#panel>.tabs{background:rgba(4,62,71,.94)}#panel>.tabs button[aria-pressed=false]{color:white}#panel>.tabs button[aria-pressed=true]{background:#ffffff25;color:white}#login,#acessoPendente{background:rgba(255,255,255,.96)}#login a{color:#075c68}</style></body>
+</style><style>.pax-stepper{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:12px;align-items:center}.pax-stepper button,.pax-stepper input{height:60px;margin:0;text-align:center;font-size:30px;font-weight:700}.pax-stepper input{appearance:textfield}.pax-stepper input::-webkit-inner-spin-button{appearance:none}#panel>.tabs{background:rgba(4,62,71,.94)}#panel>.tabs button[aria-pressed=false]{color:white}#panel>.tabs button[aria-pressed=true]{background:#ffffff25;color:white}#login,#acessoPendente{background:rgba(255,255,255,.96)}#login a{color:#075c68}</style><style id="vendedor-comprovante-estilo">
+.reserva-contato .comprovante-enviar{background:#327849;color:white;width:100%;margin-top:12px}
+.reserva-contato .comprovante-enviar:hover:not(:disabled){background:#246638}
+.reserva-contato-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:6px 0}
+.reserva-contato-links .editar-whatsapp-link,.reserva-contato-links .contato-secundario{width:auto;padding:8px 4px;min-height:32px;margin:0;background:none!important;color:#075c68;font-size:12px;font-weight:600;text-decoration:underline}
+.reserva-contato-links .editar-whatsapp-link:hover:not(:disabled),.reserva-contato-links .contato-secundario:hover{color:#168f91}
+.reserva-comercial{font-weight:700;font-size:15px;color:#075c68;margin:11px 0 0;overflow-wrap:anywhere}
+#editarWhatsAppDialog{width:min(440px,calc(100% - 28px));max-height:90vh;border:1px solid #d6e0e2;border-radius:14px;padding:20px;background:white;color:#18343d;box-shadow:0 15px 45px #003b4940}
+#editarWhatsAppDialog::backdrop{background:#002f3899}
+#editarWhatsAppDialog h2{font-size:20px;margin:0 0 14px}
+#editarWhatsAppDialog form{margin:0}
+#editarWhatsAppDialog input{font-size:16px}
+#editarWhatsAppDialog .status{color:#52666d}
+</style>
+</body>
 </html>
