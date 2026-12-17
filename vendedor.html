@@ -466,7 +466,7 @@ footer {
 
     <section>
 
-        <div class="compact-brand">LEME</div>
+        <div class="compact-brand notranslate" translate="no">LEME</div>
         <div class="perfil">
 
             <div>
@@ -790,6 +790,23 @@ let abaAtual = "calendario";
 
 
 // FUNÇÕES AUXILIARES
+
+// Somente os rótulos do calendário são localizados pelo idioma do navegador.
+// As abreviações já estão prontas e não devem ser retraduzidas pelo navegador.
+const idiomaDiasLEME = /^es(?:-|$)/i.test(
+    navigator.languages?.[0] || navigator.language || ""
+) ? "es" : "pt-BR";
+const diasSemanaLEME = idiomaDiasLEME === "es"
+    ? ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"]
+    : ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+function criarNomeDiaLEME(tag, indice, classe) {
+    const nodo = criar(tag, diasSemanaLEME[indice], classe);
+    nodo.setAttribute("lang", idiomaDiasLEME);
+    nodo.setAttribute("translate", "no");
+    nodo.classList.add("notranslate");
+    return nodo;
+}
 
 function hoje() {
 
@@ -2051,17 +2068,11 @@ function renderCalendario() {
 
     area.replaceChildren();
 
-    for (const dia of [
-
-        "Seg", "Ter", "Qua", "Qui",
-
-        "Sex", "Sáb", "Dom"
-
-    ]) {
+    for (const indiceDia of [1, 2, 3, 4, 5, 6, 0]) {
 
         area.append(
 
-            criar("div", dia, "dia-semana")
+            criarNomeDiaLEME("div", indiceDia, "dia-semana")
 
         );
 
@@ -4474,7 +4485,7 @@ verificarAcesso();
         if(!dates.includes(quickDate))quickDate=dates[0];
         const area=el("homeTours"), week=el("homeWeek");area.replaceChildren();week.replaceChildren();
         for(const p of tours){const b=criar("button"),name=p.nombre;b.type="button";b.setAttribute("aria-pressed",String(String(p.paseo_id)===quickTour));const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");path.setAttribute("d",/amanecer|amanhecer|nascer/i.test(name)?"M2 18h20 M5 15a7 7 0 0 1 14 0 M12 2v7 M9 5l3 -3 3 3":/atardecer|entardecer|pôr do sol|sunset/i.test(name)?"M2 18h20 M5 15a7 7 0 0 1 14 0 M12 2v7 M9 6l3 3 3 -3":"M3 14l9-4 9 4-3 5H6z M7 12V5h10v7 M12 5V2 M2 22q3-3 6 0 4-3 8 0 3-3 6 0");svg.append(path);b.append(svg,criar("span",name),criar("small",String(p.hora_inicio).slice(0,5)+" – "+String(p.hora_fin).slice(0,5)));b.onclick=()=>{quickTour=String(p.paseo_id);renderQuick()};area.append(b);}
-        for(const date of dates){const r=quickRows.find(p=>String(p.paseo_id)===quickTour&&p.fecha===date), open=quickReady&&r&&passeioAberto(r), b=criar("button");b.type="button";b.setAttribute("aria-pressed",String(date===quickDate));b.append(criar("small",["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][new Date(date+"T12:00:00Z").getUTCDay()]),criar("strong",date.slice(8)),criar("small",open?String(r.disponibles):"—"));b.onclick=()=>{quickDate=date;renderQuick()};week.append(b);}
+        for(const date of dates){const r=quickRows.find(p=>String(p.paseo_id)===quickTour&&p.fecha===date), open=quickReady&&r&&passeioAberto(r), b=criar("button");b.type="button";b.setAttribute("aria-pressed",String(date===quickDate));b.append(criarNomeDiaLEME("small",new Date(date+"T12:00:00Z").getUTCDay()),criar("strong",date.slice(8)),criar("small",open?String(r.disponibles):"—"));b.onclick=()=>{quickDate=date;renderQuick()};week.append(b);}
         const r=quickRows.find(p=>String(p.paseo_id)===quickTour&&p.fecha===quickDate), open=quickReady&&r&&passeioAberto(r), vagas=open?Number(r.disponibles):0;el("homeVagas").textContent=!quickReady?"Consultando vagas...":!r?"Nenhum passeio disponível":!open?"Passeio indisponível":vagas+" vagas disponíveis";el("homeVender").disabled=!open||vagas<=0||ocupado||!passeios.some(p=>String(p.id)===quickTour);
     }
     el("homeVender").onclick=()=>{if(!el("homeVender").disabled)abrirNovaReserva(quickTour,quickDate)};
