@@ -949,20 +949,25 @@ function detalhesMagiaLEME(passeio,empresa,es){
     const nome=normalizarInfoLEME(passeio.nombre);
     if(/\b(amanhecer|amanecer|nascer|sunrise)\b/.test(nome)){
         return es
-            ? {titulo:"🌅 AMANECER EN ALTA MAR",itens:["☕ Desayuno incluido"]}
-            : {titulo:"🌅 AMANHECER EM ALTO-MAR",itens:["☕ Café da manhã incluso"]};
+            ? {titulo:"🌅 AMANECER EN ALTAMAR",descricao:"¡Una experiencia increíble para comenzar el día contemplando la salida del sol en altamar!",antecedencia:15,icone:"🕓",itens:["Desayuno","Contemplación del amanecer","Paseo por el mar y Lagoa da Conceição"]}
+            : {titulo:"🌅 AMANHECER EM ALTO-MAR",descricao:"Uma experiência incrível para começar o dia contemplando o nascer do sol em alto-mar!",antecedencia:15,icone:"🕓",itens:["Café da manhã","Contemplação do nascer do sol","Passeio pelo mar e a Lagoa da Conceição"]};
     }
     if(/\b(atardecer|entardecer|sunset|por do sol)\b/.test(nome)){
         return es
-            ? {titulo:"🌇 ATARDECER EN LA LAGOA DA CONCEIÇÃO",itens:["🎶 Música y animación","🍹 1 hora de caipiriña libre","🤿 Snorkel","🏄 Stand up paddle","🛶 Kayak"]}
-            : {titulo:"🌇 SUNSET NA LAGOA DA CONCEIÇÃO",itens:["🎶 Música e animação","🍹 1 hora de caipirinha livre","🤿 Snorkel","🏄 Stand up paddle","🛶 Caiaque"]};
+            ? {titulo:"🌇 ATARDECER EN LAGOA DA CONCEIÇÃO",descricao:"¡Disfrutá de un atardecer inolvidable a bordo, con música, diversión y un paisaje increíble!",antecedencia:30,icone:"🕔",itens:["1 HORA DE CAIPIRINHA LIBRE 🍹","Contemplación del atardecer","Baño en Lagoa da Conceição","Música","Animación a bordo","Kayak","Stand Up Paddle"]}
+            : {titulo:"🌇 PÔR DO SOL NA LAGOA DA CONCEIÇÃO",descricao:"Curta um final de tarde inesquecível a bordo, com música, diversão e uma paisagem incrível!",antecedencia:30,icone:"🕔",itens:["1 HORA DE CAIPIRINHA LIVRE! 🍹","Contemplação do pôr do sol","Banho na Lagoa da Conceição","Música","Animação a bordo","Kayak","Stand Up Paddle"]};
     }
     if(/\b(costa da lagoa|costa de la laguna|piscinas naturais|piscinas naturales|lagoa da conceicao)\b/.test(nome)){
         return es
-            ? {titulo:"🌊 PISCINAS NATURALES & LAGOA DA CONCEIÇÃO",itens:["🌭 Choripán","🍹 Caipiriña","🤿 Snorkel","🏄 Stand up paddle","🛶 Kayak"]}
-            : {titulo:"🌊 PISCINAS NATURAIS & LAGOA DA CONCEIÇÃO",itens:["🌭 Choripán","🍹 Caipirinha","🤿 Snorkel","🏄 Stand up paddle","🛶 Caiaque"]};
+            ? {titulo:"🏝️ PISCINAS NATURALES & LAGOA DA CONCEIÇÃO",descricao:"¡Un día de diversión, naturaleza y aguas cristalinas!",antecedencia:30,icone:"🕥",itens:["1 Choripán","1 Caipirinha","Baño en las piscinas naturales","Baño en Lagoa da Conceição","Snorkel","Stand Up Paddle","Kayak"]}
+            : {titulo:"🏝️ PISCINAS NATURAIS & LAGOA DA CONCEIÇÃO",descricao:"Um dia de diversão, natureza e águas cristalinas!",antecedencia:30,icone:"🕥",itens:["1 Choripan","1 Caipirinha","Banho nas piscinas naturais","Banho na Lagoa da Conceição","Snorkel","Stand Up Paddle","Kayak"]};
     }
     return null;
+}
+
+// Antecedência uniforme para informações, check-in e comprovantes.
+function antecedenciaCheckinLEME(passeio,empresa){
+    return detalhesMagiaLEME(passeio,empresa,false)?.antecedencia ?? (ehMagiaDaIlhaLEME(empresa)?15:30);
 }
 
 function horarioInfoLEME(valor){
@@ -1011,7 +1016,7 @@ function montarMensagemCheckinLEME(p,empresa,idioma,c=null){
     if(!empresa||!p.nombre||!inicio)throw Error("Confira os dados e o horário do passeio.");
     if(c&&!comprovanteValido(c))throw Error("Dados da reserva em revisão.");
     const magia=ehMagiaDaIlhaLEME(empresa);
-    const antecedencia=magia?15:30;
+    const antecedencia=antecedenciaCheckinLEME(p,empresa);
     const linhas=["*"+empresa+"*",c
         ? (es?"*CHECK-IN — RESERVA CONFIRMADA ":"*CHECK-IN — RESERVA CONFIRMADA ")+codigoComercial(c)+"*"
         : "*CHECK-IN — "+p.nombre+"*",""];
@@ -1120,7 +1125,7 @@ function comprovanteValido(c){
 
 function urlComprovante(c,idioma="pt"){
     if(!comprovanteValido(c)||!telefoneInternacional(c.whatsapp))throw Error("Comprovante indisponível. Confira os dados e o WhatsApp.");
-    const antecedencia=ehMagiaDaIlhaLEME(c.nome_empresa)?15:30;
+    const antecedencia=antecedenciaCheckinLEME({nombre:c.nome_passeio},c.nome_empresa);
     const mensagem=idioma==="es"?[
         "*"+c.nome_empresa+"*",
         "*Comprobante de reserva "+codigoComercial(c)+"*",
@@ -4617,20 +4622,46 @@ verificarAcesso();
     const home = criar("div");
     home.id = "areaInicio";
     home.hidden = true;
-    home.innerHTML = `<section class="quick-sale"><h2>Selecione o passeio</h2><div id="homeTours" class="seller-tour-cards"></div><h3>Próximos 7 dias</h3><div id="homeWeek" class="quick-week"></div><div id="homeVagas" class="quick-vagas" role="status">Consultando vagas...</div><button id="homeVender" class="home-cta" disabled>+ Nova reserva</button><button id="homeAgenda" class="quiet">Ver calendário completo</button></section><details id="homeInfoPasseios" class="quick-extra info-passeios"><summary>Informações dos passeios</summary><label for="infoPasseiosIdioma">Idioma da mensagem</label><button type="button" id="infoPasseiosIdioma" class="mensagem-idioma notranslate" translate="no"></button><div id="infoPasseiosLista"></div><button type="button" id="infoPasseiosTodos" disabled>Copiar todos os passeios</button><p id="infoPasseiosStatus" class="nota" role="status" aria-live="polite"></p><textarea id="infoPasseiosTexto" class="notranslate" translate="no" readonly hidden aria-label="Mensagem para copiar e enviar"></textarea></details><details id="homeCheckinPasseios" class="quick-extra info-passeios"><summary>Check-in</summary><label for="checkinIdioma">Idioma da mensagem</label><button type="button" id="checkinIdioma" class="mensagem-idioma notranslate" translate="no"></button><div id="checkinLista"></div><p id="checkinStatus" class="nota" role="status" aria-live="polite"></p><textarea id="checkinTexto" class="notranslate" translate="no" readonly hidden aria-label="Instruções de check-in para copiar"></textarea></details>`;
+    home.innerHTML = `<section class="quick-sale"><h2>Selecione o passeio</h2><div id="homeTours" class="seller-tour-cards"></div><h3>Próximos 7 dias</h3><div id="homeWeek" class="quick-week"></div><div id="homeVagas" class="quick-vagas" role="status">Consultando vagas...</div><button id="homeVender" class="home-cta" disabled>+ Nova reserva</button><button id="homeAgenda" class="quiet">Ver calendário completo</button></section><details id="homeInfoPasseios" class="quick-extra info-passeios"><summary>Informações dos passeios</summary><label for="infoPasseiosIdioma">Idioma da mensagem</label><button type="button" id="infoPasseiosIdioma" class="mensagem-idioma notranslate" translate="no"></button><p id="infoTextosEstado" class="nota" role="status" hidden></p><button type="button" id="infoTextosRepetir" class="info-editar" hidden>Tentar novamente</button><div id="infoPasseiosLista"></div><button type="button" id="infoPasseiosTodos" disabled>Copiar todos os passeios</button><p id="infoPasseiosStatus" class="nota" role="status" aria-live="polite"></p><textarea id="infoPasseiosTexto" class="notranslate" translate="no" readonly hidden aria-label="Mensagem para copiar e enviar"></textarea></details><details id="homeCheckinPasseios" class="quick-extra info-passeios"><summary>Check-in</summary><label for="checkinIdioma">Idioma da mensagem</label><button type="button" id="checkinIdioma" class="mensagem-idioma notranslate" translate="no"></button><div id="checkinLista"></div><p id="checkinStatus" class="nota" role="status" aria-live="polite"></p><textarea id="checkinTexto" class="notranslate" translate="no" readonly hidden aria-label="Instruções de check-in para copiar"></textarea></details>`;
     painel.before(home);
+    home.insertAdjacentHTML("beforeend", `<dialog id="editarTextoPasseioDialog" aria-labelledby="editarTextoPasseioCabecalho">
+        <h2 id="editarTextoPasseioCabecalho">Editar texto do passeio</h2>
+        <p id="editarTextoPasseioNome" class="nota notranslate" translate="no"></p>
+        <form id="editarTextoPasseioForm">
+            <label for="editarTextoPasseioTitulo">Título</label>
+            <input id="editarTextoPasseioTitulo" type="text" maxlength="160" required autocomplete="off" class="notranslate" translate="no">
+            <label for="editarTextoPasseioDescricao">Descrição</label>
+            <textarea id="editarTextoPasseioDescricao" rows="3" maxlength="1000" class="notranslate" translate="no"></textarea>
+            <label for="editarTextoPasseioItens">Itens inclusos (um por linha)</label>
+            <textarea id="editarTextoPasseioItens" rows="6" maxlength="2000" class="notranslate" translate="no"></textarea>
+            <p class="nota">Horários, duração e preço são preenchidos automaticamente. O texto é pessoal e salvo somente no idioma indicado.</p>
+            <p id="editarTextoPasseioStatus" class="status" role="status" aria-live="polite"></p>
+            <button type="submit" id="editarTextoPasseioSalvar">Salvar texto</button>
+            <button type="button" id="editarTextoPasseioRestaurar" class="info-editar">Restaurar texto original</button>
+            <button type="button" id="editarTextoPasseioCancelar" class="quiet">Cancelar</button>
+        </form>
+    </dialog>`);
     // INFORMAÇÕES DOS PASSEIOS — mensagens copiáveis por empresa e idioma.
-    function duracaoPasseioLEME(inicio,fim,es){
+    function duracaoPasseioLEME(inicio,fim,es,comercial=false){
         const a=inicio.split(":").map(Number),b=fim.split(":").map(Number);
         const minutos=(b[0]*60+b[1]-a[0]*60-a[1]+1440)%1440;
         if(!minutos)throw Error("Confira os horários de saída e retorno do passeio.");
         const horas=Math.floor(minutos/60),resto=minutos%60,partes=[];
+        if(comercial&&!es&&horas&&resto)return horas+":"+String(resto).padStart(2,"0")+"hs DE PASSEIO";
         if(horas)partes.push(horas+(horas===1?" hora":" horas"));
         if(resto)partes.push(resto+(resto===1?" minuto":" minutos"));
-        return partes.join(es?" y ":" e ")+(es?" de paseo":" de passeio");
+        const texto=partes.join(es?" y ":" e ")+(es?" de paseo":" de passeio");
+        return comercial?texto.toUpperCase():texto;
     }
 
-    function montarMensagemPasseiosLEME(lista,empresa,idioma){
+    function textoPadraoPasseioLEME(p,empresa,idioma){
+        const d=detalhesMagiaLEME(p,empresa,idioma==="es");
+        return {titulo:d?.titulo||p.nombre,descricao:d?.descricao||"",itens:d?d.itens.join("\n"):""};
+    }
+
+    const chaveTextoPasseioLEME=(id,idioma)=>String(id)+":"+idioma;
+
+    function montarMensagemPasseiosLEME(lista,empresa,idioma,personalizados=new Map()){
         const es=idioma==="es";
         if(!empresa||!Array.isArray(lista)||!lista.length)throw Error("Informações indisponíveis.");
         const blocos=lista.map(p=>{
@@ -4639,16 +4670,27 @@ verificarAcesso();
             if(p.activo!==true||!p.nombre||!inicio||!fim||p.precio==null||p.precio===""||!Number.isFinite(preco)||preco<=0)
                 throw Error("Confira os horários e o preço do passeio antes de compartilhar.");
             const d=detalhesMagiaLEME(p,empresa,es);
-            const linhas=["*"+(d?d.titulo:p.nombre)+"*"];
-            if(d)linhas.push("🕐 Check-in: "+checkinInfoLEME(inicio,es)+" (15 minutos antes)");
-            linhas.push("🛥️ "+(es?"Salida: ":"Saída: ")+inicio,"⏰ "+(es?"Regreso: ":"Retorno: ")+fim);
-            if(d)linhas.push("",...(es?["*Incluye:*"]:["*Incluso:*"]),...d.itens);
-            linhas.push("","💰 *"+moeda(preco)+(es?" por persona":" por pessoa")+"*",
-                "🕒 *"+duracaoPasseioLEME(inicio,fim,es)+"*");
-            if(d)linhas.push("👶 "+(es?"1 niño de hasta 6 años gratis por reserva.":"1 criança de até 6 anos grátis por reserva."));
-            if(d)linhas.push("",es
-                ?"📍 Check-in en el punto final de Barra da Lagoa, Florianópolis. Buscá la bandera del barco Magia da Ilha. El saldo restante se abona allí antes del embarque."
-                :"📍 Check-in no ponto final da Barra da Lagoa, Florianópolis. Procure a bandeira do barco Magia da Ilha. O saldo restante é pago no local antes do embarque.");
+            const texto=personalizados.get(chaveTextoPasseioLEME(p.id,idioma))||textoPadraoPasseioLEME(p,empresa,idioma);
+            const itens=texto.itens.split("\n").map(item=>item.trim().replace(/^✅\s*/,"")).filter(Boolean);
+            const linhas=["*"+texto.titulo+"*"];
+            if(texto.descricao)linhas.push("",texto.descricao,"");
+            if(d){
+                const formatarHora=hora=>es?hora:hora.replace(":","h");
+                const antecedencia=antecedenciaCheckinLEME(p,empresa);
+                linhas.push(d.icone+" Check-in: "+formatarHora(checkinInfoLEME(inicio,es,antecedencia)),
+                    "🏁 "+(es?"Regreso: ":"Retorno: ")+formatarHora(fim));
+            }else{
+                linhas.push("🛥️ "+(es?"Salida: ":"Saída: ")+inicio,"⏰ "+(es?"Regreso: ":"Retorno: ")+fim);
+            }
+            if(itens.length)linhas.push("",es?"*Incluido en el paseo:*":"*Incluso no passeio:*",...itens.map(item=>"✅ "+item));
+            if(d){
+                linhas.push("","💰 *"+(es?"Precio: ":"Valor: ")+moeda(preco).replace(/,00$/,"")+(es?" por persona":" por pessoa")+"*",
+                    "*"+duracaoPasseioLEME(inicio,fim,es,true)+"*",
+                    "👧 "+(es?"Niños hasta 6 años: ¡GRATIS! (1 por reserva)":"Crianças até 6 anos: GRÁTIS! (1 por reserva)"));
+            }else{
+                linhas.push("","💰 *"+moeda(preco)+(es?" por persona":" por pessoa")+"*",
+                    "🕒 *"+duracaoPasseioLEME(inicio,fim,es)+"*");
+            }
             return linhas.join("\n");
         });
         return "*"+empresa+"*\n\n"+blocos.join("\n\n──────────\n\n");
@@ -4663,6 +4705,133 @@ verificarAcesso();
     configurarBotaoIdiomaMensagemLEME(infoIdioma);
     let infoCopiaSeq=0;
     let infoCopiando=false;
+    let textosPersonalizadosLEME=new Map();
+    let textosEstadoLEME="idle",textosSeqLEME=0;
+    let edicaoTextoLEME=null,salvandoTextoLEME=false;
+    const textoDialog=el("editarTextoPasseioDialog");
+    const textoForm=el("editarTextoPasseioForm");
+    const textoTitulo=el("editarTextoPasseioTitulo");
+    const textoDescricao=el("editarTextoPasseioDescricao");
+    const textoItens=el("editarTextoPasseioItens");
+    const textoStatus=el("editarTextoPasseioStatus");
+    const textoSalvar=el("editarTextoPasseioSalvar");
+    const textoRestaurar=el("editarTextoPasseioRestaurar");
+    const textoCancelar=el("editarTextoPasseioCancelar");
+    const infoTextosEstado=el("infoTextosEstado");
+    const infoTextosRepetir=el("infoTextosRepetir");
+
+    function registroTextoValidoLEME(t){
+        return Boolean(t&&/^[1-9]\d*$/.test(String(t.paseo_id))&&["pt","es"].includes(t.idioma)
+            &&typeof t.titulo==="string"&&t.titulo.trim().length>0
+            &&typeof t.descricao==="string"&&typeof t.itens==="string");
+    }
+
+    function sessaoTextosValidaLEME(sessao,id){
+        return sessaoVendaValida(sessao,id)&&infoPasseios.open&&!home.hidden;
+    }
+
+    async function carregarTextosPasseiosLEME(){
+        if(!autorizado||!vendedor||home.hidden||!infoPasseios.open||edicaoTextoLEME)return;
+        const sessao=geracao,id=vendedor.id,seq=++textosSeqLEME;
+        textosEstadoLEME="loading";textosPersonalizadosLEME.clear();renderInfoPasseiosLEME();
+        try{
+            const {data,error}=await db.rpc("vendedor_textos_passeios");
+            if(seq!==textosSeqLEME||!sessaoTextosValidaLEME(sessao,id))return;
+            if(error||data?.sucesso!==true||!Array.isArray(data.textos)||data.textos.some(t=>!registroTextoValidoLEME(t)))throw Error("Textos indisponíveis.");
+            textosPersonalizadosLEME=new Map(data.textos.map(t=>[chaveTextoPasseioLEME(t.paseo_id,t.idioma),t]));
+            textosEstadoLEME="ready";
+        }catch{
+            if(seq!==textosSeqLEME||!sessaoTextosValidaLEME(sessao,id))return;
+            textosEstadoLEME="error";
+        }
+        renderInfoPasseiosLEME();
+    }
+
+    function fecharEdicaoTextoLEME(){
+        edicaoTextoLEME=null;salvandoTextoLEME=false;
+        if(textoDialog.open){
+            if(typeof textoDialog.close==="function")textoDialog.close();
+            else textoDialog.removeAttribute("open");
+        }
+        textoForm.reset();textoStatus.textContent="";
+        el("editarTextoPasseioNome").textContent="";
+    }
+
+    function limparTextosPersonalizadosLEME(){
+        textosSeqLEME++;textosEstadoLEME="idle";textosPersonalizadosLEME.clear();
+        fecharEdicaoTextoLEME();
+    }
+
+    function bloquearEditorTextoLEME(bloquear){
+        for(const campo of [textoTitulo,textoDescricao,textoItens,textoSalvar,textoCancelar])campo.disabled=bloquear;
+        textoRestaurar.disabled=bloquear||!edicaoTextoLEME?.personalizado;
+    }
+
+    function abrirEdicaoTextoLEME(p){
+        if(textosEstadoLEME!=="ready"||infoCopiando||!autorizado||carregando||home.hidden||!infoPasseios.open||!passeiosParaCompartilharLEME().some(x=>String(x.id)===String(p.id)))return;
+        const idioma=idiomaMensagensLEME, chave=chaveTextoPasseioLEME(p.id,idioma);
+        const existente=textosPersonalizadosLEME.get(chave);
+        const texto=existente||textoPadraoPasseioLEME(p,empresaNomeVendedor,idioma);
+        edicaoTextoLEME={id:String(p.id),idioma,chave,sessao:geracao,vendedorId:vendedor.id,personalizado:Boolean(existente)};
+        textoTitulo.value=texto.titulo;textoDescricao.value=texto.descricao;textoItens.value=texto.itens;
+        el("editarTextoPasseioNome").textContent=p.nombre+" · "+(idioma==="es"?"Español":"Português");
+        textoStatus.textContent="";bloquearEditorTextoLEME(false);
+        if(typeof textoDialog.showModal==="function"){if(!textoDialog.open)textoDialog.showModal();}
+        else textoDialog.setAttribute("open","");
+        textoTitulo.focus();
+    }
+
+    function editorTextoValidoLEME(atual){
+        return atual&&edicaoTextoLEME===atual&&sessaoTextosValidaLEME(atual.sessao,atual.vendedorId);
+    }
+
+    async function gravarTextoPasseioLEME(restaurar){
+        const atual=edicaoTextoLEME;
+        if(salvandoTextoLEME||!editorTextoValidoLEME(atual))return;
+        if(carregando||!passeiosParaCompartilharLEME().some(p=>String(p.id)===atual.id)){
+            textoStatus.textContent="Aguarde a atualização do painel.";return;
+        }
+        const titulo=textoTitulo.value.trim(),descricao=textoDescricao.value.trim();
+        const itens=textoItens.value.split(/\r?\n/).map(x=>x.trim().replace(/^✅\s*/,"")).filter(Boolean);
+        const itensTexto=itens.join("\n");
+        if(!restaurar&&(!titulo||titulo.length>160||descricao.length>1000||itensTexto.length>2000||itens.length>20||itens.some(x=>x.length>180))){
+            textoStatus.textContent="Confira o título, a descrição e os itens (até 20 linhas de 180 caracteres).";return;
+        }
+        if(restaurar&&!atual.personalizado)return;
+        if(restaurar&&!window.confirm("Restaurar o texto original deste passeio neste idioma?"))return;
+        salvandoTextoLEME=true;bloquearEditorTextoLEME(true);
+        textoStatus.textContent=restaurar?"Restaurando…":"Salvando…";
+        try{
+            const {data,error}=await db.rpc("vendedor_salvar_texto_passeio",{
+                p_paseo_id:atual.id,p_idioma:atual.idioma,
+                p_titulo:restaurar?null:titulo,p_descricao:restaurar?null:descricao,p_itens:restaurar?null:itensTexto,
+                p_restaurar:restaurar
+            });
+            if(!editorTextoValidoLEME(atual))return;
+            if(error||data?.sucesso!==true||data.restaurado!==restaurar)throw Error("Alteração não confirmada.");
+            if(restaurar){
+                if(String(data.paseo_id)!==atual.id||data.idioma!==atual.idioma)throw Error("Resposta inválida.");
+                textosPersonalizadosLEME.delete(atual.chave);
+            }else{
+                if(!registroTextoValidoLEME(data.texto)||String(data.texto.paseo_id)!==atual.id||data.texto.idioma!==atual.idioma)throw Error("Resposta inválida.");
+                textosPersonalizadosLEME.set(atual.chave,data.texto);
+            }
+            fecharEdicaoTextoLEME();limparTextoInformacoesLEME();
+            infoStatus.textContent=restaurar?"Texto original restaurado!":"Texto salvo com sucesso!";
+            renderInfoPasseiosLEME();
+        }catch{
+            if(!editorTextoValidoLEME(atual))return;
+            textoStatus.textContent="Não foi possível confirmar a alteração. Tente novamente ou feche e abra as informações para conferir.";
+        }finally{
+            if(editorTextoValidoLEME(atual)){salvandoTextoLEME=false;bloquearEditorTextoLEME(false);}
+        }
+    }
+
+    textoForm.onsubmit=e=>{e.preventDefault();gravarTextoPasseioLEME(false);};
+    textoRestaurar.onclick=()=>gravarTextoPasseioLEME(true);
+    textoCancelar.onclick=()=>{if(!salvandoTextoLEME)fecharEdicaoTextoLEME();};
+    textoDialog.addEventListener("cancel",e=>{e.preventDefault();if(!salvandoTextoLEME)fecharEdicaoTextoLEME();});
+    infoTextosRepetir.onclick=()=>carregarTextosPasseiosLEME();
 
     function passeiosParaCompartilharLEME(){
         if(!autorizado||!reservasReady||carregando||!empresaNomeVendedor)return [];
@@ -4680,7 +4849,11 @@ verificarAcesso();
     function renderInfoPasseiosLEME(){
         const lista=passeiosParaCompartilharLEME();
         infoLista.replaceChildren();
-        infoTodos.disabled=!lista.length||infoCopiando;
+        const textoPronto=textosEstadoLEME==="ready";
+        infoTodos.disabled=!lista.length||infoCopiando||!textoPronto;
+        infoTextosEstado.hidden=textosEstadoLEME!=="loading"&&textosEstadoLEME!=="error";
+        infoTextosEstado.textContent=textosEstadoLEME==="error"?"Não foi possível carregar seus textos.":textosEstadoLEME==="loading"?"Carregando seus textos...":"";
+        infoTextosRepetir.hidden=textosEstadoLEME!=="error";
         if(!lista.length){
             infoLista.append(criar("p",carregando?"Atualizando passeios...":"Nenhum passeio disponível. Atualize o painel.","nota"));
             return;
@@ -4691,20 +4864,26 @@ verificarAcesso();
             nome.setAttribute("translate","no");nome.classList.add("notranslate");
             const botao=criar("button","Copiar");
             botao.type="button";
-            botao.disabled=infoCopiando;
+            botao.disabled=infoCopiando||!textoPronto;
             botao.setAttribute("aria-label","Copiar informações: "+p.nombre);
             botao.onclick=()=>copiarInfoPasseiosLEME(String(p.id));
-            linha.append(nome,botao);infoLista.append(linha);
+            const editar=criar("button","Editar","info-editar");
+            editar.type="button";editar.disabled=infoCopiando||!textoPronto;
+            editar.setAttribute("aria-label","Editar informações: "+p.nombre);
+            editar.onclick=()=>abrirEdicaoTextoLEME(p);
+            const acoes=criar("div",null,"info-passeio-acoes");
+            acoes.append(botao,editar);
+            linha.append(nome,acoes);infoLista.append(linha);
         }
     }
 
     async function copiarInfoPasseiosLEME(id){
-        if(infoCopiando||!autorizado||home.hidden||!infoPasseios.open)return;
+        if(infoCopiando||textosEstadoLEME!=="ready"||!autorizado||home.hidden||!infoPasseios.open)return;
         const lista=passeiosParaCompartilharLEME().filter(p=>id===null||String(p.id)===id);
         if(!lista.length){infoStatus.textContent="Passeio indisponível. Atualize o painel.";return;}
         const sessao=geracao,seq=++infoCopiaSeq;
         let texto;
-        try{texto=montarMensagemPasseiosLEME(lista,empresaNomeVendedor,idiomaMensagensLEME);}
+        try{texto=montarMensagemPasseiosLEME(lista,empresaNomeVendedor,idiomaMensagensLEME,textosPersonalizadosLEME);}
         catch(error){
             infoTexto.hidden=true;infoTexto.value="";
             infoStatus.textContent=error.message||"Não foi possível preparar a mensagem.";
@@ -4738,8 +4917,8 @@ verificarAcesso();
     }
 
     infoPasseios.addEventListener("toggle",()=>{
-        if(infoPasseios.open)renderInfoPasseiosLEME();
-        else{limparTextoInformacoesLEME();renderInfoPasseiosLEME();}
+        if(infoPasseios.open&&!home.hidden){carregarTextosPasseiosLEME();}
+        else{limparTextoInformacoesLEME();limparTextosPersonalizadosLEME();renderInfoPasseiosLEME();}
     });
     infoTodos.onclick=()=>copiarInfoPasseiosLEME(null);
     // CHECK-IN — modelos de orientação sem vincular uma reserva.
@@ -4798,7 +4977,7 @@ verificarAcesso();
         else{limparTextoCheckinLEME();renderCheckinPasseiosLEME();}
     });
     document.addEventListener("leme-idioma-mensagens",()=>{
-        limparTextoInformacoesLEME();limparTextoCheckinLEME();
+        fecharEdicaoTextoLEME();limparTextoInformacoesLEME();limparTextoCheckinLEME();
         renderInfoPasseiosLEME();renderCheckinPasseiosLEME();
     });
 
@@ -4810,7 +4989,7 @@ verificarAcesso();
     home.querySelectorAll("[data-icon]").forEach(n=>n.innerHTML=icon(n.dataset.icon));
     const oldSummary=el("resumoStatus").closest("section"); oldSummary.hidden=true;
     const previousTab=abrirAba;
-    abrirAba=function(aba){previousTab(aba);home.hidden=aba!=="inicio";inicio.setAttribute("aria-pressed",String(aba==="inicio"));if(aba==="inicio"){renderInfoPasseiosLEME();renderCheckinPasseiosLEME();renderHome();carregarFinanceiro();loadToday();}else{limparTextoInformacoesLEME();limparTextoCheckinLEME();infoPasseios.open=false;checkinPanel.open=false;}};
+    abrirAba=function(aba){previousTab(aba);home.hidden=aba!=="inicio";inicio.setAttribute("aria-pressed",String(aba==="inicio"));if(aba==="inicio"){renderInfoPasseiosLEME();renderCheckinPasseiosLEME();renderHome();carregarFinanceiro();loadToday();}else{limparTextoInformacoesLEME();limparTextosPersonalizadosLEME();limparTextoCheckinLEME();infoPasseios.open=false;checkinPanel.open=false;}};
     inicio.onclick=()=>abrirAba("inicio");el("homeAgenda").onclick=()=>el("tabCalendario").click();
     let todaySeq=0, quickRows=[], quickTour="", quickDate="", quickReady=false;
     const weekDates=()=>Array.from({length:7},(_,i)=>{const d=new Date(hoje()+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)});
@@ -4873,8 +5052,8 @@ verificarAcesso();
     document.addEventListener("desempenho-reiniciado",()=>renderFinanceiroVendedor());
     el("homePeriodo").onchange=renderHome;el("homeMetrica").onchange=renderHome;
     const previousRender=renderFinanceiroVendedor;renderFinanceiroVendedor=function(){previousRender();renderHome();};
-    const previousLoad=carregarPainel;carregarPainel=async function(){const consulta=previousLoad();renderInfoPasseiosLEME();renderCheckinPasseiosLEME();await consulta;renderInfoPasseiosLEME();renderCheckinPasseiosLEME();if(autorizado){await carregarFinanceiro();if(!home.hidden)loadToday();}};
-    const previousClear=limparPainel;limparPainel=function(){showMoney=false;totalMoney=null;dailyMoney=null;paintPrivacy();todaySeq++;quickRows=[];quickTour="";quickDate="";quickReady=false;el("homeTours").replaceChildren();el("homeWeek").replaceChildren();el("homeVender").disabled=true;el("homePeriodo").value="7";el("homeMetrica").value="comissao";previousClear();limparTextoInformacoesLEME();limparTextoCheckinLEME();infoPasseios.open=false;checkinPanel.open=false;idiomaMensagensLEME=idiomaDiasLEME==="es"?"es":"pt";atualizarBotoesIdiomaMensagensLEME();renderInfoPasseiosLEME();renderCheckinPasseiosLEME();home.hidden=true;el("homeVagas").replaceChildren();renderHome();};
+    const previousLoad=carregarPainel;carregarPainel=async function(){const consulta=previousLoad();renderInfoPasseiosLEME();renderCheckinPasseiosLEME();await consulta;renderInfoPasseiosLEME();renderCheckinPasseiosLEME();if(autorizado){if(infoPasseios.open&&!home.hidden)carregarTextosPasseiosLEME();await carregarFinanceiro();if(!home.hidden)loadToday();}};
+    const previousClear=limparPainel;limparPainel=function(){showMoney=false;totalMoney=null;dailyMoney=null;paintPrivacy();todaySeq++;quickRows=[];quickTour="";quickDate="";quickReady=false;el("homeTours").replaceChildren();el("homeWeek").replaceChildren();el("homeVender").disabled=true;el("homePeriodo").value="7";el("homeMetrica").value="comissao";previousClear();limparTextosPersonalizadosLEME();limparTextoInformacoesLEME();limparTextoCheckinLEME();infoPasseios.open=false;checkinPanel.open=false;idiomaMensagensLEME=idiomaDiasLEME==="es"?"es":"pt";atualizarBotoesIdiomaMensagensLEME();renderInfoPasseiosLEME();renderCheckinPasseiosLEME();home.hidden=true;el("homeVagas").replaceChildren();renderHome();};
     document.querySelector("header").innerHTML='<div class="brand-mark">≈</div><div><h1>LEME</h1><p>Seu barco. Seu comando.</p></div><span class="brand-area">Área do vendedor</span>';
 })();
 
@@ -4939,6 +5118,22 @@ body:has(#panel[hidden]) main{width:auto;padding:24px 16px;}
 #checkinStatus{margin:8px 0}
 #checkinStatus:empty{display:none}
 #checkinTexto{width:100%;min-height:160px;max-height:300px;resize:vertical;white-space:pre-wrap;overflow:auto;font:inherit;line-height:1.45;padding:10px;border:1px solid #ccd5d8;border-radius:8px;background:#f5f8f8;color:#18343d}
+</style>
+<style id="vendedor-editar-textos-estilo">
+.info-passeio-acoes{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.info-passeio-linha button.info-editar,#infoTextosRepetir,#editarTextoPasseioRestaurar{background:transparent;color:#075c68;border:0;border-radius:5px;box-shadow:none;width:auto;min-width:44px;min-height:42px;padding:8px 5px;margin:0;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.info-passeio-linha button.info-editar:disabled,#editarTextoPasseioRestaurar:disabled{opacity:.45;cursor:default}
+#infoTextosEstado{margin:8px 0}
+#editarTextoPasseioDialog{width:min(470px,calc(100% - 28px));max-height:90vh;max-height:90dvh;overflow:auto;border:1px solid #d6e0e2;border-radius:14px;padding:18px;background:white;color:#18343d;box-shadow:0 15px 45px #003b4940}
+#editarTextoPasseioDialog::backdrop{background:#002f3899}
+#editarTextoPasseioDialog h2{font-size:19px;margin:0 0 6px}
+#editarTextoPasseioDialog form{margin:0}
+#editarTextoPasseioDialog label{display:block;margin:12px 0 5px;font-size:13px;font-weight:600}
+#editarTextoPasseioDialog input,#editarTextoPasseioDialog textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 11px;border:1px solid #ccd5d8;border-radius:7px;background:#fff;color:#18343d}
+#editarTextoPasseioDialog textarea{resize:vertical;line-height:1.4}
+#editarTextoPasseioDialog .status:empty{display:none}
+#editarTextoPasseioRestaurar{display:block;margin:2px auto}
+@media(max-width:380px){.info-passeio-linha{gap:5px}.info-passeio-acoes{gap:0}.info-passeio-acoes button:not(.info-editar){min-width:66px;padding:8px 10px}}
 </style>
 </body>
 </html>
