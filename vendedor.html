@@ -486,9 +486,7 @@ footer {
         <div id="dailyGoal" class="daily-goal"><div class="goal-line"><span>Meta diária</span><strong id="goalValue">—</strong></div><div class="goal-track"><div id="goalFill"></div></div></div>
     </section>
 
-    <section>
-
-        <h2>Meu desempenho</h2>
+    <section hidden aria-label="Resumo interno de reservas">
 
         <div class="grid">
 
@@ -771,6 +769,7 @@ const el = id => document.getElementById(id);
 
 let autorizado = false;
 let vendedor = null;
+let empresaNomeVendedor = "";
 let reservas = [];
 let passeios = [];
 let calendarioDados = [];
@@ -937,6 +936,121 @@ function nomePasseio(id) {
 }
 
 
+const normalizarInfoLEME = valor => String(valor || "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+
+function ehMagiaDaIlhaLEME(empresa){
+    const nome=normalizarInfoLEME(empresa);
+    return nome==="magia da ilha"||nome==="magia da ilha turismo"||nome==="turismo magia da ilha";
+}
+
+function detalhesMagiaLEME(passeio,empresa,es){
+    if(!ehMagiaDaIlhaLEME(empresa))return null;
+    const nome=normalizarInfoLEME(passeio.nombre);
+    if(/\b(amanhecer|amanecer|nascer|sunrise)\b/.test(nome)){
+        return es
+            ? {titulo:"🌅 AMANECER EN ALTA MAR",itens:["☕ Desayuno incluido"]}
+            : {titulo:"🌅 AMANHECER EM ALTO-MAR",itens:["☕ Café da manhã incluso"]};
+    }
+    if(/\b(atardecer|entardecer|sunset|por do sol)\b/.test(nome)){
+        return es
+            ? {titulo:"🌇 ATARDECER EN LA LAGOA DA CONCEIÇÃO",itens:["🎶 Música y animación","🍹 1 hora de caipiriña libre","🤿 Snorkel","🏄 Stand up paddle","🛶 Kayak"]}
+            : {titulo:"🌇 SUNSET NA LAGOA DA CONCEIÇÃO",itens:["🎶 Música e animação","🍹 1 hora de caipirinha livre","🤿 Snorkel","🏄 Stand up paddle","🛶 Caiaque"]};
+    }
+    if(/\b(costa da lagoa|costa de la laguna|piscinas naturais|piscinas naturales|lagoa da conceicao)\b/.test(nome)){
+        return es
+            ? {titulo:"🌊 PISCINAS NATURALES & LAGOA DA CONCEIÇÃO",itens:["🌭 Choripán","🍹 Caipiriña","🤿 Snorkel","🏄 Stand up paddle","🛶 Kayak"]}
+            : {titulo:"🌊 PISCINAS NATURAIS & LAGOA DA CONCEIÇÃO",itens:["🌭 Choripán","🍹 Caipirinha","🤿 Snorkel","🏄 Stand up paddle","🛶 Caiaque"]};
+    }
+    return null;
+}
+
+function horarioInfoLEME(valor){
+    const match=String(valor??"").match(/^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/);
+    return match?match[1]+":"+match[2]:null;
+}
+
+function checkinInfoLEME(hora,es,antecedencia=15){
+    const partes=hora.split(":").map(Number),minutos=partes[0]*60+partes[1]-antecedencia;
+    const n=(minutos+1440)%1440;
+    const texto=String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+    return texto+(minutos<0?(es?" (día anterior)":" (dia anterior)"):"");
+}
+
+// Idioma dos textos enviados ao cliente, sem alterar o idioma do painel.
+let idiomaMensagensLEME=idiomaDiasLEME==="es"?"es":"pt";
+function atualizarBotaoIdiomaMensagemLEME(botao){
+    botao.textContent=idiomaMensagensLEME==="es"?"ES → PT":"PT → ES";
+    botao.setAttribute("aria-label",idiomaMensagensLEME==="es"?"Mensagem em espanhol. Mudar para português.":"Mensagem em português. Mudar para espanhol.");
+}
+function atualizarBotoesIdiomaMensagensLEME(){
+    document.querySelectorAll("[data-idioma-mensagem]").forEach(atualizarBotaoIdiomaMensagemLEME);
+}
+function configurarBotaoIdiomaMensagemLEME(botao){
+    botao.type="button";
+    botao.dataset.idiomaMensagem="";
+    botao.classList.add("mensagem-idioma","notranslate");
+    botao.setAttribute("translate","no");
+    atualizarBotaoIdiomaMensagemLEME(botao);
+    botao.onclick=()=>{
+        idiomaMensagensLEME=idiomaMensagensLEME==="es"?"pt":"es";
+        atualizarBotoesIdiomaMensagensLEME();
+        document.dispatchEvent(new Event("leme-idioma-mensagens"));
+    };
+}
+function textoPassageirosMensagemLEME(c,es){
+    const total=Number(c.pasajeros);
+    if(c.crianca_gratuita===true && total>=2){
+        return total+" ("+(total-1)+(es?(total===2?" pagante":" pagantes"):(total===2?" pagante":" pagantes"))+
+               (es?" + 1 niño de hasta 6 años gratis)":" + 1 criança até 6 anos gratuita)");
+    }
+    return String(total);
+}
+function montarMensagemCheckinLEME(p,empresa,idioma,c=null){
+    const es=idioma==="es",inicio=horarioInfoLEME(p.hora_inicio);
+    if(!empresa||!p.nombre||!inicio)throw Error("Confira os dados e o horário do passeio.");
+    if(c&&!comprovanteValido(c))throw Error("Dados da reserva em revisão.");
+    const magia=ehMagiaDaIlhaLEME(empresa);
+    const antecedencia=magia?15:30;
+    const linhas=["*"+empresa+"*",c
+        ? (es?"*CHECK-IN — RESERVA CONFIRMADA ":"*CHECK-IN — RESERVA CONFIRMADA ")+codigoComercial(c)+"*"
+        : "*CHECK-IN — "+p.nombre+"*",""];
+    if(c){
+        const nome=String(c.nome_cliente||"").trim();
+        if(nome)linhas.push((es?"¡Hola, ":"Olá, ")+nome+(es?"!":"!"),"");
+        linhas.push((es?"🛥️ Paseo: ":"🛥️ Passeio: ")+p.nombre,
+            (es?"📅 Fecha: ":"📅 Data: ")+dataBR(c.fecha),
+            (es?"👥 Pasajeros: ":"👥 Passageiros: ")+textoPassageirosMensagemLEME(c,es));
+    }
+    linhas.push("🕐 Check-in: *"+checkinInfoLEME(inicio,es,antecedencia)+"*",
+        (es?"⏰ Salida: ":"⏰ Saída: ")+inicio,
+        es?"Llegá "+antecedencia+" minutos antes de la salida.":"Chegue "+antecedencia+" minutos antes da saída.");
+    if(magia)linhas.push("",es
+        ?"📍 Punto de encuentro: punto final de Barra da Lagoa, Florianópolis."
+        :"📍 Ponto de encontro: ponto final da Barra da Lagoa, Florianópolis.",
+        "",
+        es?"🗺️ Ubicación en Google Maps:":"🗺️ Localização no Google Maps:",
+        "https://maps.app.goo.gl/ica14Va5yRcTGTE4A",
+        "",
+        es?"🚩 Buscá la bandera del barco Magia da Ilha.":"🚩 Procure a bandeira do barco Magia da Ilha.");
+    else linhas.push("",es?"📍 Consultá con la empresa el punto de embarque.":"📍 Confira com a empresa o ponto de embarque.");
+    if(c){
+        linhas.push("",(es?"💰 *Saldo restante: ":"💰 *Saldo restante: ")+moeda(c.saldo_restante)+"*");
+        if(Number(c.saldo_restante)>0)linhas.push(es?"Aboná el saldo restante antes del embarque, en el punto de check-in.":"Pague o saldo restante antes do embarque, no local do check-in.");
+        linhas.push(es?"Presentá el número de reserva al llegar.":"Apresente o número da reserva ao chegar.");
+    }else{
+        linhas.push("",es?"Si todavía queda saldo pendiente, abonalo antes del embarque.":"Se houver saldo pendente, pague antes do embarque.");
+    }
+    linhas.push("",es?"¡Te esperamos!":"Esperamos por você!");
+    return linhas.join("\n");
+}
+function urlCheckinLEME(c,idioma){
+    if(!comprovanteValido(c)||!telefoneInternacional(c.whatsapp))throw Error("Check-in indisponível. Confira os dados e o WhatsApp.");
+    const mensagem=montarMensagemCheckinLEME({nombre:c.nome_passeio,hora_inicio:c.hora_inicio},c.nome_empresa,idioma,c);
+    const url=new URL("https://wa.me/"+c.whatsapp.slice(1));
+    url.searchParams.set("text",mensagem);return url.href;
+}
+
 // Comprovante com código comercial único, consultado no servidor.
 let comprovantesVendedor = new Map();
 let comprovantesSituacao = "idle";
@@ -1004,9 +1118,26 @@ function comprovanteValido(c){
     return Boolean(c&&codigoComercial(c)&&typeof c.nome_empresa==="string"&&c.nome_empresa.trim()&&typeof c.nome_passeio==="string"&&c.nome_passeio.trim()&&/^\d{4}-\d{2}-\d{2}$/.test(c.fecha)&&horarioValido(c.hora_inicio)&&Number.isSafeInteger(Number(c.pasajeros))&&Number(c.pasajeros)>0&&(c.crianca_gratuita!==true||Number(c.pasajeros)>=2)&&valorValido(c.precio_total)&&valorValido(c.senia)&&valorValido(c.saldo_restante)&&valorValido(c.saldo)&&Number(c.saldo_restante)<=Number(c.saldo));
 }
 
-function urlComprovante(c){
+function urlComprovante(c,idioma="pt"){
     if(!comprovanteValido(c)||!telefoneInternacional(c.whatsapp))throw Error("Comprovante indisponível. Confira os dados e o WhatsApp.");
-    const mensagem=[
+    const antecedencia=ehMagiaDaIlhaLEME(c.nome_empresa)?15:30;
+    const mensagem=idioma==="es"?[
+        "*"+c.nome_empresa+"*",
+        "*Comprobante de reserva "+codigoComercial(c)+"*",
+        "",
+        "Paseo: "+c.nome_passeio,
+        "Fecha: "+dataBR(c.fecha),
+        "Horario del paseo: "+c.hora_inicio.slice(0,5),
+        "Pasajeros: "+textoPassageirosMensagemLEME(c,true),
+        "",
+        "Valor total: "+moeda(c.precio_total),
+        "Seña informada: "+moeda(c.senia),
+        "Saldo restante: "+moeda(c.saldo_restante),
+        "",
+        "⚠️ Llegá "+antecedencia+" minutos antes y presentá este comprobante al embarcar.",
+        "",
+        "Reserva gestionada por LEME."
+    ].join("\n"):[
         "*"+c.nome_empresa+"*",
         "*Comprovante de reserva "+codigoComercial(c)+"*",
         "",
@@ -1019,7 +1150,7 @@ function urlComprovante(c){
         "Sinal informado: "+moeda(c.senia),
         "Saldo restante: "+moeda(c.saldo_restante),
         "",
-        "⚠️ Chegue com 30 minutos de antecedência e apresente este comprovante no embarque.",
+        "⚠️ Chegue com "+antecedencia+" minutos de antecedência e apresente este comprovante no embarque.",
         "",
         "Reserva gerenciada por LEME."
     ].join("\n");
@@ -1028,8 +1159,13 @@ function urlComprovante(c){
     return url.href;
 }
 
-async function enviarComprovante(r,botao,area){
+async function enviarComprovante(r,botao,area,tipo="comprovante"){
     if(!autorizado||!reservasReady||ocupado||carregando||r.vendedor_id!==vendedor?.id||estadoReal(r)!=="confirmada")return;
+    const checkin=tipo==="checkin";
+    if(checkin&&!podeEditarWhatsApp(r))return;
+    const idioma=idiomaMensagensLEME;
+    const etiqueta=checkin?"check-in":"comprovante";
+    const textoBotao=checkin?"Enviar check-in pelo WhatsApp":"Enviar comprovante pelo WhatsApp";
     const sessao=geracao, vendedorId=vendedor.id;
     let janela=null;
     try{
@@ -1037,10 +1173,10 @@ async function enviarComprovante(r,botao,area){
         if(janela){
             janela.opener=null;
             janela.document.title="LEME — WhatsApp";
-            janela.document.body.textContent="Preparando o comprovante…";
+            janela.document.body.textContent="Preparando "+etiqueta+"…";
         }
     }catch{if(janela){try{janela.close();}catch{}}janela=null;}
-    ocupado=true;botao.disabled=true;botao.textContent="Preparando comprovante…";
+    ocupado=true;botao.disabled=true;botao.textContent="Preparando "+etiqueta+"…";
     try{
         const lista=await consultarComprovantes([r.id]);
         if(!sessaoVendaValida(sessao,vendedorId)){if(janela&&!janela.closed)janela.close();return;}
@@ -1049,29 +1185,29 @@ async function enviarComprovante(r,botao,area){
         comprovantesVendedor.set(r.id,c);
         // O telefone e o saldo vêm da consulta feita imediatamente antes do envio.
         r.whatsapp=c.whatsapp;
-        const url=urlComprovante(c);
+        const url=checkin?urlCheckinLEME(c,idioma):urlComprovante(c,idioma);
         if(janela&&!janela.closed){
             janela.location.replace(url);
-            el("reservasMensagem").textContent="Comprovante preparado. Confira e envie pelo WhatsApp.";
+            el("reservasMensagem").textContent=checkin?"Check-in preparado. Confira e envie pelo WhatsApp.":"Comprovante preparado. Confira e envie pelo WhatsApp.";
         }else{
             const link=criar("a","Abrir WhatsApp","whatsapp");
             link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.referrerPolicy="no-referrer";
             const expira=Date.now()+30000;
             link.onclick=e=>{
                 if(!sessaoVendaValida(sessao,vendedorId)||Date.now()>expira||ocupado||carregando){
-                    e.preventDefault();link.remove();el("reservasMensagem").textContent="Prepare o comprovante novamente.";
+                    e.preventDefault();link.remove();el("reservasMensagem").textContent="Prepare "+etiqueta+" novamente.";
                 }
             };
             area.querySelector(".comprovante-fallback")?.remove();link.classList.add("comprovante-fallback");
             area.append(link);
-            el("reservasMensagem").textContent="Toque em Abrir WhatsApp para enviar o comprovante.";
+            el("reservasMensagem").textContent="Toque em Abrir WhatsApp para enviar "+etiqueta+".";
         }
     }catch(error){
         if(janela&&!janela.closed)janela.close();
-        if(sessaoVendaValida(sessao,vendedorId))el("reservasMensagem").textContent=error?.message||"Não foi possível preparar o comprovante.";
+        if(sessaoVendaValida(sessao,vendedorId))el("reservasMensagem").textContent=error?.message||"Não foi possível preparar "+etiqueta+".";
     }finally{
         if(sessaoVendaValida(sessao,vendedorId)){
-            ocupado=false;botao.disabled=false;botao.textContent="Enviar comprovante pelo WhatsApp";
+            ocupado=false;botao.disabled=false;botao.textContent=textoBotao;
         }
     }
 }
@@ -1144,7 +1280,17 @@ function contatoReserva(cartao,r,situacao){
         const enviar=criar("button","Enviar comprovante pelo WhatsApp","comprovante-enviar");
         enviar.type="button";enviar.disabled=ocupado||carregando||!comprovanteValido(c)||!telefoneInternacional(c.whatsapp);
         enviar.onclick=()=>enviarComprovante(r,enviar,controls);
-        controls.append(enviar);
+        const idioma=criar("button",null,"mensagem-idioma");
+        configurarBotaoIdiomaMensagemLEME(idioma);
+        const idiomaLinha=criar("div",null,"idioma-reserva-linha");
+        idiomaLinha.append(criar("span","Idioma da mensagem"),idioma);
+        controls.append(idiomaLinha,enviar);
+        if(podeEditarWhatsApp(r)){
+            const checkin=criar("button","Enviar check-in pelo WhatsApp","checkin-enviar");
+            checkin.type="button";checkin.disabled=ocupado||carregando||!comprovanteValido(c)||!telefoneInternacional(c.whatsapp);
+            checkin.onclick=()=>enviarComprovante(r,checkin,controls,"checkin");
+            controls.append(checkin);
+        }
         if(!comprovanteValido(c))controls.append(criar("p","Comprovante indisponível: dados financeiros em revisão.","nota"));
         else if(!telefoneInternacional(c.whatsapp))controls.append(criar("p","Confira o WhatsApp antes de enviar o comprovante.","nota"));
     }else if(confirmado&&comprovantesSituacao==="error"){
@@ -1176,6 +1322,7 @@ function limparPainel() {
 
     autorizado = false;
     vendedor = null;
+    empresaNomeVendedor = "";
     document.querySelector(".compact-brand").textContent="LEME";
 
     reservas = [];
@@ -1409,6 +1556,7 @@ async function verificarAcesso() {
         if(sessao !== geracao) return;
         const empresas = identidade.data?.identidades?.filter(i=>i.perfil==="vendedor") || [];
         if(identidade.error || identidade.data?.autorizado!==true || identidade.data?.usuario_id!==usuario.id || empresas.length!==1){mostrarAcessoPendente("erro");return;}
+        empresaNomeVendedor=String(empresas[0].nome_comercial||"");
         document.querySelector(".compact-brand").textContent=empresas[0].nome_comercial;
         document.title="Vendedores — "+empresas[0].nome_comercial+" | LEME";
         vendedor = perfil.data;
@@ -3390,7 +3538,7 @@ verificarAcesso();
 
     painel.innerHTML = `
 
-        <h2>Meu financeiro</h2>
+        <h2>Ganhos</h2>
 
         <p class="nota">
             Acompanhe suas vendas e comissões.
@@ -3469,6 +3617,10 @@ verificarAcesso();
         </p>
 
         <p id="vfLegado" class="nota"></p>
+
+        <div class="finance-evolucao">
+            <div class="home-heading"><h3>Evolução diária</h3><select id="homePeriodo" aria-label="Período da evolução diária"><option value="7">7 dias</option><option value="30">30 dias</option></select></div><select id="homeMetrica" aria-label="Métrica da evolução diária"><option value="comissao">Comissões (R$)</option><option value="pax">Passageiros</option></select><div id="homeGrafico"></div><p id="homeNota" class="nota"></p><div hidden><span id="homeRecebidas"></span><span id="homePendentes"></span><span id="homePax"></span><span id="homeReservas"></span></div>
+        </div>
 
         <h3>Desempenho por passeio</h3>
 
@@ -4465,8 +4617,191 @@ verificarAcesso();
     const home = criar("div");
     home.id = "areaInicio";
     home.hidden = true;
-    home.innerHTML = `<section class="quick-sale"><h2>Selecione o passeio</h2><div id="homeTours" class="seller-tour-cards"></div><h3>Próximos 7 dias</h3><div id="homeWeek" class="quick-week"></div><div id="homeVagas" class="quick-vagas" role="status">Consultando vagas...</div><button id="homeVender" class="home-cta" disabled>+ Nova reserva</button><button id="homeAgenda" class="quiet">Ver calendário completo</button></section><details class="quick-extra"><summary>Meu desempenho</summary><div class="home-heading"><h2>Evolução diária</h2><select id="homePeriodo"><option value="7">7 dias</option><option value="30">30 dias</option></select></div><select id="homeMetrica"><option value="comissao">Comissões (R$)</option><option value="pax">Passageiros</option></select><div id="homeGrafico"></div><p id="homeNota" class="nota"></p><div hidden><span id="homeRecebidas"></span><span id="homePendentes"></span><span id="homePax"></span><span id="homeReservas"></span></div></details>`;
+    home.innerHTML = `<section class="quick-sale"><h2>Selecione o passeio</h2><div id="homeTours" class="seller-tour-cards"></div><h3>Próximos 7 dias</h3><div id="homeWeek" class="quick-week"></div><div id="homeVagas" class="quick-vagas" role="status">Consultando vagas...</div><button id="homeVender" class="home-cta" disabled>+ Nova reserva</button><button id="homeAgenda" class="quiet">Ver calendário completo</button></section><details id="homeInfoPasseios" class="quick-extra info-passeios"><summary>Informações dos passeios</summary><label for="infoPasseiosIdioma">Idioma da mensagem</label><button type="button" id="infoPasseiosIdioma" class="mensagem-idioma notranslate" translate="no"></button><div id="infoPasseiosLista"></div><button type="button" id="infoPasseiosTodos" disabled>Copiar todos os passeios</button><p id="infoPasseiosStatus" class="nota" role="status" aria-live="polite"></p><textarea id="infoPasseiosTexto" class="notranslate" translate="no" readonly hidden aria-label="Mensagem para copiar e enviar"></textarea></details><details id="homeCheckinPasseios" class="quick-extra info-passeios"><summary>Check-in</summary><label for="checkinIdioma">Idioma da mensagem</label><button type="button" id="checkinIdioma" class="mensagem-idioma notranslate" translate="no"></button><div id="checkinLista"></div><p id="checkinStatus" class="nota" role="status" aria-live="polite"></p><textarea id="checkinTexto" class="notranslate" translate="no" readonly hidden aria-label="Instruções de check-in para copiar"></textarea></details>`;
     painel.before(home);
+    // INFORMAÇÕES DOS PASSEIOS — mensagens copiáveis por empresa e idioma.
+    function duracaoPasseioLEME(inicio,fim,es){
+        const a=inicio.split(":").map(Number),b=fim.split(":").map(Number);
+        const minutos=(b[0]*60+b[1]-a[0]*60-a[1]+1440)%1440;
+        if(!minutos)throw Error("Confira os horários de saída e retorno do passeio.");
+        const horas=Math.floor(minutos/60),resto=minutos%60,partes=[];
+        if(horas)partes.push(horas+(horas===1?" hora":" horas"));
+        if(resto)partes.push(resto+(resto===1?" minuto":" minutos"));
+        return partes.join(es?" y ":" e ")+(es?" de paseo":" de passeio");
+    }
+
+    function montarMensagemPasseiosLEME(lista,empresa,idioma){
+        const es=idioma==="es";
+        if(!empresa||!Array.isArray(lista)||!lista.length)throw Error("Informações indisponíveis.");
+        const blocos=lista.map(p=>{
+            const inicio=horarioInfoLEME(p.hora_inicio),fim=horarioInfoLEME(p.hora_fin);
+            const preco=Number(p.precio);
+            if(p.activo!==true||!p.nombre||!inicio||!fim||p.precio==null||p.precio===""||!Number.isFinite(preco)||preco<=0)
+                throw Error("Confira os horários e o preço do passeio antes de compartilhar.");
+            const d=detalhesMagiaLEME(p,empresa,es);
+            const linhas=["*"+(d?d.titulo:p.nombre)+"*"];
+            if(d)linhas.push("🕐 Check-in: "+checkinInfoLEME(inicio,es)+" (15 minutos antes)");
+            linhas.push("🛥️ "+(es?"Salida: ":"Saída: ")+inicio,"⏰ "+(es?"Regreso: ":"Retorno: ")+fim);
+            if(d)linhas.push("",...(es?["*Incluye:*"]:["*Incluso:*"]),...d.itens);
+            linhas.push("","💰 *"+moeda(preco)+(es?" por persona":" por pessoa")+"*",
+                "🕒 *"+duracaoPasseioLEME(inicio,fim,es)+"*");
+            if(d)linhas.push("👶 "+(es?"1 niño de hasta 6 años gratis por reserva.":"1 criança de até 6 anos grátis por reserva."));
+            if(d)linhas.push("",es
+                ?"📍 Check-in en el punto final de Barra da Lagoa, Florianópolis. Buscá la bandera del barco Magia da Ilha. El saldo restante se abona allí antes del embarque."
+                :"📍 Check-in no ponto final da Barra da Lagoa, Florianópolis. Procure a bandeira do barco Magia da Ilha. O saldo restante é pago no local antes do embarque.");
+            return linhas.join("\n");
+        });
+        return "*"+empresa+"*\n\n"+blocos.join("\n\n──────────\n\n");
+    }
+
+    const infoPasseios=el("homeInfoPasseios");
+    const infoIdioma=el("infoPasseiosIdioma");
+    const infoLista=el("infoPasseiosLista");
+    const infoTodos=el("infoPasseiosTodos");
+    const infoStatus=el("infoPasseiosStatus");
+    const infoTexto=el("infoPasseiosTexto");
+    configurarBotaoIdiomaMensagemLEME(infoIdioma);
+    let infoCopiaSeq=0;
+    let infoCopiando=false;
+
+    function passeiosParaCompartilharLEME(){
+        if(!autorizado||!reservasReady||carregando||!empresaNomeVendedor)return [];
+        return passeios.filter(p=>p.activo===true);
+    }
+
+    function limparTextoInformacoesLEME(){
+        infoCopiaSeq++;
+        infoCopiando=false;
+        infoTexto.value="";
+        infoTexto.hidden=true;
+        infoStatus.textContent="";
+    }
+
+    function renderInfoPasseiosLEME(){
+        const lista=passeiosParaCompartilharLEME();
+        infoLista.replaceChildren();
+        infoTodos.disabled=!lista.length||infoCopiando;
+        if(!lista.length){
+            infoLista.append(criar("p",carregando?"Atualizando passeios...":"Nenhum passeio disponível. Atualize o painel.","nota"));
+            return;
+        }
+        for(const p of lista){
+            const linha=criar("div",null,"info-passeio-linha");
+            const nome=criar("span",p.nombre);
+            nome.setAttribute("translate","no");nome.classList.add("notranslate");
+            const botao=criar("button","Copiar");
+            botao.type="button";
+            botao.disabled=infoCopiando;
+            botao.setAttribute("aria-label","Copiar informações: "+p.nombre);
+            botao.onclick=()=>copiarInfoPasseiosLEME(String(p.id));
+            linha.append(nome,botao);infoLista.append(linha);
+        }
+    }
+
+    async function copiarInfoPasseiosLEME(id){
+        if(infoCopiando||!autorizado||home.hidden||!infoPasseios.open)return;
+        const lista=passeiosParaCompartilharLEME().filter(p=>id===null||String(p.id)===id);
+        if(!lista.length){infoStatus.textContent="Passeio indisponível. Atualize o painel.";return;}
+        const sessao=geracao,seq=++infoCopiaSeq;
+        let texto;
+        try{texto=montarMensagemPasseiosLEME(lista,empresaNomeVendedor,idiomaMensagensLEME);}
+        catch(error){
+            infoTexto.hidden=true;infoTexto.value="";
+            infoStatus.textContent=error.message||"Não foi possível preparar a mensagem.";
+            return;
+        }
+        infoTexto.value=texto;
+        infoTexto.hidden=false;
+        infoStatus.textContent="Copiando…";
+        infoCopiando=true;renderInfoPasseiosLEME();
+        const valido=()=>sessao===geracao&&seq===infoCopiaSeq&&autorizado&&!home.hidden&&infoPasseios.open;
+        let copiado=false;
+        try{
+            if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){
+                await navigator.clipboard.writeText(texto);
+                copiado=true;
+            }
+        }catch{}
+        if(!valido())return;
+        if(!copiado){
+            try{
+                infoTexto.focus();
+                infoTexto.select();
+                infoTexto.setSelectionRange(0,infoTexto.value.length);
+                copiado=typeof document.execCommand==="function"&&document.execCommand("copy");
+            }catch{}
+        }
+        if(!valido())return;
+        infoStatus.textContent=copiado?"Texto copiado! Cole no WhatsApp.":"Selecione e copie manualmente o texto abaixo.";
+        infoCopiando=false;
+        renderInfoPasseiosLEME();
+    }
+
+    infoPasseios.addEventListener("toggle",()=>{
+        if(infoPasseios.open)renderInfoPasseiosLEME();
+        else{limparTextoInformacoesLEME();renderInfoPasseiosLEME();}
+    });
+    infoTodos.onclick=()=>copiarInfoPasseiosLEME(null);
+    // CHECK-IN — modelos de orientação sem vincular uma reserva.
+    const checkinPanel=el("homeCheckinPasseios");
+    const checkinIdioma=el("checkinIdioma");
+    const checkinLista=el("checkinLista");
+    const checkinStatus=el("checkinStatus");
+    const checkinTexto=el("checkinTexto");
+    let checkinSeq=0,checkinCopiando=false;
+    configurarBotaoIdiomaMensagemLEME(checkinIdioma);
+
+    function limparTextoCheckinLEME(){
+        checkinSeq++;checkinCopiando=false;checkinTexto.hidden=true;checkinTexto.value="";checkinStatus.textContent="";
+    }
+    function renderCheckinPasseiosLEME(){
+        const lista=passeiosParaCompartilharLEME();
+        checkinLista.replaceChildren();
+        if(!lista.length){
+            checkinLista.append(criar("p",carregando?"Atualizando passeios...":"Nenhum passeio disponível. Atualize o painel.","nota"));
+            return;
+        }
+        for(const p of lista){
+            const linha=criar("div",null,"info-passeio-linha");
+            const nome=criar("span",p.nombre);
+            nome.setAttribute("translate","no");nome.classList.add("notranslate");
+            const botao=criar("button","Copiar");
+            botao.type="button";botao.disabled=checkinCopiando;
+            botao.setAttribute("aria-label","Copiar check-in: "+p.nombre);
+            botao.onclick=()=>copiarCheckinPasseioLEME(String(p.id));
+            linha.append(nome,botao);checkinLista.append(linha);
+        }
+    }
+    async function copiarCheckinPasseioLEME(id){
+        if(checkinCopiando||!autorizado||home.hidden||!checkinPanel.open)return;
+        const p=passeiosParaCompartilharLEME().find(x=>String(x.id)===id);
+        if(!p){checkinStatus.textContent="Passeio indisponível. Atualize o painel.";return;}
+        const sessao=geracao,seq=++checkinSeq;
+        let texto;
+        try{texto=montarMensagemCheckinLEME(p,empresaNomeVendedor,idiomaMensagensLEME);}
+        catch(error){checkinTexto.hidden=true;checkinTexto.value="";checkinStatus.textContent=error.message||"Não foi possível preparar a mensagem.";return;}
+        checkinTexto.value=texto;checkinTexto.hidden=false;checkinStatus.textContent="Copiando…";
+        checkinCopiando=true;renderCheckinPasseiosLEME();
+        const valido=()=>sessao===geracao&&seq===checkinSeq&&autorizado&&!home.hidden&&checkinPanel.open;
+        let copiado=false;
+        try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){await navigator.clipboard.writeText(texto);copiado=true;}}catch{}
+        if(!valido())return;
+        if(!copiado){
+            try{checkinTexto.focus();checkinTexto.select();checkinTexto.setSelectionRange(0,checkinTexto.value.length);copiado=typeof document.execCommand==="function"&&document.execCommand("copy");}catch{}
+        }
+        if(!valido())return;
+        checkinStatus.textContent=copiado?"Texto copiado! Cole no WhatsApp.":"Selecione e copie manualmente o texto abaixo.";
+        checkinCopiando=false;renderCheckinPasseiosLEME();
+    }
+    checkinPanel.addEventListener("toggle",()=>{
+        if(checkinPanel.open)renderCheckinPasseiosLEME();
+        else{limparTextoCheckinLEME();renderCheckinPasseiosLEME();}
+    });
+    document.addEventListener("leme-idioma-mensagens",()=>{
+        limparTextoInformacoesLEME();limparTextoCheckinLEME();
+        renderInfoPasseiosLEME();renderCheckinPasseiosLEME();
+    });
+
     const nav = document.querySelector(".tabs");
     const inicio = criar("button", "Início"); inicio.id="tabInicio"; inicio.type="button"; inicio.setAttribute("aria-pressed","false"); nav.prepend(inicio);
     const icons = {home:'<path d="m3 10 9-7 9 7v10H3z M9 20v-7h6v7"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>',ticket:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h8m-4-4v8"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6v5h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 6"/>'};
@@ -4475,7 +4810,7 @@ verificarAcesso();
     home.querySelectorAll("[data-icon]").forEach(n=>n.innerHTML=icon(n.dataset.icon));
     const oldSummary=el("resumoStatus").closest("section"); oldSummary.hidden=true;
     const previousTab=abrirAba;
-    abrirAba=function(aba){previousTab(aba);home.hidden=aba!=="inicio";inicio.setAttribute("aria-pressed",String(aba==="inicio"));if(aba==="inicio"){renderHome();carregarFinanceiro();loadToday();}};
+    abrirAba=function(aba){previousTab(aba);home.hidden=aba!=="inicio";inicio.setAttribute("aria-pressed",String(aba==="inicio"));if(aba==="inicio"){renderInfoPasseiosLEME();renderCheckinPasseiosLEME();renderHome();carregarFinanceiro();loadToday();}else{limparTextoInformacoesLEME();limparTextoCheckinLEME();infoPasseios.open=false;checkinPanel.open=false;}};
     inicio.onclick=()=>abrirAba("inicio");el("homeAgenda").onclick=()=>el("tabCalendario").click();
     let todaySeq=0, quickRows=[], quickTour="", quickDate="", quickReady=false;
     const weekDates=()=>Array.from({length:7},(_,i)=>{const d=new Date(hoje()+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)});
@@ -4502,7 +4837,7 @@ verificarAcesso();
         el("dailyGoal").classList.toggle("goal-done",pct!==null&&pct>=100);
         eye.setAttribute("aria-pressed",String(showMoney));eye.setAttribute("aria-label",showMoney?"Ocultar comissões":"Mostrar comissões");
         eye.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'+(showMoney?'<path d="M3 3l18 18"/>':'')+'</svg>';
-        el("homeGrafico").hidden=!showMoney;el("homeNota").hidden=!showMoney;
+        // O gráfico fica visível em Ganhos, independentemente do olho do cabeçalho.
     }
     eye.onclick=()=>{showMoney=!showMoney;paintPrivacy()};paintPrivacy();
     function renderHome(){
@@ -4538,8 +4873,8 @@ verificarAcesso();
     document.addEventListener("desempenho-reiniciado",()=>renderFinanceiroVendedor());
     el("homePeriodo").onchange=renderHome;el("homeMetrica").onchange=renderHome;
     const previousRender=renderFinanceiroVendedor;renderFinanceiroVendedor=function(){previousRender();renderHome();};
-    const previousLoad=carregarPainel;carregarPainel=async function(){await previousLoad();if(autorizado){await carregarFinanceiro();if(!home.hidden)loadToday();}};
-    const previousClear=limparPainel;limparPainel=function(){showMoney=false;totalMoney=null;dailyMoney=null;paintPrivacy();todaySeq++;quickRows=[];quickTour="";quickDate="";quickReady=false;el("homeTours").replaceChildren();el("homeWeek").replaceChildren();el("homeVender").disabled=true;previousClear();home.hidden=true;el("homeVagas").replaceChildren();renderHome();};
+    const previousLoad=carregarPainel;carregarPainel=async function(){const consulta=previousLoad();renderInfoPasseiosLEME();renderCheckinPasseiosLEME();await consulta;renderInfoPasseiosLEME();renderCheckinPasseiosLEME();if(autorizado){await carregarFinanceiro();if(!home.hidden)loadToday();}};
+    const previousClear=limparPainel;limparPainel=function(){showMoney=false;totalMoney=null;dailyMoney=null;paintPrivacy();todaySeq++;quickRows=[];quickTour="";quickDate="";quickReady=false;el("homeTours").replaceChildren();el("homeWeek").replaceChildren();el("homeVender").disabled=true;el("homePeriodo").value="7";el("homeMetrica").value="comissao";previousClear();limparTextoInformacoesLEME();limparTextoCheckinLEME();infoPasseios.open=false;checkinPanel.open=false;idiomaMensagensLEME=idiomaDiasLEME==="es"?"es":"pt";atualizarBotoesIdiomaMensagensLEME();renderInfoPasseiosLEME();renderCheckinPasseiosLEME();home.hidden=true;el("homeVagas").replaceChildren();renderHome();};
     document.querySelector("header").innerHTML='<div class="brand-mark">≈</div><div><h1>LEME</h1><p>Seu barco. Seu comando.</p></div><span class="brand-area">Área do vendedor</span>';
 })();
 
@@ -4575,6 +4910,35 @@ body:has(#panel[hidden]) main{width:auto;padding:24px 16px;}
 #formReserva .gratuidade-opcao{display:flex;align-items:center;gap:9px;margin:12px 0 3px;font-size:14px;font-weight:600;line-height:1.4;cursor:pointer;color:#18343d}
 #formReserva .gratuidade-opcao input[type="checkbox"]{width:19px;height:19px;min-width:19px;margin:0;padding:0;flex:0 0 19px;appearance:auto;accent-color:#075c68;cursor:pointer}
 #formReserva .gratuidade-total{margin:4px 0 10px}
+</style>
+<style id="vendedor-info-passeios-estilo">
+.info-passeios{background:rgba(255,255,255,.96);border-radius:12px;margin-bottom:10px;color:#18343d;padding:10px 14px;border:1px solid #d5e0e1}
+.info-passeios summary{font-weight:700;color:#075c68;font-size:15px;padding:10px 2px}
+.info-passeios label{font-size:13px;margin:6px 0}
+.info-passeios select{padding:9px 12px;width:100%;background:#fff;color:#18343d}
+.info-passeio-linha{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e2ebec;padding:9px 0}
+.info-passeio-linha span{font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+.info-passeio-linha button{margin:0;width:auto;min-width:86px;min-height:42px;padding:10px 14px}
+#infoPasseiosTodos{min-height:46px;margin-top:10px}
+#infoPasseiosStatus{margin:8px 0}
+#infoPasseiosStatus:empty{display:none}
+#infoPasseiosTexto{width:100%;min-height:175px;max-height:300px;resize:vertical;white-space:pre-wrap;overflow:auto;font:inherit;line-height:1.45;padding:10px;border:1px solid #ccd5d8;border-radius:8px;background:#f5f8f8;color:#18343d}
+</style>
+<style id="vendedor-ganhos-estilo">
+.finance-evolucao{margin:18px 0 22px;padding:14px;border:1px solid #dce7e7;border-radius:12px;background:#fff}
+.finance-evolucao .home-heading{margin:0 0 10px}
+.finance-evolucao .home-heading h3{margin:0;font-size:17px}
+.finance-evolucao #homeMetrica{width:100%;margin-bottom:10px}
+.finance-evolucao #homeNota{margin:8px 0 0}
+@media(max-width:600px){.finance-evolucao{padding:10px}.finance-evolucao .home-heading h3{font-size:15px}}
+</style>
+<style id="vendedor-checkin-estilo">
+.mensagem-idioma{width:auto;min-width:94px;min-height:42px;margin:0;padding:8px 14px;background:#e8f3f2;color:#075c68;border:1px solid #aacaca;font-size:14px;font-weight:700}
+.idioma-reserva-linha{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:13px;color:#52666d}
+.reserva-contato .checkin-enviar{width:100%;margin-top:8px;background:#075c68;color:white}
+#checkinStatus{margin:8px 0}
+#checkinStatus:empty{display:none}
+#checkinTexto{width:100%;min-height:160px;max-height:300px;resize:vertical;white-space:pre-wrap;overflow:auto;font:inherit;line-height:1.45;padding:10px;border:1px solid #ccd5d8;border-radius:8px;background:#f5f8f8;color:#18343d}
 </style>
 </body>
 </html>
